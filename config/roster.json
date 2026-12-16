@@ -1,0 +1,419 @@
+{
+  "_nota": "Government roster for Pulso da Capa, copied on 2026-10-20 from the g1 valence study (globo-posicionamento/dados/atores.json, government part only; the Bolsonaro and opposition entries stay out, METHOD.md: federal government only). Ministers follow Wikipedia's 'Lista de membros do gabinete de Lula (2023-presente)', checked 2026-10-17. 'slug' = hyphen-separated token sequences matched against the URL slug; 'exceto' cancels a match. Out by decision: STF, PGR, PF, BC, AGU, CGU, Petrobras, Congress, PT, PL. Redo the roster on 2027-01-01, when the new government takes office: the site measures the government of the day, whoever it is. The president's family (field 'familia', the relation in English) counts as the government whenever a member is the subject of the fact, private life included (decided 22 Oct, codebook pulso-da-capa-5); its entries carry the dates of the term, so a new government replaces them with the new president's family.",
+  "governo": {
+    "genericos": {
+      "slug": [
+        "lula",
+        "governo-lula",
+        "governo-federal",
+        "planalto",
+        "palacio-do-planalto",
+        "ministerio-da",
+        "ministerio-do",
+        "ministerio-das",
+        "ministerio-dos",
+        "ministro-da",
+        "ministro-do",
+        "ministra-da",
+        "ministra-do",
+        "ministros-de-lula",
+        "ministro-de-lula",
+        "ministra-de-lula"
+      ],
+      "exceto": [
+        "ministro-do-stf",
+        "ministra-do-stf",
+        "ministro-do-supremo",
+        "ministra-do-supremo",
+        "ministro-do-tse",
+        "ministro-do-stj",
+        "ministro-do-tcu",
+        "ministra-do-tcu"
+      ]
+    },
+    "pessoas": [
+      {
+        "nome": "Luiz Inácio Lula da Silva",
+        "papel": "presidente",
+        "slug": [
+          "lula"
+        ]
+      },
+      {
+        "nome": "Rosângela da Silva (Janja)",
+        "papel": "primeira-dama",
+        "slug": [
+          "janja",
+          "rosangela-da-silva"
+        ],
+        "familia": "wife, First Lady",
+        "inicio": "2023-01-01"
+      },
+      {
+        "nome": "Geraldo Alckmin",
+        "papel": "vice-presidente",
+        "slug": [
+          "alckmin"
+        ]
+      },
+      {
+        "nome": "Fábio Luís Lula da Silva (Lulinha)",
+        "familia": "son",
+        "inicio": "2023-01-01",
+        "slug": [
+          "lulinha",
+          "fabio-luis-lula-da-silva"
+        ]
+      },
+      {
+        "nome": "Lurian Cordeiro Lula da Silva",
+        "familia": "daughter",
+        "inicio": "2023-01-01",
+        "slug": [
+          "lurian"
+        ]
+      },
+      {
+        "nome": "Sandro Luís Lula da Silva",
+        "familia": "son",
+        "inicio": "2023-01-01",
+        "slug": [
+          "sandro-luis-lula-da-silva"
+        ]
+      },
+      {
+        "nome": "Luís Cláudio Lula da Silva",
+        "familia": "son",
+        "inicio": "2023-01-01",
+        "slug": [
+          "luis-claudio-lula-da-silva"
+        ]
+      },
+      {
+        "nome": "Marcos Cláudio Lula da Silva",
+        "familia": "son",
+        "inicio": "2023-01-01",
+        "slug": [
+          "marcos-claudio-lula-da-silva"
+        ]
+      },
+      {
+        "nome": "José Ferreira da Silva (Frei Chico)",
+        "familia": "brother",
+        "inicio": "2023-01-01",
+        "slug": [
+          "frei-chico"
+        ]
+      },
+      {
+        "nome": "André de Paula",
+        "pasta": "Agricultura e Pecuária",
+        "inicio": "2026-04-01",
+        "slug": [
+          "andre-de-paula"
+        ]
+      },
+      {
+        "nome": "Vladimir Lima",
+        "pasta": "Cidades",
+        "inicio": "2026-04-02",
+        "slug": [
+          "vladimir-lima"
+        ]
+      },
+      {
+        "nome": "Luciana Santos",
+        "pasta": "Ciência, Tecnologia e Inovação",
+        "inicio": "2023-01-01",
+        "slug": [
+          "luciana-santos"
+        ]
+      },
+      {
+        "nome": "Frederico Siqueira",
+        "pasta": "Comunicações",
+        "inicio": "2025-04-24",
+        "slug": [
+          "frederico-siqueira",
+          "frederico-de-siqueira"
+        ]
+      },
+      {
+        "nome": "Margareth Menezes",
+        "pasta": "Cultura",
+        "inicio": "2023-01-01",
+        "slug": [
+          "margareth-menezes"
+        ]
+      },
+      {
+        "nome": "José Múcio",
+        "pasta": "Defesa",
+        "inicio": "2023-01-01",
+        "slug": [
+          "mucio",
+          "jose-mucio"
+        ]
+      },
+      {
+        "nome": "Fernanda Machiaveli",
+        "pasta": "Desenvolvimento Agrário",
+        "inicio": "2026-04-01",
+        "slug": [
+          "machiaveli"
+        ]
+      },
+      {
+        "nome": "Márcio Elias Rosa",
+        "pasta": "Desenvolvimento, Indústria, Comércio e Serviços",
+        "inicio": "2026-04-03",
+        "slug": [
+          "elias-rosa"
+        ]
+      },
+      {
+        "nome": "Wellington Dias",
+        "pasta": "Desenvolvimento e Assistência Social",
+        "inicio": "2023-01-01",
+        "slug": [
+          "wellington-dias"
+        ]
+      },
+      {
+        "nome": "Janine Mello",
+        "pasta": "Direitos Humanos e Cidadania",
+        "inicio": "2026-04-01",
+        "slug": [
+          "janine-mello"
+        ]
+      },
+      {
+        "nome": "Leonardo Barchini",
+        "pasta": "Educação",
+        "inicio": "2026-04-02",
+        "slug": [
+          "barchini"
+        ]
+      },
+      {
+        "nome": "Tadeu Alencar",
+        "pasta": "Empreendedorismo",
+        "inicio": "2026-04-03",
+        "fim": "2026-04-21",
+        "slug": [
+          "tadeu-alencar"
+        ]
+      },
+      {
+        "nome": "Paulo Henrique Pereira",
+        "pasta": "Empreendedorismo",
+        "inicio": "2026-04-22",
+        "slug": [
+          "paulo-henrique-pereira",
+          "paulo-pereira"
+        ]
+      },
+      {
+        "nome": "Paulo Henrique Perna Cordeiro",
+        "pasta": "Esporte",
+        "inicio": "2026-04-01",
+        "slug": [
+          "perna-cordeiro",
+          "paulo-henrique-cordeiro"
+        ]
+      },
+      {
+        "nome": "Dario Durigan",
+        "pasta": "Fazenda",
+        "inicio": "2026-03-19",
+        "slug": [
+          "durigan"
+        ]
+      },
+      {
+        "nome": "Esther Dweck",
+        "pasta": "Gestão e Inovação",
+        "inicio": "2023-01-01",
+        "slug": [
+          "dweck"
+        ]
+      },
+      {
+        "nome": "Rachel Barros de Oliveira",
+        "pasta": "Igualdade Racial",
+        "inicio": "2026-04-01",
+        "slug": [
+          "rachel-barros"
+        ]
+      },
+      {
+        "nome": "Waldez Góes",
+        "pasta": "Integração e Desenvolvimento Regional",
+        "inicio": "2023-01-01",
+        "slug": [
+          "waldez"
+        ]
+      },
+      {
+        "nome": "Wellington César Lima e Silva",
+        "pasta": "Justiça e Segurança Pública",
+        "inicio": "2026-01-13",
+        "slug": [
+          "wellington-cesar",
+          "wellington-lima"
+        ]
+      },
+      {
+        "nome": "João Paulo Capobianco",
+        "pasta": "Meio Ambiente e Mudança do Clima",
+        "inicio": "2026-04-01",
+        "slug": [
+          "capobianco"
+        ]
+      },
+      {
+        "nome": "Alexandre Silveira",
+        "pasta": "Minas e Energia",
+        "inicio": "2023-01-01",
+        "slug": [
+          "alexandre-silveira"
+        ]
+      },
+      {
+        "nome": "Márcia Lopes",
+        "pasta": "Mulheres",
+        "inicio": "2025-05-05",
+        "slug": [
+          "marcia-lopes"
+        ]
+      },
+      {
+        "nome": "Rivetla Edipo Cruz",
+        "pasta": "Pesca e Aquicultura",
+        "inicio": "2026-04-01",
+        "slug": [
+          "rivetla"
+        ]
+      },
+      {
+        "nome": "Bruno Moretti",
+        "pasta": "Planejamento e Orçamento",
+        "inicio": "2026-04-01",
+        "slug": [
+          "moretti"
+        ]
+      },
+      {
+        "nome": "Tomé Franca",
+        "pasta": "Portos e Aeroportos",
+        "inicio": "2026-04-01",
+        "slug": [
+          "tome-franca"
+        ]
+      },
+      {
+        "nome": "Eloy Terena",
+        "pasta": "Povos Indígenas",
+        "inicio": "2026-04-01",
+        "slug": [
+          "eloy-terena"
+        ]
+      },
+      {
+        "nome": "Wolney Queiroz",
+        "pasta": "Previdência Social",
+        "inicio": "2025-05-02",
+        "slug": [
+          "wolney"
+        ]
+      },
+      {
+        "nome": "Mauro Vieira",
+        "pasta": "Relações Exteriores",
+        "inicio": "2023-01-01",
+        "slug": [
+          "mauro-vieira"
+        ]
+      },
+      {
+        "nome": "Alexandre Padilha",
+        "pasta": "Saúde",
+        "inicio": "2025-03-10",
+        "slug": [
+          "padilha"
+        ]
+      },
+      {
+        "nome": "Luiz Marinho",
+        "pasta": "Trabalho e Emprego",
+        "inicio": "2023-01-01",
+        "slug": [
+          "luiz-marinho"
+        ]
+      },
+      {
+        "nome": "George Santoro",
+        "pasta": "Transportes",
+        "inicio": "2026-04-01",
+        "slug": [
+          "santoro"
+        ]
+      },
+      {
+        "nome": "Gustavo Feliciano",
+        "pasta": "Turismo",
+        "inicio": "2025-12-23",
+        "slug": [
+          "gustavo-feliciano"
+        ]
+      },
+      {
+        "nome": "Miriam Belchior",
+        "pasta": "Casa Civil",
+        "inicio": "2026-04-03",
+        "slug": [
+          "belchior",
+          "miriam-belchior"
+        ]
+      },
+      {
+        "nome": "Marcos Antonio Amaro dos Santos",
+        "pasta": "Gabinete de Segurança Institucional",
+        "inicio": "2023-05-04",
+        "slug": [
+          "marcos-amaro"
+        ]
+      },
+      {
+        "nome": "Guilherme Boulos",
+        "pasta": "Secretaria-Geral da Presidência",
+        "inicio": "2025-10-29",
+        "slug": [
+          "boulos"
+        ]
+      },
+      {
+        "nome": "Sidônio Palmeira",
+        "pasta": "Secretaria de Comunicação Social",
+        "inicio": "2025-01-07",
+        "slug": [
+          "sidonio"
+        ]
+      },
+      {
+        "nome": "José Guimarães",
+        "pasta": "Secretaria de Relações Institucionais",
+        "inicio": "2026-04-14",
+        "slug": [
+          "jose-guimaraes"
+        ]
+      }
+    ],
+    "identidade": {
+      "nome": "Lula federal government",
+      "presidente": "Lula",
+      "vice_presidente": "Alckmin",
+      "_nota": "How the labeler names the government and how the keyword filter builds the president's terms. A new government edits this block, the people list and the policy terms; then bump the codebook version, because the wording of the questions changed."
+    }
+  }
+}

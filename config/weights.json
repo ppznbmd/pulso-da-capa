@@ -1,0 +1,13 @@
+{
+  "_comment": "The counted page and its weights. Decided 21 Oct. The pulse counts, per homepage copy: the main headlines up to main_max_rank, the first secondary_max secondary links (bullets, related links) and the first opinion_max opinion rows (editorial or columnist) in reading order. A portal that prints fewer rows than that simply has fewer. The cut exists because page size is a layout artefact: without it capacity ran from 7.5 to 12.7 horas-destaque per copy (Estadao prints 25 bullets, R7 prints 5), which made hours incomparable between portals. With it, every portal sits between 7.2 and 8.4. main_outside_top10 stays at 0; the only rows past rank 10 that count are the ones a declared band keeps in the pulse when the top-10 cut falls inside a row of cards the reader sees as one line (the band column of the slot table). Editorial above columnist was decided 20 Oct: the paper signs it and gives it a box of its own. The weights are a proposal, to be checked against scroll data before launch. Change this file to change the method; the exposure job reads it and recomputes history from the slot tables, so no parser is touched and no page is re-parsed.",
+  "main_max_rank": 10,
+  "secondary_max": 5,
+  "opinion_max": 2,
+  "main_top3": 1.0,
+  "main_top10": 0.5,
+  "main_outside_top10": 0.0,
+  "secondary": 0.2,
+  "editorial": 0.3,
+  "columnist": 0.1,
+  "widget": 0.0
+}

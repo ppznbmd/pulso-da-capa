@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Pulso da Capa — leitura de manchetes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="brand-name">Pulso da Capa</span>
+    </div>
+    <span class="tag">leitura de manchetes</span>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <noscript><p class="note">Este teste precisa de JavaScript para mostrar e registrar as manchetes.</p></noscript>
+
+  <!-- Loading -->
+  <section id="view-loading" class="view">
+    <p class="loading">Carregando…</p>
+  </section>
+
+  <!-- Entry -->
+  <section id="view-entry" class="view" hidden>
+    <div class="intro">
+      <p class="eyebrow">Teste de leitura</p>
+      <h1>A mesma notícia pode ser boa ou ruim para o governo. Queremos saber como você lê.</h1>
+      <p class="lead">Estamos medindo quanto espaço o governo federal ocupa nas capas dos portais. O classificador automático já dá uma nota para cada manchete. Antes de publicar, queremos comparar essa nota com a leitura de pessoas.</p>
+    </div>
+
+    <div class="brief">
+      <p>Sua tarefa: ler a manchete e dizer o que ela representa para o governo federal. Julgue o efeito da notícia para o governo, não o quanto você gosta dela ou concorda com ela. A cada sessão, o sistema sorteia até 10 manchetes dos dois últimos dias que você ainda não avaliou. No fim, você vê um resumo: o que respondeu e em quantas manchetes concordou com o classificador.</p>
+
+      <dl class="defs">
+        <div class="def neg">
+          <dt><span class="dot" aria-hidden="true"></span>Negativa</dt>
+          <dd>Uma derrota, uma investigação, uma acusação, um escândalo, uma perda de apoio. A notícia prejudica o governo.</dd>
+        </div>
+        <div class="def neu">
+          <dt><span class="dot" aria-hidden="true"></span>Neutra</dt>
+          <dd>Uma agenda, uma informação de serviço, uma declaração que não promete nem concede nada, um pedido sem decisão, uma pesquisa sem movimento. A notícia não muda a situação do governo.</dd>
+        </div>
+        <div class="def pos">
+          <dt><span class="dot" aria-hidden="true"></span>Positiva</dt>
+          <dd>Uma entrega feita ou prometida, uma decisão favorável, uma vitória, um apoio, uma pesquisa em alta. A notícia favorece o governo.</dd>
+        </div>
+      </dl>
+
+      <p class="note">Promessa, anúncio e oferta do governo ou da campanha de Lula contam pela direção para onde apontam, mesmo antes de acontecer. O governo federal inclui o presidente, o vice-presidente, os ministros e os ministérios. Não existe resposta certa. Se a manchete for ambígua, escolha a leitura que parece mais próxima da sua.</p>
+    </div>
+
+    <div class="startbox">
+      <p class="facts"><strong id="entry-size">10 manchetes</strong>, poucos minutos, você pode parar e voltar</p>
+      <p class="facts-sub" id="pool-status"></p>
+      <p class="facts-sub" id="limit-note">Para a avaliação não virar clique automático, o limite é de 20 manchetes por hora por navegador.</p>
+      <form id="start-form" class="start-form" autocomplete="off">
+        <label for="name" id="name-label">Seu nome <span>(opcional)</span></label>
+        <input id="name" name="name" type="text" maxlength="60" placeholder="para o Pedro saber quem respondeu" inputmode="text">
+        <button type="submit" class="primary" id="start-button">Começar</button>
+      </form>
+      <p class="error" id="start-error" role="alert" hidden></p>
+      <p class="privacy">Sem cadastro. Guardamos um identificador anônimo no navegador, suas respostas e o tempo de cada resposta. Também guardamos um hash do endereço IP, só para limitar abuso. Não pedimos e-mail.</p>
+    </div>
+  </section>
+
+  <!-- Voting -->
+  <section id="view-vote" class="view" hidden aria-labelledby="vote-headline">
+    <div class="progress">
+      <div class="progress-copy">
+        <span id="progress-text" class="num">1 de 10</span>
+        <span class="progress-label">manchetes</span>
+      </div>
+      <div class="bar" role="progressbar" aria-labelledby="progress-text" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="progress-bar">
+        <i id="progress-fill"></i>
+      </div>
+    </div>
+
+    <article class="card" id="headline-card" tabindex="-1">
+      <p class="kicker" id="kicker" hidden></p>
+      <h2 class="headline" id="vote-headline"></h2>
+      <p class="meta"><span id="portal"></span>, <span id="date"></span></p>
+    </article>
+
+    <div class="question" id="question">Para o governo, esta notícia é:</div>
+
+    <div class="choices" role="group" aria-labelledby="question">
+      <button type="button" class="choice neg" data-label="neg">
+        <span class="choice-name">Negativa</span>
+        <span class="choice-help">prejudica o governo</span>
+        <span class="key" aria-hidden="true">1</span>
+      </button>
+      <button type="button" class="choice neu" data-label="neu">
+        <span class="choice-name">Neutra</span>
+        <span class="choice-help">não muda a situação</span>
+        <span class="key" aria-hidden="true">2</span>
+      </button>
+      <button type="button" class="choice pos" data-label="pos">
+        <span class="choice-name">Positiva</span>
+        <span class="choice-help">favorece o governo</span>
+        <span class="key" aria-hidden="true">3</span>
+      </button>
+    </div>
+
+    <p class="error" id="vote-error" role="alert" hidden></p>
+    <p class="hint">Atalhos: <span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span></p>
+    <p class="sr-only" id="vote-live" aria-live="polite"></p>
+  </section>
+
+  <!-- Complete -->
+  <section id="view-complete" class="view" hidden>
+    <div class="end">
+      <p class="eyebrow">Sua sessão terminou</p>
+      <h1 id="complete-title">Obrigado. Suas respostas foram registradas.</h1>
+      <p class="lead">Você respondeu todas as <span id="complete-total">20</span> manchetes dos dois últimos dias. Amanhã entram manchetes novas. Nada do que você respondeu é publicado com o seu nome.</p>
+      <div id="summary-complete" hidden></div>
+      <div class="end-actions">
+        <button type="button" class="primary" id="share-button">Convidar alguém</button>
+        <button type="button" class="secondary" id="reload-button">Atualizar</button>
+        <a class="secondary back-link" href="https://pulsodacapa.pages.dev/" hidden>Voltar ao Pulso da Capa</a>
+      </div>
+      <p class="note" id="share-status" role="status"></p>
+      <p class="privacy">Se o banco ganhar manchetes novas, o mesmo link continua valendo. O limite de 20 manchetes por hora é por navegador.</p>
+    </div>
+  </section>
+
+  <!-- Between batches: the recap of the 10 just rated, and the offer of 10 more -->
+  <section id="view-more" class="view" hidden>
+    <div class="end">
+      <p class="eyebrow">Sessão concluída</p>
+      <h1 id="more-title">Obrigado. Suas respostas foram registradas.</h1>
+      <div id="summary-more" hidden></div>
+      <p class="lead" id="more-lead">Quer avaliar mais 10?</p>
+      <div class="end-actions">
+        <button type="button" class="primary" id="more-button">Mais 10</button>
+        <button type="button" class="secondary" id="stop-button">Parar por aqui</button>
+      </div>
+      <p class="error" id="more-error" role="alert" hidden></p>
+    </div>
+  </section>
+
+  <!-- Stopped after a batch -->
+  <section id="view-thanks" class="view" hidden>
+    <div class="end">
+      <p class="eyebrow">Até a próxima</p>
+      <h1>Obrigado pela ajuda.</h1>
+      <p class="lead">Suas respostas foram registradas. Nada do que você respondeu é publicado com o seu nome.</p>
+      <div class="end-actions">
+        <a class="primary back-link" href="https://pulsodacapa.pages.dev/" hidden>Voltar ao Pulso da Capa</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Blocked -->
+  <section id="view-blocked" class="view" hidden>
+    <div class="end">
+      <p class="eyebrow" id="blocked-eyebrow">Pausa</p>
+      <h1 id="blocked-title">Você já avaliou 20 manchetes na última hora.</h1>
+      <p class="lead" id="blocked-lead">O limite existe para a avaliação não virar clique automático.</p>
+      <div id="summary-waiting" hidden></div>
+      <p class="lead">Você pode voltar em <strong id="retry-text" class="num">--:--</strong>.</p>
+      <div class="end-actions">
+        <button type="button" class="primary" id="retry-button" disabled>Continuar</button>
+        <a class="secondary back-link" href="https://pulsodacapa.pages.dev/" hidden>Voltar ao Pulso da Capa</a>
+      </div>
+      <p class="privacy" id="blocked-note">Se você chegou aqui sem ter respondido, atualize a página. O limite é por navegador e por hora.</p>
+    </div>
+  </section>
+
+  <!-- Error -->
+  <section id="view-error" class="view" hidden>
+    <div class="end">
+      <p class="eyebrow">Não carregou</p>
+      <h1>Não consegui falar com o servidor.</h1>
+      <p class="lead">Verifique a conexão e tente de novo. Suas respostas já enviadas continuam salvas.</p>
+      <div class="end-actions">
+        <button type="button" class="primary" id="error-retry">Tentar de novo</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap footer">
+  <p>Pulso da Capa · teste de leitura · outubro de 2026</p>
+  <p>As respostas são usadas só para comparar a leitura das pessoas com o classificador. Não há resposta certa e nada é publicado com o seu nome.</p>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+# Architecture
+
+What runs, where, and in what order. The method behind the numbers is in
+[`METHOD.md`](METHOD.md); a drawn system map is in `docs/architecture.html`
+(open it offline); how the system got here is in
+[`docs/journal.md`](docs/journal.md).
+
+## The daily chain
+
+```
+every hour        00:30 BRT          01:10 BRT           02:10 BRT
+readers (9) ───▶  slot builder ───▶  labeler ─────────▶  daily job ────────────────▶ site
+raw pages         silver/slots       silver/headlines    gold copies, facts,        Cloudflare
+screenshots       silver/coverage    silver/labels       events, weekly JSON        Pages
+run records                                              reader check, panel pool
+```
+
+Everything runs on AWS in `sa-east-1`, so requests leave from a Brazilian
+address. Each step reads what the previous one wrote to S3; there is no
+database server.
+
+| Step | Lambda | Schedule (UTC) | Code |
+|---|---|---|---|
+| Homepage readers | `pulso-da-capa-reader-<portal>`, one per portal | every hour | `readers/reader.py` |
+| Slot builder | `pulso-da-capa-builder` | 03:30 | `slots/lambda_run.py` |
+| Labeler | `pulso-da-capa-labeler` | 04:10 | `articles/lambda_run.py` |
+| Daily job | `pulso-da-capa-daily` | 05:10 | `tools/lambda_run.py`, `tools/daily.py` |
+| Event judge | `pulso-da-capa-events` | called by the daily job | `weekly/event_match.py` |
+| Reader check | `pulso-da-capa-reader-check` | :20 every third hour | `tools/reader_check.py` |
+
+All of them use one container image (Playwright and the Lambda runtime), built
+by `infra/build.sh`; an environment variable picks the handler and the portal.
+
+### 1. Readers
+
+Each run fetches the desktop and phone homepage over plain HTTP and stores
+them gzipped, exactly as received. Portals that build the page with JavaScript
+(g1, Terra, Metrópoles) are also rendered in headless Chromium. Every third
+hour the run keeps a 2,500 px desktop screenshot, stored straight in Glacier
+Instant Retrieval. Each run writes a record to `runs/` with status, size,
+link count and health.
+
+The raw layer is the only irreplaceable data: a parser can be fixed and run
+again over stored pages, a missed page is lost. Nothing ever deletes or
+rewrites it.
+
+### 2. Slot builder
+
+Rebuilds the Brasília day that just ended for every portal: one slot rule per
+portal (`slots/<portal>.py`, shared model in `slots/common.py`) turns each
+copy into ordered rows. `check_layout` flags copies where a heading appears
+above rank 1 without becoming a row, or where several headlines collapse onto
+one top link, which is how breaking-news templates show up. Two flagged copies
+in a portal-day fail the run. A new rule version writes beside the old output.
+
+A scheduled run also rebuilds, as time allows, any day of the last week that
+has no coverage file, so a missed night catches up on its own.
+
+### 3. Labeler
+
+Builds the day's headline table (one row per headline instance: portal, link,
+headline, kicker) and labels every unit twice, one headline per call, with
+DeepSeek Flash (`articles/labeler.py`). It also catches up one missed day per
+run.
+
+### 4. Daily job
+
+1. Rebuilds the week that contains today from the silver tables
+   (`weekly/exposure.py`): the collection grid, the counted page, weights,
+   the label join and coverage.
+2. Matches stories across portals for each closed day not matched yet
+   (`weekly/story_match.py`, at most one new day per run), then calls the
+   event judge (`weekly/event_match.py`).
+3. Computes the figures (`weekly/figures.py`) and publishes the week
+   (`weekly/publish.py`): `open.json` for the week in progress, a frozen
+   `v<n>.json` once it closes.
+4. Deploys the site through the Cloudflare Pages API (`tools/cloudflare.py`)
+   and checks that the live site serves what was just deployed.
+5. Checks the readers' run records for the past 24 hours and refreshes the
+   calibration panel's pool.
+
+Each step needs the one before it. If matching or the judge fails, nothing is
+published and the page stays as it was the day before, with an alarm.
+
+## Storage
+
+One versioned bucket, `pulso-da-capa-data-<account>`, in three layers:
+
+```
+raw/<portal>/<device>/<date>/<HHMM>Z.html.gz      as received (UTC paths)
+rendered/...                                      browser-rendered copies
+shots/...jpg                                      screenshots every 3 hours
+runs/<portal>/<date>/<HHMM>Z.json                 one record per run
+
+silver/slots/portal=/device=/rule=/date=/         one slot of one copy
+silver/coverage/portal=/device=/date=/            one stamp on the collection grid
+silver/headlines/portal=/date=/                   one headline instance
+silver/labels/model=/codebook=/date=/             one headline under one codebook
+
+gold/copies/, gold/exposure/week=/v=/             weekly tables
+gold/story_groups/date=/, gold/story_events/date=/  facts and events of a day
+gold/weeks/<monday>/v<n>.json                     one week as the site shows it
+```
+
+Silver and gold are Parquet in Hive-style folders, read with DuckDB and
+PyArrow. The version is in the path, so a new rule, codebook or correction
+lands beside the old output. Dates are Brasília days; weeks are named by
+their Monday. The table schemas and the checks the weekly calculator must
+pass are in [`docs/gold-contract.md`](docs/gold-contract.md).
+
+Raw and rendered pages move to Glacier Instant Retrieval after 30 days;
+non-current object versions expire after three days.
+
+## The site
+
+A static page (`site/index.html`) that reads the weekly JSON files. No server
+and no database. It is served by Cloudflare Pages on `pulsodacapa.com.br`.
+The same files are also reachable on the `pages.dev` address, which sends
+`X-Robots-Tag: noindex` so only the domain is indexed. Visits are counted by
+Cloudflare Web Analytics, without cookies.
+
+The static files ship inside the container image, so a change to the page
+goes out with the next build and the next daily run.
+
+## Calibration panel
+
+`calib/` is a separate Cloudflare Pages site with a Pages Function and a D1
+database. It draws headlines from the two most recent labelled days, 10 per
+batch and 20 per browser per hour, and never shows the model's label until the
+batch ends. IPs are stored only as a salted hash, for the rate limit. It reads
+the labels and writes nothing back to S3. Details in
+[`calib/README.md`](calib/README.md).
+
+## Alerts
+
+- Every batch Lambda has an error alarm, and all of them feed one composite
+  alarm that emails, so a failure that hits everything is one email.
+- Readers have no CloudWatch alarm of their own. The reader check reads
+  `runs/` every three hours and emails when a portal has two bad hours in the
+  last three (a missing run counts as bad), and again when it recovers. The
+  daily job runs the same check as a backstop.
+
+## Secrets
+
+API keys (DeepSeek, Cloudflare, the panel's admin token, TypeSafe) are
+`SecureString` parameters in SSM Parameter Store under `/pulso-da-capa/`,
+created by hand so they never sit in Terraform state. Each Lambda role can
+read only the parameter it uses. `tools/secret.py` reads them.
+
+## Infrastructure as code
+
+Terraform in `infra/` (state bucket and image repository in
+`infra/bootstrap/`). To deploy a code change:
+
+```bash
+infra/build.sh                         # build, push, write the digest to image.auto.tfvars
+cd infra && terraform plan && terraform apply
+```
+
+`terraform apply` applies the whole plan. To pause collection, disable the
+schedules on their own before touching anything else.
+
+## Cost
+
+Measured in October and November 2026: about US$ 10 a month on DeepSeek
+(labels, matching and the event judge) and under US$ 10 on AWS (Lambda just
+past the free tier, S3, one composite alarm). The site and the panel run on
+Cloudflare's free tier.
+
+## Running locally
+
+Requirements: [`uv`](https://docs.astral.sh/uv/), Python 3.12, AWS credentials
+for your own account, Docker and Terraform ≥ 1.10 for deploys. There is no
+project virtualenv; scripts run with `uv run --with ...`.
+
+```bash
+# all tests (no AWS needed)
+uv run --with "selectolax,pyarrow,pytest,boto3,requests" python -m pytest -q
+
+# collection health for the last 24 hours
+uv run --with "boto3[crt]" python readers/status.py 24
+
+# copy one portal's stored pages into cache/, then build its slot lists
+uv run --with "boto3[crt]" python tools/fetch_raw.py g1 desktop 2026-10-20
+uv run --with "selectolax,pyarrow,boto3[crt]" python slots/build.py all desktop 2026-10-20
+
+# review a slot rule on the live page: annotated screenshot + local review page
+uv run --with "playwright,selectolax,requests" python tools/review.py g1
+
+# preview the site with local data
+python3 -m http.server 8778 --directory site
+```
+
+The bucket name in the code ends in `ACCOUNT_ID`: set the `BUCKET` environment
+variable, or replace it, to run against your own account.

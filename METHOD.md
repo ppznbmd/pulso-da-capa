@@ -1,0 +1,242 @@
+# Method
+
+How Pulso da Capa turns hourly copies of nine homepages into a weekly number.
+This file describes the rules in force. How they got there, with the
+measurements behind each change, is in [`docs/journal.md`](docs/journal.md).
+
+## What is measured
+
+The site measures what each portal **chose to show** about the federal
+government on its homepage, not what it published. Every portal publishes
+hundreds of stories a day; the homepage is the short list the newsroom picks,
+and the top of it is where most readers stop.
+
+For every government headline the site records how long it stayed on the
+homepage and how high it sat, and whether the fact it reports is bad, neutral
+or good news for the government. All portals together give the weekly
+**pulse**; the same data, one portal at a time, gives each portal's side
+against the others.
+
+## Portals
+
+g1, UOL, CNN Brasil, Metrópoles, R7, Terra, Folha, Estadão and O Globo: the
+largest Brazilian news portals by audience, plus the three largest national
+newspapers. Aggregators that republish other outlets (MSN, Yahoo) are left out
+because their homepage is not one newsroom's choice, and so are opinion niche
+sites. The list is a relevant set of outlets, not the whole Brazilian press.
+
+A portal whose extraction only became reliable later enters the series on that
+date (`series_from` in `config/portals.json`): g1 on 20 Oct 2026 and Terra on
+21 Oct 2026.
+
+## Collection
+
+- Every hour, each homepage is requested logged out, with no cookies, from
+  São Paulo, so every copy is the homepage a new visitor sees.
+- The desktop and phone versions are both stored exactly as received. Pages
+  built by JavaScript (g1, Terra, and Metrópoles as a backup) are also rendered
+  in a headless browser.
+- A desktop screenshot is kept every three hours, for audit.
+- Each copy stands for the time until the next one, capped at twice the
+  collection interval. A missing copy is a declared gap, never a zero.
+
+The published numbers use the **desktop** version. The phone pages are kept
+because a past homepage cannot be recovered later; which version the site
+should show is still open.
+
+## From a page to rows
+
+Each portal has a written slot rule (`slots/<portal>.py`) that reads the page
+in the order a reader sees it, top to bottom and left to right within each
+band, not in the order the HTML lists it. Every rule was checked against an
+annotated screenshot before it went into production.
+
+A row is one of:
+
+| Kind | What it is |
+|---|---|
+| Main headline | A story the portal gives its own card or heading. Ranked 1, 2, 3… |
+| Secondary link | A bullet or related link under a main headline |
+| Editorial | An opinion row signed by the paper |
+| Column | An opinion row signed by a columnist |
+
+Side columns ordered by audience ("Mais lidas"), weather, podcasts, games and
+sponsored items are stored with their block name but never counted. A story
+that appears twice on one page counts once, at the appearance that weighs
+most.
+
+## The counted page
+
+Every copy of every portal is counted as the same size: **the first 10 main
+headlines, the first 5 secondary links and the first 2 opinion rows**, in
+reading order. A portal that prints fewer rows simply has fewer.
+
+Without the cut, one copy of Estadão (25 bullets under its headlines) weighed
+half again as much as one of R7 (5 bullets), only because of layout. With it,
+every portal sits between 7.2 and 8.4 horas-destaque per hourly copy, so the
+numbers compare and add up across portals.
+
+When the rank-10 cut falls inside a row of cards the reader sees as one line,
+the whole row counts (a declared **band**).
+
+## The unit: hora-destaque
+
+Each hour a row spends on the counted page earns **horas-destaque**, weighted
+by its place:
+
+| Place | Weight per hour |
+|---|---|
+| Manchete principal and destaques (main 1–3) | 1.0 |
+| Chamadas (main 4–10) | 0.5 |
+| Editorial | 0.3 |
+| Chamadas secundárias (secondary links) | 0.2 |
+| Coluna | 0.1 |
+
+One hora-destaque is one hour as a manchete or destaque; two hours as a
+chamada, five as a chamada secundária or ten as a column are worth the same.
+One story can reach at most 24 horas-destaque in a day and 168 in a week.
+
+Plain time on the page is reported beside it as **horas-simples**, so a reader
+who disagrees with the weights can still read the data. The weights and caps
+live in `config/weights.json`; changing them recomputes the history without
+re-reading a single page. They are a proposal, to be checked against public
+scroll data.
+
+## Which headlines are about the government
+
+A language model (DeepSeek Flash) reads **only what the homepage showed: the
+headline and its kicker**. No article is read, so the three paywalled portals
+are treated like the others, and the label follows the framing the portal
+chose. The portal's name is never sent to the model.
+
+A headline is a government story when the federal government is the
+**subject of the main fact**:
+
+- the president, vice president, ministers, ministries and the Presidency;
+- Congress, courts, Federal Police and parties only when the fact is a
+  decision of the government itself;
+- the president's campaign, because the candidate in office is the same
+  person;
+- the president's family when a member is the subject of the fact, private
+  life included (the list is in `config/roster.json`, with dates, so the next
+  government replaces it).
+
+A rival's setback alone is not a government story. The roster of people has
+start and end dates and is redone when a new government takes office.
+
+## Bad, neutral or good for the government
+
+The label says whether the fact the headline reports is bad, neutral or good
+news **for the government**. It is not a judgement of the story's quality,
+fairness or tone of voice.
+
+- The label follows **what the headline reports as the news**, not a
+  programme mentioned in passing. Damaging conduct (secrecy, haste, no
+  explanation) is bad even when the subject is a benefit; a delivery or a
+  decision is good.
+- A promise, an announcement or an offer **counts by where it points**,
+  before anything happens.
+- Statements that neither promise nor concede anything (an attack on the
+  rival, a campaign ad, a filing with no decision) are neutral. So is a poll
+  that only reports standings.
+- A signed column or editorial that takes a clear position **carries that
+  position**; one that weighs both sides is neutral. The model is told when a
+  row sat in an opinion slot.
+- The model can also answer `mixed` (a good and a bad outcome of comparable
+  weight). It is published as neutral; the four-value label is kept, so the
+  fold can be undone.
+
+The model also returns the **theme** (economy, social programmes, scandal and
+investigation, health, security, foreign affairs, elections and campaign,
+congress and politics, other) and the **ministry or minister** at the centre
+of the fact.
+
+**Two readings, one headline per call.** Each headline is sent alone, twice.
+A field is used only when both readings agree; the rest is reported as
+inconclusive hours, never dropped silently. Inside a batch, the same headline
+had come back with different labels depending on its neighbours.
+
+The production rules are codebook `pulso-da-capa-5` (`articles/labeler.py`).
+Every label stores its model and codebook, and a new codebook writes new
+labels beside the old ones. A candidate change is checked first against a
+fixed set of 410 headlines (`articles/prompt_check.py`), which reports what
+moved beyond the noise between two runs of the same prompt.
+
+## Weekly figures
+
+Weeks run Monday to Sunday, in Brasília time.
+
+- **Government horas-destaque**: summed across the nine portals, so a portal
+  that gave the government more of its own page weighs more in the week.
+- **Fatia da capa**: the government's horas-destaque over the portal's whole
+  counted page, in percent. This is the number compared across portals,
+  because it cancels the size of each page.
+- **Split by effect**: shares of the government's hours that were bad, neutral
+  and good. Tone is never collapsed into a single negativity score.
+- **What drove the week**: hours by theme and by ministry.
+
+A week is compared with the previous one only when every portal has at least
+90% of the expected hours in both; otherwise the page says the comparison is
+not possible. A portal is compared with the **median of the other portals**,
+not with a pool that includes itself.
+
+A portal is called the most (or least) negative only when it has at least 5
+days and 20 government stories with an agreed label in the week, and the 95%
+interval of its negative share, from resampling its stories, clears every
+other portal's. Otherwise the page says there is no clear difference.
+
+## Stories across portals
+
+The same fact runs under different headlines and links on each portal. To
+count it once, the day's government headlines are paired by shared rare words
+and a model judges each pair (`same`, `related`, `different`). Groups are
+built around the headline with the most hours, and two groups merge only when
+at least two of the pairs judged between them are `same`. A column about a
+fact is related to it, never part of it.
+
+A second judge then joins facts that are angles of **one occurrence** (a
+debate, a vote, an agreement) published the same day, but keeps consequences
+and new developments apart. Each joined fact gets a sentence written by us;
+its hours are always counted from the copies of its headlines, so a fact adds
+up with its day.
+
+Matching is a floor. The page says where a fact was found, never where it was
+absent.
+
+## What the numbers do not say
+
+- **Prominence is not audience.** There are no view, click or scroll data.
+- **Bad news is not bad journalism.** The label is about the effect of the
+  fact on the government, not about the story's quality.
+- **A difference is not proof of bias.** Placement can come from editorial
+  choice, audience data or an algorithm; the site shows the difference and
+  does not say why.
+- **Correlation is not causation.** Exposure drawn next to approval polls is a
+  view of the sequence of events.
+- **A day is not a trend.** One story can carry a day; direction is read on
+  the week.
+
+## Corrections
+
+A published week is a frozen file. A correction writes a new version beside
+it, with a line saying what changed, instead of rewriting the old one. The
+week in progress is the exception: it is rebuilt every morning and marked as
+provisional until Sunday.
+
+## A human check
+
+A separate panel (`calib/`) asks volunteers to rate recent headlines blind,
+then shows them the model's label. It exists to review the rules, not to score
+the model: the people are not ground truth, and agreement is reported as
+concordance, never as accuracy.
+
+## Open questions
+
+- Desktop, phone or both on the site.
+- The slot weights, to be checked against public scroll data.
+- Tone of fiscal-policy headlines, where "good is what helps the government
+  politically" does not settle whether a spending cut reads as discipline or
+  as wear. To be settled with more cases, not by tuning the prompt on a few.
+- Codebook `pulso-da-capa-6`, which counts a market move blamed on a
+  government measure as a government story, is tested and not yet in
+  production.

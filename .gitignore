@@ -1,0 +1,22 @@
+out/
+cache/
+__pycache__/
+.venv/
+.terraform/
+*.tfstate*
+*.tfplan
+tfplan
+.claude/scheduled_tasks.lock
+.env
+site/data/
+
+# Calibration panel (calib/)
+calib/.env
+calib/export/
+calib/worker/.dev.vars
+calib/worker/.wrangler/
+calib/worker/node_modules/
+calib/.screens/
+calib/pages/.dev.vars
+calib/pages/.wrangler/
+calib/pages/node_modules/

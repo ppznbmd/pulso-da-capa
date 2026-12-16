@@ -1,0 +1,14 @@
+{
+  "_comment": "Portals read every hour. hosts: domains whose links count as the portal's own stories in the health check. render: the homepage is built by JavaScript, so it is also read with a browser and the rendered HTML is saved. render_wait_ms: how long the browser waits for the network to go quiet before scrolling (default 10000; set 24 Nov, see readers/reader.py). min_links: the health check fails below this number of own links (set from the first days of collection). series_from: the first day the portal enters the weekly series; null means the collection start. It is set when the portal's extraction only became comparable later, so a portal that saw a third of its homepage does not enter a week looking like the one that exposed the government least (docs/gold-contract.md 2.3).",
+  "portals": [
+    {"id": "g1",         "name": "g1",         "url": "https://g1.globo.com/",         "hosts": ["g1.globo.com"],     "render": true, "render_wait_ms": 0,  "min_links": 100, "series_from": "2026-10-20"},
+    {"id": "uol",        "name": "UOL",        "url": "https://www.uol.com.br/",       "hosts": ["uol.com.br"],       "render": false, "min_links": 100, "series_from": null},
+    {"id": "cnn",        "name": "CNN Brasil", "url": "https://www.cnnbrasil.com.br/", "hosts": ["cnnbrasil.com.br"], "render": false, "min_links": 100, "series_from": null},
+    {"id": "metropoles", "name": "Metrópoles", "url": "https://www.metropoles.com/",   "hosts": ["metropoles.com"],   "render": true, "render_wait_ms": 0,  "min_links": 100, "series_from": null},
+    {"id": "r7",         "name": "R7",         "url": "https://www.r7.com/",           "hosts": ["r7.com"],           "render": false, "min_links": 100, "series_from": null},
+    {"id": "terra",      "name": "Terra",      "url": "https://www.terra.com.br/",     "hosts": ["terra.com.br"],     "render": true, "render_wait_ms": 3000,  "min_links": 50,  "series_from": "2026-10-21"},
+    {"id": "folha",      "name": "Folha",      "url": "https://www.folha.uol.com.br/", "hosts": ["folha.uol.com.br"], "render": false, "min_links": 100, "series_from": null},
+    {"id": "estadao",    "name": "Estadão",    "url": "https://www.estadao.com.br/",   "hosts": ["estadao.com.br"],   "render": false, "min_links": 100, "series_from": null},
+    {"id": "oglobo",     "name": "O Globo",    "url": "https://oglobo.globo.com/",     "hosts": ["oglobo.globo.com"], "render": false, "min_links": 100, "series_from": null}
+  ]
+}

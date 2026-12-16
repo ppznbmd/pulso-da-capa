@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Pulso da Capa — respostas da calibração</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/admin.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="brand-name">Pulso da Capa</span>
+    </div>
+    <span class="tag">respostas da calibração</span>
+  </div>
+</header>
+
+<main class="wrap admin">
+  <noscript><p class="note">Esta página precisa de JavaScript para carregar as respostas.</p></noscript>
+  <div class="admin-head">
+    <p class="eyebrow">Área do Pedro</p>
+    <h1>Respostas da calibração</h1>
+    <p class="lead">As leituras das pessoas ficam aqui para comparar com o classificador. Isto não é uma medida de acurácia: não há gabarito. A coluna de concordância só mostra se a maioria das leituras coincide com a nota do classificador.</p>
+  </div>
+
+  <form id="token-form" class="token-form" autocomplete="off">
+    <label for="token">Token de acesso</label>
+    <div class="token-row">
+      <input id="token" type="password" placeholder="cole o token" autocomplete="current-password">
+      <button type="submit" class="primary">Carregar</button>
+    </div>
+    <p class="error" id="token-error" role="alert" hidden></p>
+  </form>
+
+  <div id="dashboard" hidden>
+    <div class="admin-toolbar">
+      <p class="updated" id="updated"></p>
+      <div class="admin-actions">
+        <button type="button" class="secondary" id="reload">Recarregar</button>
+        <button type="button" class="secondary" id="csv">Baixar CSV</button>
+        <button type="button" class="secondary" id="json">Baixar JSON</button>
+      </div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+    <p class="empty" id="empty" hidden>Nenhuma resposta ainda.</p>
+
+    <section class="admin-section">
+      <h2>Por manchete</h2>
+      <p class="section-note">A ordem é a da rodada. A coluna "concordância" fica vazia quando ninguém respondeu ou quando há empate.</p>
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Manchete</th>
+              <th class="num-col">Classificador</th>
+              <th class="num-col">Neg</th>
+              <th class="num-col">Neu</th>
+              <th class="num-col">Pos</th>
+              <th class="num-col">Maioria</th>
+              <th class="num-col">Concordância</th>
+            </tr>
+          </thead>
+          <tbody id="items-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="admin-section">
+      <h2>Por pessoa</h2>
+      <p class="section-note">O identificador é anônimo. O nome aparece só quando a pessoa preencheu o campo opcional. A concordância compara cada resposta com a nota do classificador para aquela manchete: não há empate, a resposta concorda ou discorda.</p>
+      <div class="table-wrap">
+        <table class="admin-table voters-table">
+          <thead>
+            <tr>
+              <th>Pessoa</th>
+              <th class="num-col">Respostas</th>
+              <th class="num-col">Concorda</th>
+              <th class="num-col">Discorda</th>
+              <th class="num-col">Concordância</th>
+              <th>Primeira</th>
+              <th>Última</th>
+            </tr>
+          </thead>
+          <tbody id="voters-body"></tbody>
+          <tfoot id="voters-foot"></tfoot>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="wrap footer">
+  <p>Pulso da Capa · calibração · outubro de 2026</p>
+  <p>Página privada. O token fica só neste navegador e não é enviado a nenhum outro lugar.</p>
+</footer>
+
+<script src="/admin.js"></script>
+</body>
+</html>

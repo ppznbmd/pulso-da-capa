@@ -1,0 +1,1459 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pulso da Capa</title>
+<meta name="description" content="Quanto tempo o governo federal fica na capa dos principais portais de notícias do Brasil, em que altura da página e com que tom. Atualizado todos os dias.">
+<link rel="canonical" href="https://pulsodacapa.com.br/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Pulso da Capa">
+<meta property="og:title" content="Pulso da Capa">
+<meta property="og:description" content="Quanto tempo o governo federal fica na capa dos principais portais de notícias do Brasil, e com que tom.">
+<meta property="og:url" content="https://pulsodacapa.com.br/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap">
+<style>
+/* Layout: a news page, not a monitor. Four views (Semana, Dia, Portais, Como funciona). Panels carry nouns, numbers and adjectives; verbs are kept for the pages that explain. One wide serif line answers the week; sections are ruled, not boxed. Light first, dark follows the system. Red means "negativa para o governo" and nothing else. Direction proposed in mock/week.html and approved 22 Oct. */
+:root {
+  --paper: #f8f8f5;
+  --ink: #141816;
+  --muted: #5a615d;
+  --rule: #d9dcd6;
+  --wash: #eef0eb;
+  --brand: #ffcc2e;
+  --neg: #b4382c;
+  --pos: #1c62a3;
+  --neu: #d3d1c7;
+  --neu-edge: #8c8f88;
+  --hatch: #8c8f88;
+  --font-serif: "Source Serif 4", Georgia, "Iowan Old Style", serif;
+  --font-sans: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --gutter: clamp(16px, 4vw, 48px);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111412; --ink: #e9ece8; --muted: #9aa19c; --rule: #2b312d; --wash: #1a1e1c;
+    --neg: #e7776a; --pos: #5e9ddb; --neu: #4b504c; --neu-edge: #7f857f; --hatch: #7f857f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #111412; --ink: #e9ece8; --muted: #9aa19c; --rule: #2b312d; --wash: #1a1e1c;
+  --neg: #e7776a; --pos: #5e9ddb; --neu: #4b504c; --neu-edge: #7f857f; --hatch: #7f857f;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 16px; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 1rem/1.5 var(--font-sans); -webkit-font-smoothing: antialiased;
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+button, select { font: inherit; color: inherit; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+h1:focus { outline: none; }
+.wrap { max-width: 1240px; margin: 0 auto; }
+.meta { font: 500 .75rem/1.4 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.tn-neg { color: var(--neg); } .tn-pos { color: var(--pos); }
+/* a headline opens the story on the portal's own site, in a new tab */
+a.out { text-decoration: none; }
+a.out:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a.out .ext { font: 400 .78em var(--font-sans); color: var(--muted); white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--paper); padding: 8px 12px; z-index: 20; }
+.skip:focus { left: 8px; }
+
+/* header */
+header.top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 28px; padding-block: 18px 14px; border-bottom: 1px solid var(--rule); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.25rem; letter-spacing: -.02em; text-decoration: none; }
+/* same drawing as the favicon: the headline slot and a pulse, on its own dark square so the yellow line reads on the light theme too */
+.mark { width: 24px; height: 24px; flex: none; display: block; }
+nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+nav.tabs a { padding: 12px 10px; text-decoration: none; font-weight: 500; color: var(--muted); border-bottom: 2px solid transparent; }
+nav.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+nav.tabs a:hover { color: var(--ink); }
+.weeknav { margin-left: auto; display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.stepbtn { width: 44px; height: 44px; border: 1px solid var(--rule); background: transparent; border-radius: 50%; cursor: pointer; }
+.stepbtn:disabled { opacity: .35; cursor: default; }
+.weeknav .lbl small { margin-left: 6px; font: 500 .75rem var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+/* phone: brand and week on one row, the four tabs on the next; the dates are in the page's own meta line */
+@media (max-width: 40rem) {
+  header.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding-block: 10px 0; }
+  .weeknav { grid-row: 1; grid-column: 2; margin-left: 0; gap: 4px; }
+  .weeknav .lbl { white-space: nowrap; }
+  .weeknav .lbl small { display: none; }
+  .stepbtn { width: 40px; height: 40px; }
+  nav.tabs { grid-row: 2; grid-column: 1 / -1; flex-wrap: nowrap; gap: 0; margin-left: -8px; overflow-x: auto; }
+  nav.tabs a { padding: 10px 8px; white-space: nowrap; }
+}
+
+.loaderr { padding-block: 24px; color: var(--muted); }
+
+/* the lead: the one dominant element */
+.lead { padding-block: clamp(32px, 6vw, 72px) clamp(24px, 4vw, 40px); }
+.leadline {
+  font: 600 clamp(2.15rem, 1.3rem + 4.4vw, 4.6rem)/1.04 var(--font-serif); letter-spacing: -.02em;
+  margin: 10px 0 0; max-width: 18ch; text-wrap: balance; font-variation-settings: "opsz" 60;
+}
+.leadline .pct { font-weight: 700; }
+.pagehead { padding-block: clamp(28px, 5vw, 56px) 0; }
+.pagehead h1 { font: 600 clamp(2rem, 1.3rem + 3.4vw, 3.6rem)/1.06 var(--font-serif); letter-spacing: -.02em; margin: 10px 0 0; text-wrap: balance; max-width: 22ch; }
+.pagehead .sub { font: 400 clamp(1.1rem, .95rem + .8vw, 1.4rem)/1.4 var(--font-serif); margin: 16px 0 0; max-width: 46ch; }
+.backlink { display: inline-block; margin-top: 16px; font-size: .9375rem; padding-block: 8px; }
+
+/* a headline with one fact per line */
+.facts { margin: 0; border-top: 1px solid var(--ink); }
+.facts div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--rule); }
+.facts dt { font-size: .875rem; color: var(--muted); }
+.facts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.facts dd small { display: block; font: 400 .75rem/1.3 var(--font-sans); color: var(--muted); }
+.facts dd.big { font-size: 1.5rem; line-height: 1.1; }
+.facts dd i { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border: 1px solid var(--neu-edge); background: var(--neu); }
+.facts dd.neg i { background: var(--neg); border-color: var(--neg); } .facts dd.pos i { background: var(--pos); border-color: var(--pos); }
+.facts dd.none i { background: repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 4px); }
+.facts.wide { max-width: 40rem; margin-top: 22px; }
+
+.tonebar { margin-top: clamp(28px, 4vw, 48px); }
+.bar { display: flex; height: 36px; border: 1px solid var(--neu-edge); background: var(--paper); overflow: hidden; }
+.bar > span { display: block; min-width: 0; }
+.bar > span + span { border-left: 2px solid var(--paper); }
+.bar .neg { background: var(--neg); } .bar .neu { background: var(--neu); } .bar .pos { background: var(--pos); }
+.tonelabels { display: flex; margin-top: 10px; font-size: .9375rem; }
+.tonelabels > div { min-width: max-content; padding-right: 10px; }
+.tonelabels b { display: block; white-space: nowrap;font: 600 clamp(1.4rem, 1rem + 1.4vw, 2rem)/1.1 var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.tonelabels .neg b { color: var(--neg); } .tonelabels .pos b { color: var(--pos); }
+.tonelabels span { color: var(--muted); }
+.tonelabels .pos { text-align: right; margin-left: auto; padding-right: 0; }
+.tonelabels .neu { text-align: center; }
+
+.lead-note { margin: 14px 0 0; font-size: .8125rem; color: var(--muted); text-wrap: pretty; }
+.sec-note { margin: 12px 0 0; font-size: .8125rem; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
+
+/* "Como ler": the explanation of a section, closed by default under its numbers */
+details.why { margin-top: 16px; max-width: 72ch; font-size: .9375rem; color: var(--muted); }
+details.why > summary { cursor: pointer; width: fit-content; padding-block: 8px; text-decoration: underline; text-underline-offset: 3px; }
+details.why > p, details.why > div { margin: 8px 0 0; text-wrap: pretty; }
+details.why b { color: var(--ink); font-weight: 600; }
+
+/* "Entenda o Pulso": compact quick start on the lead */
+.lead-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 18px; margin-bottom: 2px; }
+details.primer { margin: 0; }
+details.primer summary {
+  cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 4px;
+  font: 500 .75rem/1.4 var(--font-sans); letter-spacing: .06em; text-transform: uppercase;
+  color: var(--muted); text-decoration: underline; text-underline-offset: 3px;
+  user-select: none; width: fit-content;
+}
+details.primer summary::-webkit-details-marker { display: none; }
+details.primer summary:hover { color: var(--ink); }
+details.primer summary .arr { display: inline-block; font-size: .75rem; text-decoration: none; transition: transform .15s ease; }
+details.primer[open] summary .arr { transform: rotate(180deg); }
+details.primer[open] { width: 100%; margin-top: 8px; }
+
+.primer-body { margin: 10px 0 clamp(16px, 3vw, 28px); max-width: 64ch; }
+.primer-body p { margin: 0 0 10px; font-size: .9375rem; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+.primer-body p:last-child { margin-bottom: 0; }
+.primer-body b, .primer-body a { color: var(--ink); }
+.primer-body a { text-underline-offset: 3px; }
+
+@media (max-width: 40rem) {
+  .lead { padding-top: 24px; }
+  .tonebar { margin-top: 22px; }
+}
+
+/* sections */
+section.s { margin-top: clamp(36px, 5vw, 64px); padding-top: 14px; border-top: 1.5px solid var(--ink); }
+section.s > h2 { font: 600 clamp(1.45rem, 1.1rem + 1.2vw, 2.1rem)/1.15 var(--font-serif); letter-spacing: -.01em; margin: 0; max-width: 30ch; text-wrap: balance; }
+section.s > h2 + .dek { margin: 8px 0 0; color: var(--muted); max-width: 64ch; text-wrap: pretty; }
+.cols.one { grid-template-columns: minmax(0, 1fr); max-width: 72ch; }
+.morebar { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; }
+.cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px clamp(28px, 5vw, 72px); margin-top: 26px; }
+@media (max-width: 62rem) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.empty { margin: 22px 0 0; color: var(--muted); max-width: 64ch; }
+
+/* day by day: columns share one baseline; labels start at the same height */
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(4px, 1.4vw, 14px); margin-top: 22px; align-items: start; position: relative; }
+.day { display: grid; grid-template-rows: 64px auto; gap: 8px; text-align: center; min-width: 0; text-decoration: none; color: inherit; padding: 4px; margin: -4px; border-radius: 2px; }
+a.day:hover .lab b { text-decoration: underline; text-underline-offset: 3px; }
+.day[aria-current="true"] .lab b { box-shadow: 0 2px 0 var(--ink); }
+.day .col { display: flex; align-items: flex-end; height: 64px; }
+.day[aria-current="true"] .stack { outline: 2px solid var(--ink); outline-offset: 2px; }
+.day .lab .dn { display: inline; font-size: inherit; color: inherit; font-weight: 400; }
+.day .stack { display: flex; flex-direction: column-reverse; width: 100%; border: 1px solid var(--neu-edge); }
+.day .stack span { display: block; }
+.day .stack span + span { border-bottom: 2px solid var(--paper); }
+.day .stack .neg { background: var(--neg); } .day .stack .neu { background: var(--neu); } .day .stack .pos { background: var(--pos); }
+.day .stack .inc { background: var(--paper) repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 6px); }
+.day .hole { width: 100%; height: 28px; border: 1px dashed var(--neu-edge); background: repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 6px); }
+.day .lab { font-size: .875rem; line-height: 1.3; }
+.day .lab b { display: inline-block; font-weight: 600; text-transform: capitalize; }
+.day .lab span { display: block; color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.day .lab .tag { font-size: .75rem; letter-spacing: .02em; }
+.day .lab .w { display: inline; font-size: inherit; color: inherit; }
+@media (max-width: 34rem) { .day .lab .w, .day .lab .dn { display: none; } .day .lab { font-size: .8125rem; } }
+.day-tip { position: absolute; z-index: 10; pointer-events: none; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); padding: 8px 10px; font: 500 .8125rem/1.5 var(--font-sans); white-space: nowrap; font-variant-numeric: tabular-nums; border-radius: 2px; }
+.day-tip b { font-weight: 700; }
+.day-tip .dth { border-bottom: 1px solid var(--rule); padding-bottom: 4px; margin-bottom: 4px; }
+.day-tip .dth small { font-weight: 400; color: var(--muted); }
+.day-tip .r { display: flex; justify-content: space-between; gap: 14px; }
+.day-tip .sw { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border: 1px solid var(--neu-edge); vertical-align: -1px; }
+.day-tip .sw.neg { background: var(--neg); border-color: var(--neg); }
+.day-tip .sw.neu { background: var(--neu); }
+.day-tip .sw.pos { background: var(--pos); border-color: var(--pos); }
+.day-tip .sw.inc { background: repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 4px); }
+
+/* legend */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; font-size: .8125rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 10px; border: 1px solid var(--neu-edge); display: inline-block; }
+.legend .neg i { background: var(--neg); } .legend .neu i { background: var(--neu); } .legend .pos i { background: var(--pos); }
+.legend .none i { background: repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 4px); }
+.legend .ln i { height: 0; border: 0; border-top: 3px solid var(--neg); width: 16px; } .legend .ln.ref i { border-top: 2px solid var(--ink); }
+
+/* themes + ministries */
+.rows { margin: 0; padding: 0; list-style: none; }
+.rows li { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 4.2rem; gap: 4px 14px; align-items: center; padding-block: 9px; border-bottom: 1px solid var(--rule); }
+.rows .nm { font-weight: 500; font-size: .9375rem; line-height: 1.25; }
+.rows .bar { height: 14px; border-color: transparent; background: transparent; }
+.rows .hr { text-align: right; font-variant-numeric: tabular-nums; font-size: .9375rem; }
+.rows .hr small { color: var(--muted); }
+@media (max-width: 34rem) { .rows li { grid-template-columns: minmax(0, 1fr) 4.2rem; } .rows .bar { grid-column: 1 / -1; grid-row: 2; } }
+.minis { margin: 0; padding: 0; list-style: none; }
+.minis li { display: flex; justify-content: space-between; gap: 14px; padding-block: 8px; border-bottom: 1px solid var(--rule); font-size: .9375rem; }
+.minis .hr { font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; }
+h3.small { font: 600 .75rem/1.4 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+.more { margin-top: 12px; background: none; border: 0; padding: 12px 0; font-size: .9375rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* portals: one row per portal, stacked on phones instead of hiding columns */
+.portals { margin: 26px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.rank-note + .portals { margin-top: 22px; }
+.portals li { display: grid; grid-template-columns: 12.5rem minmax(0, 1fr) 6rem 12rem; gap: 6px 22px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--rule); }
+.portals .nm { font-weight: 600; }
+.portals .nm a { text-decoration: none; }
+.portals .nm a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.portals .nm small { display: block; font-weight: 400; color: var(--muted); font-size: .8125rem; }
+.portals .bar { height: 16px; }
+.portals .share { text-align: right; font: 600 1.375rem/1 var(--font-sans); font-variant-numeric: tabular-nums; }
+.portals .share small { display: block; font: 400 .75rem/1.3 var(--font-sans); color: var(--muted); margin-top: 3px; }
+.portals .hrs { font-size: .875rem; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.4; }
+.portals .thin { display: inline-block; margin-left: 6px; font: 500 .6875rem var(--font-sans); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--neu-edge); padding: 1px 5px; vertical-align: 2px; }
+@media (max-width: 62rem) {
+  .portals li { grid-template-columns: minmax(0, 1fr) auto; }
+  .portals .bar, .portals .barbox { grid-column: 1 / -1; grid-row: 2; }
+  .portals .share { grid-column: 2; grid-row: 1; }
+  .portals .hrs { grid-column: 1 / -1; grid-row: 3; }
+}
+/* like the week's key: the full row on a desktop, so no line ends on a single word */
+.rank-note { margin: 18px 0 0; max-width: 110ch; text-wrap: pretty; }
+.rank-note p { margin: 0 0 6px; }
+.rank-note .muted { color: var(--muted); font-size: .9375rem; }
+
+/* stories: tone as a rule at the left and a word, portals as text */
+.stories { margin: 26px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
+.stories li { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; gap: 4px 16px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+.stories .rk { font: 600 1rem var(--font-sans); color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 3px; }
+.stories .hd { font: 600 clamp(1.05rem, .95rem + .4vw, 1.25rem)/1.28 var(--font-serif); text-wrap: pretty; }
+.stories .tn { position: relative; padding-left: 12px; margin-top: 8px; font-size: .875rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.stories .tn::before { content: ""; position: absolute; left: 0; top: 2px; bottom: 2px; width: 4px; background: var(--neu); border: 1px solid var(--neu-edge); }
+.stories li[data-tone="neg"] .tn::before { background: var(--neg); border-color: var(--neg); }
+.stories li[data-tone="pos"] .tn::before { background: var(--pos); border-color: var(--pos); }
+.stories li[data-tone="none"] .tn::before { background: repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 4px); }
+.stories .tn b { color: var(--ink); font-weight: 600; }
+.stories .tn a { text-underline-offset: 3px; }
+.stories .hv { text-align: right; font: 600 1.375rem/1 var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stories .hv small { display: block; font: 400 .75rem/1.3 var(--font-sans); color: var(--muted); margin-top: 3px; }
+/* a fact's split tone: the rule stacks the hours of each tone */
+.stories li[data-tone="mix"] .tn::before { background: var(--mix); border: 0; }
+/* each portal's headline of the fact, on demand */
+.stories details.how { margin-top: 8px; font-size: .875rem; }
+.stories details.how > summary { cursor: pointer; width: fit-content; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; padding-block: 4px; }
+.stories .how ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.stories .how li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) auto; gap: 2px 12px; padding: 8px 0 8px 12px; border: 0; border-top: 1px solid var(--rule); position: relative; }
+.stories .how li::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; background: var(--neu); border: 1px solid var(--neu-edge); box-sizing: border-box; }
+.stories .how li[data-tone="neg"]::before { background: var(--neg); border-color: var(--neg); }
+.stories .how li[data-tone="pos"]::before { background: var(--pos); border-color: var(--pos); }
+.stories .how li[data-tone="none"]::before { background: repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 4px); }
+.stories .how .pn { color: var(--muted); }
+.stories .how .ph { font: 500 .9375rem/1.35 var(--font-serif); color: var(--ink); text-wrap: pretty; }
+.stories .how .pv { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 34rem) { .stories .how li { grid-template-columns: minmax(0, 1fr) auto; } .stories .how .ph { grid-column: 1 / -1; grid-row: 2; } }
+@media (max-width: 34rem) { .stories li { grid-template-columns: 1.6rem minmax(0, 1fr); } .stories .hv { grid-column: 2; text-align: left; margin-top: 6px; } .stories .hv small { display: inline; margin-left: 6px; } }
+
+/* charts and their text alternative */
+.chart { position: relative; margin-top: 22px; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .ax { font: 500 11px var(--font-sans); fill: var(--muted); }
+.chart .lab { font: 600 12px var(--font-sans); fill: var(--ink); }
+.tip { position: absolute; z-index: 5; pointer-events: none; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); padding: 8px 10px; font: 500 .8125rem/1.5 var(--font-sans); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tip b { font-weight: 700; }
+.tip .r { display: flex; justify-content: space-between; gap: 14px; }
+.tip .r.hl { font-weight: 700; }
+.striplab { margin: 18px 0 0; font-size: .8125rem; color: var(--muted); }
+.chart.slim { margin-top: 6px; }
+details.tbl { margin-top: 14px; font-size: .875rem; }
+details.tbl summary { cursor: pointer; color: var(--muted); text-underline-offset: 3px; text-decoration: underline; width: fit-content; padding-block: 6px; }
+details.tbl .scroll { overflow-x: auto; margin-top: 8px; }
+details.tbl table { border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 22rem; }
+details.tbl th, details.tbl td { text-align: right; padding: 6px 14px 6px 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+details.tbl th:first-child, details.tbl td:first-child { text-align: left; }
+details.tbl th { font: 500 .75rem/1.4 var(--font-sans); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-bottom-color: var(--ink); }
+details.tbl td button { background: none; border: 0; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* day view */
+.chip { border: 1px solid var(--neu-edge); background: transparent; padding: 8px 12px; min-height: 40px; cursor: pointer; font-weight: 500; font-size: .875rem; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.dnote { margin: 18px 0 0; font-size: .875rem; color: var(--muted); max-width: 70ch; }
+#d-sum { margin-top: 28px; padding-top: 0; border-top: 0; }
+.dlead p { margin: 0; font-size: 1.0625rem; text-wrap: pretty; }
+.dlead p b { font-weight: 600; }
+.dplist { width: 100%; max-width: 40rem; margin-top: 22px; border-collapse: collapse; font-size: .9375rem; }
+.dplist th, .dplist td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); font-weight: 400; }
+.dplist thead th { font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-bottom-color: var(--ink); }
+.dplist tbody th { font-weight: 600; }
+.dplist tbody th a { text-decoration: none; }
+.dplist tbody th small { font-weight: 400; color: var(--muted); }
+.dplist .num, .dplist thead th + th { text-align: right; font-variant-numeric: tabular-nums; }
+.dplist td.up { font-weight: 600; }
+#d-body.nodata > section:not(#d-sum) { display: none; }
+.hourly > summary { cursor: pointer; font-size: .9375rem; text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; }
+.hourly[open] > summary { margin-bottom: 4px; }
+/* phone: the seven days on one row, the week arrows in the header do the rest */
+@media (max-width: 40rem) {
+  .pagehead { padding-top: 22px; }
+  #d-sum { margin-top: 22px; }
+}
+.barbox { min-width: 0; }
+.barbox .bar { height: 16px; }
+.dcov { margin-top: 14px; font-size: .875rem; color: var(--muted); max-width: 70ch; }
+
+/* portal detail */
+.ocontrols { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; margin-top: 22px; }
+.ocontrols label { font-size: .875rem; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
+.ocontrols select { border: 1px solid var(--neu-edge); background: var(--paper); padding: 9px 10px; min-height: 40px; }
+.olist { margin: 22px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
+.olist li { padding: 16px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; }
+.olist .hd { font: 600 clamp(1.05rem, .95rem + .4vw, 1.25rem)/1.28 var(--font-serif); }
+.olist .tn { margin-top: 4px; font-size: .875rem; color: var(--muted); }
+.olist .tn b { color: var(--ink); font-weight: 600; }
+/* tone of each story: a swatch and the word in the tone colour, and the trail in that colour */
+.olist li { --tc: var(--ink); }
+.olist li[data-tone="neg"] { --tc: var(--neg); } .olist li[data-tone="pos"] { --tc: var(--pos); }
+.olist li[data-tone="neg"] .tn b, .olist li[data-tone="pos"] .tn b { color: var(--tc); }
+.olist .tn b::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; background: var(--neu); border: 1px solid var(--neu-edge); }
+.olist li[data-tone="neg"] .tn b::before, .olist li[data-tone="pos"] .tn b::before { background: var(--tc); border-color: var(--tc); }
+.olist li[data-tone="none"] .tn b::before { background: repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 4px); }
+.olist .hv { text-align: right; font: 600 1.375rem/1 var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.olist .trailbox { grid-column: 1 / -1; }
+.trail { display: grid; grid-template-columns: repeat(168, minmax(0, 1fr)); height: 18px; border: 1px solid var(--neu-edge); background: var(--paper); }
+.trail i { display: block; height: 100%; }
+.trail .t3 { background: color-mix(in oklab, var(--tc, var(--ink)) 88%, var(--paper)); }
+.trail .t2 { background: color-mix(in oklab, var(--tc, var(--ink)) 55%, var(--paper)); }
+.trail .t1 { background: color-mix(in oklab, var(--tc, var(--ink)) 30%, var(--paper)); }
+.trailaxis { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); font-size: .75rem; color: var(--muted); margin-top: 4px; }
+.trailaxis span { border-left: 1px solid var(--neu-edge); padding-left: 4px; }
+.tierkey i.t3 { background: color-mix(in oklab, var(--ink) 88%, var(--paper)); } .tierkey i.t2 { background: color-mix(in oklab, var(--ink) 55%, var(--paper)); } .tierkey i.t1 { background: color-mix(in oklab, var(--ink) 30%, var(--paper)); }
+
+/* how it works: an essay page with the steps as a real sequence */
+.how .intro { padding-block: clamp(32px, 6vw, 72px) 0; }
+.how h1 { font: 600 clamp(2.15rem, 1.3rem + 4vw, 4rem)/1.06 var(--font-serif); letter-spacing: -.02em; margin: 10px 0 0; max-width: 16ch; text-wrap: balance; }
+.how .lede { font: 400 clamp(1.15rem, .95rem + 1vw, 1.55rem)/1.4 var(--font-serif); max-width: 40ch; margin: 20px 0 0; }
+.step { display: grid; grid-template-columns: minmax(3.5rem, 8rem) minmax(0, 68ch); gap: 0 clamp(16px, 3vw, 40px); margin-top: clamp(36px, 5vw, 60px); padding-top: 14px; border-top: 1.5px solid var(--ink); }
+.step .n { font: 600 clamp(2.4rem, 2rem + 2vw, 4rem)/1 var(--font-serif); color: var(--muted); font-variant-numeric: lining-nums; }
+.step h2 { font: 600 clamp(1.4rem, 1.1rem + 1.1vw, 1.9rem)/1.15 var(--font-serif); margin: 0 0 12px; text-wrap: balance; }
+.step p { margin: 0 0 14px; }
+.step .body { min-width: 0; }
+.ex { margin: 18px 0; padding: 14px 0 2px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.ex ul { margin: 0 0 12px; padding: 0; list-style: none; }
+.ex li { padding-block: 8px; border-bottom: 1px solid var(--rule); font-size: .9375rem; }
+.ex li:last-child { border-bottom: 0; }
+.ex li q { font: 600 1.0625rem/1.3 var(--font-serif); quotes: none; display: block; margin-bottom: 2px; }
+.ex li span { color: var(--muted); }
+.wt { width: 100%; border-collapse: collapse; margin: 6px 0 14px; font-variant-numeric: tabular-nums; }
+.wt td, .wt th { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--rule); font-size: .9375rem; vertical-align: top; }
+.wt th { font: 500 .75rem/1.4 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom-color: var(--ink); }
+.wt td:last-child, .wt th:last-child { text-align: right; padding-right: 0; }
+.wt td:last-child { font-weight: 600; }
+.twoup { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 18px 28px; margin: 16px 0; }
+.twoup div strong { display: block; font: 600 2rem/1.1 var(--font-sans); font-variant-numeric: tabular-nums; }
+.twoup div span { font-size: .9375rem; color: var(--muted); }
+dl.gloss { margin: 18px 0 0; }
+dl.gloss div { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr); gap: 4px 20px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+dl.gloss dt { font-weight: 600; } dl.gloss dd { margin: 0; color: var(--muted); font-size: .9375rem; }
+@media (max-width: 40rem) {
+  .step { grid-template-columns: minmax(0, 1fr); }
+  .step .n { font-size: 2rem; margin-bottom: 4px; }
+  dl.gloss div { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* limits */
+.claims { margin: 14px 0 0; padding-left: 1.2em; max-width: 64ch; }
+.claims li { margin-bottom: 10px; text-wrap: pretty; }
+.claims li::marker { color: var(--muted); }
+.linkline { margin: 22px 0 0; font-size: .9375rem; }
+
+footer.page { margin-top: clamp(40px, 6vw, 72px); padding-block: 22px 56px; border-top: 1px solid var(--rule); font-size: .875rem; color: var(--muted); display: grid; gap: 8px; max-width: 80ch; }
+footer.page p { margin: 0; }
+
+/* the invite to rate headlines on the calibration panel (added 23 Oct) */
+.invite {
+  position: fixed; z-index: 20; right: 16px; bottom: 16px; width: min(360px, calc(100vw - 32px));
+  background: var(--paper); border: 1px solid var(--rule); border-top: 3px solid var(--brand);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .14); padding: 16px 18px 16px;
+}
+.invite h2 { font: 700 1rem/1.3 var(--font-sans); margin: 0 28px 6px 0; }
+.invite p { margin: 0 0 14px; font-size: .9rem; color: var(--muted); }
+.invite .acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.invite .go {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px;
+  background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 600; font-size: .9rem;
+}
+.invite .later {
+  min-height: 40px; padding: 8px 12px; border: 1px solid var(--neu-edge); background: transparent;
+  cursor: pointer; font-size: .9rem;
+}
+.invite .x {
+  position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; background: none;
+  cursor: pointer; font-size: 1.25rem; line-height: 1; color: var(--muted);
+}
+.invite .x:hover, .invite .later:hover { color: var(--ink); }
+@media (max-width: 520px) { .invite { right: 12px; left: 12px; bottom: 12px; width: auto; } }
+@media print { .invite { display: none !important; } }
+</style>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121614'/%3E%3Crect x='5' y='5' width='22' height='8' rx='1.5' fill='%23fff'/%3E%3Cpolyline points='4,22 11,22 14,15 18,28 21,22 28,22' fill='none' stroke='%23ffcc2e' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#semana" aria-label="Pulso da Capa, ir para a semana"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#121614"/><rect x="5" y="5" width="22" height="8" rx="1.5" fill="#fff"/><polyline points="4,22 11,22 14,15 18,28 21,22 28,22" fill="none" stroke="#ffcc2e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>Pulso da Capa</a>
+    <nav class="tabs" aria-label="Seções">
+      <a href="#semana" data-view="semana">Semana</a>
+      <a href="#dia" data-view="dia">Dia</a>
+      <a href="#portais" data-view="portais">Portais</a>
+      <a href="#como-funciona" data-view="como-funciona">Como funciona</a>
+    </nav>
+    <div class="weeknav" id="weeknav" role="group" aria-label="Semana">
+      <button type="button" class="stepbtn" id="prev" aria-label="Semana anterior">←</button>
+      <span class="lbl" id="weeklbl"></span>
+      <button type="button" class="stepbtn" id="next" aria-label="Próxima semana">→</button>
+    </div>
+  </header>
+
+  <!-- The status bar (week number, "Corrigida em", coverage details) was removed on 9 Nov:
+       the update time sits in the lead's meta line instead. -->
+  <p class="loaderr" id="loaderr" role="alert" hidden></p>
+
+  <main id="conteudo">
+    <noscript><p class="empty">O Pulso da Capa precisa de JavaScript para desenhar os números.</p></noscript>
+
+    <!-- SEMANA -->
+    <div id="v-semana" data-view-id="semana">
+      <section class="lead">
+        <div class="lead-head">
+          <p class="meta" id="lead-meta"></p>
+          <details class="primer" id="primer">
+            <summary><span>Entenda o Pulso</span><span class="arr" aria-hidden="true">▾</span></summary>
+            <!-- Plain prose since 9 Nov: the boxed three-step card read as a template. -->
+            <div class="primer-body">
+              <p>A cada hora, o Pulso da Capa guarda a capa de nove portais de notícias e mede quanto tempo e em que altura da página o governo federal apareceu em cada uma.</p>
+              <!-- Pedro's own wording (9 Nov). -->
+              <p><b>Hora-destaque</b> é a métrica criada pelo Pulso para medir o tempo de exposição e a atenção dada a uma manchete pelos portais de notícia. Conta quanto tempo uma manchete ficou publicada na capa do portal e leva em consideração a posição em que essa manchete esteve. Uma manchete principal em um site tem duas vezes o peso de uma manchete que fica mais abaixo.</p>
+              <p>A cor diz se o fato relatado na manchete é ruim (<span class="tn-neg">negativa</span>), bom (<span class="tn-pos">positiva</span>) ou sem efeito direto (neutra) para o governo. Só a manchete e a linha de apoio são lidas.</p>
+              <p>Pesos de cada posição e regras de classificação em <a href="#como-funciona">Como funciona</a>.</p>
+            </div>
+          </details>
+        </div>
+        <h1 class="leadline" id="lead-h" tabindex="-1"></h1>
+        <div class="tonebar" id="tonebar"></div>
+        <p class="lead-note" id="lead-note"></p>
+      </section>
+
+      <!-- Week page cut to three blocks after an early reader's comments (9 Nov): the
+           day-by-day strip moved to the Dia tab, the weekly series and the slice bar left. -->
+      <section class="s" aria-labelledby="not-h">
+        <h2 id="not-h">Notícias mais expostas</h2>
+        <ol class="stories" id="stories"></ol>
+        <div class="morebar"><button type="button" class="more" id="storiesMore"></button><a class="more" href="#portais">Comparar portais →</a></div>
+      </section>
+
+      <section class="s" aria-labelledby="drv-h">
+        <h2 id="drv-h">O que puxou a semana</h2>
+        <p class="dek" id="drv-dek"></p>
+        <div class="cols" id="drv-cols">
+          <div><ul class="rows" id="themes"></ul></div>
+          <div id="minis-box" hidden><h3 class="small">Ministérios e Presidência</h3><ul class="minis" id="minis"></ul></div>
+        </div>
+        <button type="button" class="more" id="themesMore" hidden></button>
+      </section>
+    </div>
+
+    <!-- DIA -->
+    <div id="v-dia" data-view-id="dia" hidden>
+      <section class="pagehead">
+        <p class="meta" id="d-meta"></p>
+        <h1 id="d-h" tabindex="-1"></h1>
+        <!-- The week's day-by-day strip, moved here from the week page (9 Nov); it is the day picker. -->
+        <nav class="days" id="days" aria-label="Dias da semana"></nav>
+      </section>
+      <!-- Day page cut on 9 Nov, as the week page was: one summary line, the day's headlines,
+           the portals one line each, the hour-by-hour charts behind a click. -->
+      <div id="d-body">
+        <section class="s" id="d-sum" aria-label="Resumo do dia"></section>
+        <section class="s" aria-labelledby="dn-h">
+          <h2 id="dn-h">Manchetes do dia</h2>
+          <ol class="stories" id="dnew"></ol>
+          <button type="button" class="more" id="dnewMore" hidden></button>
+        </section>
+        <section class="s" aria-labelledby="dp-h">
+          <h2 id="dp-h">Portais no dia</h2>
+          <table class="dplist"><thead><tr><th scope="col">Portal</th><th scope="col">Fatia da capa</th><th scope="col">Contra a mediana</th></tr></thead><tbody id="dportals"></tbody></table>
+          <p class="dcov" id="dcov"></p>
+        </section>
+        <section class="s">
+          <details class="hourly" id="dhourly"><summary>Ver hora a hora</summary>
+            <div class="chart" id="dhours"></div>
+            <p class="striplab">Fatia da capa por hora</p>
+            <div class="chart slim" id="dspace"></div>
+            <div class="legend"><span class="neg"><i></i>Negativa para o governo</span><span class="neu"><i></i>Neutra</span><span class="pos"><i></i>Positiva para o governo</span><span class="none"><i></i>Avaliação inconclusiva ou sem cópia</span></div>
+            <div id="dhoursTable"></div>
+          </details>
+          <details class="why"><summary>Como ler</summary>
+            <p>Manchetes do dia: as notícias do governo que mais somaram horas-destaque, da maior para a menor. Quando vários portais deram o mesmo fato, ele aparece uma vez, com a soma das horas e a manchete de cada portal ao clicar. Fatia da capa: a parte da capa de cada portal ocupada pelo governo no dia. Um dia não é tendência; o rumo se lê na semana.</p>
+          </details>
+        </section>
+      </div>
+    </div>
+
+    <!-- PORTAIS -->
+    <div id="v-portais" data-view-id="portais" hidden>
+      <section class="pagehead" id="p-head"></section>
+      <div id="p-list">
+        <section class="s" aria-label="Portais lado a lado">
+          <div class="rank-note" id="ranknote" style="margin-top:0"></div>
+          <ul class="portals" id="portals"></ul>
+          <div class="legend"><span class="neg"><i></i>Negativa para o governo</span><span class="neu"><i></i>Neutra</span><span class="pos"><i></i>Positiva para o governo</span></div>
+          <details class="why"><summary>Como ler</summary>
+            <p>A barra é a divisão das horas-destaque do governo em cada portal, de 0 a 100%. O número é a parcela negativa para o governo.</p>
+            <p id="rank-why"></p>
+          </details>
+        </section>
+      </div>
+      <div id="p-detail" hidden>
+        <section class="s" id="o-facts" aria-label="Números do portal"></section>
+        <section class="s" id="o-charts" aria-labelledby="oc-h" hidden>
+          <h2 id="oc-h">Semana a semana</h2>
+          <p class="dek" id="o-cmpexpl"></p>
+          <div class="ocontrols"><label>Comparar com <select id="cmp"></select></label></div>
+          <h3 class="small" style="margin-top:26px">Horas-destaque por semana</h3>
+          <div class="chart slim" id="ostack"></div>
+          <div class="legend"><span class="neg"><i></i>Negativa para o governo</span><span class="neu"><i></i>Neutra</span><span class="pos"><i></i>Positiva para o governo</span></div>
+          <h3 class="small" style="margin-top:30px">Parcela negativa contra a comparação</h3>
+          <div class="chart slim" id="oshare"></div>
+          <div class="legend" id="o-shareleg"></div>
+          <div id="oTable"></div>
+        </section>
+        <section class="s" aria-labelledby="ot-h">
+          <h2 id="ot-h"></h2>
+          <div class="legend tierkey"><span><i class="t3"></i>Manchete principal e destaques (1º ao 3º)</span><span><i class="t2"></i>Chamadas (4º ao 10º)</span><span><i class="t1"></i>Links secundários e opinião</span></div>
+          <ul class="olist" id="olist"></ul>
+          <details class="why"><summary>Como ler</summary>
+            <p>A faixa abaixo de cada notícia é a semana, de segunda a domingo, uma marca por hora: mostra quando a notícia esteve na capa e em que altura. Quanto mais escura, mais alto na página. A cor é a avaliação da notícia para o governo: vermelho negativa, azul positiva, cinza neutra ou inconclusiva.</p>
+          </details>
+        </section>
+      </div>
+    </div>
+
+    <!-- COMO FUNCIONA -->
+    <div id="v-como-funciona" data-view-id="como-funciona" class="how" hidden>
+      <section class="intro">
+        <p class="meta">Método</p>
+        <h1 id="how-h" tabindex="-1">Como funciona</h1>
+        <p class="lede">O Pulso da Capa mede quanto tempo o governo federal fica na capa dos portais de notícias, e em que altura da página. A medida é a hora-destaque.</p>
+      </section>
+      <section class="step"><div class="n"></div><div class="body">
+        <h2>O que é uma hora-destaque</h2>
+        <p>Métrica criada pelo Pulso para medir o tempo de exposição e a atenção dada a uma manchete pelos portais de notícia. Conta quanto tempo uma manchete ficou publicada na capa do portal e leva em consideração a posição em que essa manchete esteve. Uma manchete principal em um site tem duas vezes o peso de uma manchete que fica mais abaixo.</p>
+        <p>Uma hora como manchete principal vale 1 hora-destaque. A mesma hora mais abaixo, entre as chamadas, vale meia. Como link pequeno embaixo de outra manchete, vale um quinto.</p>
+        <p>Por exemplo: uma notícia que passa duas horas como manchete principal no g1 e duas horas como chamada na Folha soma 2 + 1 = 3 horas-destaque.</p>
+        <p>Somando as horas-destaque de todas as notícias do governo, em todos os portais, sai o número da semana. Os seis passos abaixo mostram de onde vem cada parte, com manchetes reais da semana exibida.</p>
+      </div></section>
+      <section class="step"><div class="n">1</div><div class="body">
+        <h2>O Pulso da Capa guarda a capa de cada portal, hora a hora</h2>
+        <p id="how1"></p>
+        <p>Quando uma cópia falha, a hora vira buraco declarado: aparece hachurada, nunca como zero. A semana vai de segunda a domingo, no horário de Brasília, e sai toda segunda-feira. Correções em semanas passadas ficam registradas e geram uma versão nova.</p>
+      </div></section>
+      <section class="step"><div class="n">2</div><div class="body">
+        <h2>Só uma parte da capa entra na conta</h2>
+        <p>Em cada cópia contam as dez primeiras manchetes, os cinco primeiros links secundários (bullets e relacionados) e as duas primeiras linhas de opinião, na ordem da página.</p>
+        <p>O corte existe porque o tamanho da capa é escolha de layout. Sem ele, o Estadão rendia 12,7 horas-destaque por cópia e o R7, 7,5, e as horas deixariam de ser comparáveis entre portais. Com o corte, todos ficam entre 7,2 e 9,1.</p>
+      </div></section>
+      <section class="step"><div class="n">3</div><div class="body">
+        <h2>Quanto mais alto na página, mais vale a hora</h2>
+        <p>Cada hora na capa é multiplicada pelo peso do lugar onde a notícia estava. O resultado é a <b>hora-destaque</b>.</p>
+        <table class="wt"><thead><tr><th>Lugar na capa</th><th>Peso</th></tr></thead><tbody>
+          <tr><td>Manchete principal e destaques (1º ao 3º lugar)</td><td>1,0</td></tr>
+          <tr><td>Chamada (4º ao 10º lugar)</td><td>0,5</td></tr>
+          <tr><td>Editorial (até 2 linhas de opinião por capa, com a coluna)</td><td>0,3</td></tr>
+          <tr><td>Link secundário (até 5 por capa)</td><td>0,2</td></tr>
+          <tr><td>Coluna (até 2 linhas de opinião por capa, com o editorial)</td><td>0,1</td></tr>
+        </tbody></table>
+        <p id="how3"></p>
+        <p>A <b>hora simples</b> conta toda hora igual, sem peso. Aparece ao lado da hora-destaque para mostrar quanto a posição pesou. Os pesos são uma proposta, a conferir com dados de rolagem.</p>
+      </div></section>
+      <section class="step"><div class="n">4</div><div class="body">
+        <h2>Um modelo de linguagem separa as notícias do governo</h2>
+        <p>O modelo lê só a manchete como ela aparece na capa, com a linha de apoio. O texto da matéria não é aberto, e o nome do portal não é mostrado a ele.</p>
+        <p>Conta como notícia do governo o que tem o governo federal como sujeito do fato principal: presidente, vice, ministros, ministérios e a família do presidente. A campanha de Lula conta como governo, porque é o mesmo sujeito. A campanha do adversário não conta, e um revés do adversário, sozinho, também não.</p>
+      </div></section>
+      <section class="step"><div class="n">5</div><div class="body">
+        <h2>Cada notícia recebe uma avaliação para o governo</h2>
+        <div class="ex" id="how5ex"></div>
+        <p><b>Negativa</b> relata algo ruim para o governo: derrota, escândalo, investigação, indicador ruim. <b>Positiva</b> relata algo bom: entrega, decisão favorável, pesquisa em alta. <b>Neutra</b> não aponta para nenhum lado: agenda, serviço, pedido sem decisão, pesquisa sem movimento.</p>
+        <p>Promessa, anúncio e oferta do governo ou da campanha de Lula contam pela direção para onde apontam. Ataque ao adversário, propaganda e reclamação são neutros. Editorial ou coluna com posição clara carrega a avaliação nos dois sentidos. Quando a notícia mistura os dois lados, vale neutra.</p>
+        <p id="how5two"></p>
+      </div></section>
+      <section class="step"><div class="n">6</div><div class="body">
+        <h2>Dois percentuais, dois denominadores</h2>
+        <div class="twoup" id="how6"></div>
+        <p>Os dois números não são partes de um mesmo todo. A <b>fatia da capa</b> compara o governo com todos os assuntos. A <b>parcela negativa</b> olha só dentro das horas do governo.</p>
+        <p>Na comparação entre portais, cada um precisa de 5 dias e 20 notícias do governo para entrar. Só é apontado como o mais ou o menos negativo o portal cuja diferença para os outros é grande demais para ser acaso das notícias daquela semana. Para medir isso, sorteamos de novo, muitas vezes, as notícias de cada portal e vemos até onde a parcela negativa varia. Se a faixa de um portal não encosta na de nenhum outro, a diferença conta. Sem isso, o texto é "sem diferença clara".</p>
+      </div></section>
+      <section class="step"><div class="n"></div><div class="body">
+        <h2>O que este número não diz</h2>
+        <ul class="claims">
+          <li>Quanto as pessoas leram. Tempo e posição na capa medem a escolha de quem monta a página; o Pulso não tem dados de audiência.</li>
+          <li>Se a reportagem é verdadeira, justa ou bem feita. A avaliação olha só o efeito do fato para o governo.</li>
+          <li>Por que dois portais diferem. A posição na capa pode vir de escolha editorial, de dados de audiência ou de algoritmo, e a diferença sozinha não prova viés.</li>
+          <li>Para onde a cobertura vai a partir de um dia isolado, que uma única notícia pode carregar. A direção aparece na semana.</li>
+        </ul>
+      </div></section>
+      <section class="step"><div class="n"></div><div class="body">
+        <h2>Vocabulário</h2>
+        <dl class="gloss">
+          <div><dt>Hora-destaque</dt><dd>Hora na capa vezes o peso do lugar.</dd></div>
+          <div><dt>Hora simples</dt><dd>Hora na capa, sem peso.</dd></div>
+          <div><dt>Fatia da capa</dt><dd>Parte das horas-destaque de todos os assuntos que foi de notícias do governo.</dd></div>
+          <div><dt>Manchete principal</dt><dd>Item em 1º lugar da capa.</dd></div>
+          <div><dt>Destaque</dt><dd>Itens em 2º e 3º lugar.</dd></div>
+          <div><dt>Chamada</dt><dd>Itens do 4º ao 10º lugar.</dd></div>
+          <div><dt>Link secundário</dt><dd>Bullets e relacionados abaixo das manchetes.</dd></div>
+          <div><dt>Negativa para o governo</dt><dd>O fato relatado é ruim para o governo: derrota, escândalo, investigação, indicador ruim.</dd></div>
+          <div><dt>Positiva para o governo</dt><dd>O fato relatado é bom para o governo: entrega, decisão favorável, pesquisa em alta.</dd></div>
+          <div><dt>Neutra</dt><dd>O fato não aponta para nenhum lado (agenda, serviço, pedido sem decisão, pesquisa sem movimento), ou mistura os dois lados.</dd></div>
+          <div><dt>Avaliação inconclusiva</dt><dd>Notícia em que as duas leituras do modelo divergiram sobre o efeito. Fica fora da divisão.</dd></div>
+        </dl>
+      </div></section>
+    </div>
+  </main>
+
+  <footer class="page">
+    <p>Pulso da Capa · Contato: <a href="mailto:contato@pulsodacapa.com.br">contato@pulsodacapa.com.br</a></p>
+    <p id="foot-method"></p>
+  </footer>
+</div>
+
+<aside class="invite" id="invite" role="dialog" aria-labelledby="invite-t" hidden>
+  <button type="button" class="x" id="invite-x" aria-label="Fechar">×</button>
+  <h2 id="invite-t">Quer contribuir com o Pulso?</h2>
+  <p>Avalie algumas manchetes e ajude a gente a conferir onde o modelo erra. É anônimo, sem cadastro.</p>
+  <div class="acts">
+    <a class="go" id="invite-go" href="https://pulso-leitura.pages.dev/?origem=site" target="_blank" rel="noopener">Avaliar manchetes</a>
+    <button type="button" class="later" id="invite-later">Agora não</button>
+  </div>
+</aside>
+
+<script>
+(() => {
+  "use strict";
+  // ---------- helpers ----------
+  const $ = (id) => document.getElementById(id);
+  // Every string that comes from a portal or from the model goes through esc()
+  // before it reaches innerHTML (security review, 22 Oct, M1).
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
+  const nf1 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const hrs = (v) => (v >= 100 ? nf0.format(v) : nf1.format(v));
+  const pct = (v) => nf0.format(Math.round(v * 100)) + "%";
+  const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  const fmtD = (d) => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  const iso = (s) => new Date(`${s}T12:00:00`);
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const TONE = { neg: "Negativa", neu: "Neutra", pos: "Positiva", none: "Avaliação inconclusiva" };
+  const TONE_FULL = { neg: "Negativa para o governo", neu: "Neutra", pos: "Positiva para o governo", none: "Avaliação inconclusiva" };
+  const toneOf = (t) => t || "none";
+
+  // ---------- data ----------
+  // Everything below comes from the weekly JSON under data/, one file per week,
+  // written by weekly/publish.py. No number on the page is invented here: the
+  // adapter only reshapes the JSON into what the drawing code reads.
+  let OUT = [], IDS = [], W = [], NW = 0, FAILED = 0;
+
+  async function fetchJson(url, opts) {
+    const res = await fetch(url, opts);
+    if (!res.ok) throw new Error(`${url}: ${res.status}`);
+    return res.json();
+  }
+
+  async function load() {
+    const index = await fetchJson("data/index.json", { cache: "no-store" });
+    const weeks = [...(index.weeks || [])].sort((a, b) => a.week.localeCompare(b.week));
+    // All weeks in parallel. A closed week is an immutable version, so the browser
+    // may cache it; the open week is rebuilt every day.
+    const results = await Promise.allSettled(weeks.map((entry) => entry.open
+      ? fetchJson(`data/${entry.week}/open.json`, { cache: "no-store" })
+      : fetchJson(`data/${entry.week}/v${entry.current_version}.json`)));
+    const docs = results.filter((r) => r.status === "fulfilled").map((r) => r.value);
+    FAILED = results.length - docs.length;
+    if (!docs.length) throw new Error("nenhuma semana publicada em data/");
+    if (results[results.length - 1].status !== "fulfilled") throw new Error("a semana mais recente não carregou");
+    const names = new Map();
+    for (const doc of docs) for (const p of doc.portals) if (!names.has(p.id)) names.set(p.id, p.name);
+    IDS = [...names.keys()];
+    OUT = IDS.map((id) => names.get(id));
+    const zeros = () => new Array(168).fill(0);
+    W = docs.map((doc) => {
+      const portals = IDS.map((id) => {
+        const p = (doc.portals || []).find((row) => row.id === id);
+        return p
+          ? { id, name: p.name, neg: p.gov.neg, neu: p.gov.neu, pos: p.gov.pos,
+              space: p.space, negShare: p.neg_share, gov: p.gov_weighted_hours,
+              plain: p.gov_plain_hours, inconclusive: p.inconclusive_hours, inSeries: true,
+              plainShare: p.neg_share_plain ?? null,
+              stories: p.stories ?? null, days: p.days ?? null, rankable: !!p.rankable }
+          : { id, name: names.get(id), neg: 0, neu: 0, pos: 0, space: null, negShare: null,
+              gov: 0, plain: 0, inconclusive: 0, inSeries: false,
+              plainShare: null, stories: null, days: null, rankable: false };
+      });
+      const themeLabel = (key) => ((doc.themes || []).find((t) => t.id === key) || {}).label || key;
+      return {
+        start: iso(doc.week.start), end: iso(doc.week.end), num: doc.week.num,
+        partial: doc.week.partial, reason: doc.week.partial_reason,
+        provisional: !!doc.provisional, generated: doc.generated_at || null,
+        codebook: (doc.inputs || {}).codebook || null,
+        space: doc.totals.space, totals: doc.totals, ranking: doc.ranking || null, coverage: doc.coverage || {},
+        themes: (doc.themes || []).map((t) => ({ label: t.label, neg: t.neg, neu: t.neu, pos: t.pos, hours: t.hours })),
+        ministries: doc.ministries || [],
+        portals,
+        // A story without an agreed tone stays without one: it is drawn as
+        // "avaliação inconclusiva", never as neutral (review, 22 Oct).
+        stories: (doc.stories || []).map((s) => ({
+          url: s.id, t: s.t, tone: s.tone || null, min: s.min, tot: s.tot, plain: s.tot_plain ?? null,
+          theme: s.theme, themeLabel: themeLabel(s.theme),
+          eh: IDS.map((id) => s.eh[id] || 0),
+          trails: IDS.map((id) => s.trails[id] || zeros()),
+        })),
+        // The day blocks are the week's numbers cut at the day and the hour.
+        days: (doc.days || []).map((d) => ({
+          date: d.date, weekday: d.weekday, partial: d.partial, reason: d.partial_reason,
+          totals: d.totals, coverage: d.coverage, hours: d.hours,
+          portals: (d.portals || []).map((p) => ({
+            id: p.id, name: p.name, space: p.space, gov: p.gov,
+            govHours: p.gov_weighted_hours, negShare: p.neg_share,
+            median: p.median_neg_share, captured: p.captured || 0,
+            gap: p.gap_hours || 0, pending: p.pending || 0,
+          })),
+          themes: (d.themes || []).map((t) => ({ label: t.label, neg: t.neg, neu: t.neu, pos: t.pos, hours: t.hours })),
+          ministries: d.ministries || [],
+          topFact: d.top_fact || null,
+          facts: d.facts ? d.facts.map((f) => ({ ...f, themeLabel: themeLabel(f.theme) })) : null,
+          stories: (d.stories || []).map((s) => ({
+            id: s.id, url: s.id, t: s.t, tone: s.tone || null, min: s.min, tot: s.tot,
+            isNew: !!s.new, theme: s.theme, themeLabel: themeLabel(s.theme),
+            byPortal: s.portals || {},
+            trails: IDS.map((id) => (s.trails || {})[id] || zeros()),
+          })),
+        })),
+      };
+    });
+    NW = W.length;
+  }
+
+  const totOf = (p) => p.neg + p.neu + p.pos;
+  const allOf = (w) => W[w].portals.reduce((a, p) => ({ neg: a.neg + p.neg, neu: a.neu + p.neu, pos: a.pos + p.pos }), { neg: 0, neu: 0, pos: 0 });
+  const share = (p) => (totOf(p) ? p.neg / totOf(p) : 0);
+  const median = (values) => {
+    const v = values.slice().sort((a, b) => a - b), n = v.length;
+    return n ? (n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) : null;
+  };
+  // Two weeks are compared only when every portal covered nearly all of both: the
+  // pooled share weighs portals by their hours, so a missing day moves it (22 Oct).
+  const comparable = (w) => w > 0 && !!(W[w].coverage && W[w].coverage.comparable) && !!(W[w - 1].coverage && W[w - 1].coverage.comparable);
+
+  let view = "semana", week = 0, day = 0, outlet = -1, cmp = -1;
+
+  // ---------- shared pieces ----------
+  const bar = (neg, neu, pos, label) => `<div class="bar" role="img" aria-label="${esc(label)}">` +
+    [["neg", neg], ["neu", neu], ["pos", pos]].map(([k, v]) => `<span class="${k}" style="flex:${v} 1 0"></span>`).join("") + `</div>`;
+  const toneLabel = (name, t) => `${name}: ${nf0.format(t.neg)} h negativas, ${nf0.format(t.neu)} neutras, ${nf0.format(t.pos)} positivas`;
+  const carriers = (s) => s.eh.map((e, p) => [e, p]).filter(([e]) => e > 0).sort((a, b) => b[0] - a[0]);
+  // A story's id is the link as it stood on the homepage; only http(s) links are drawn.
+  const headline = (s) => /^https?:\/\//i.test(s.url || "")
+    ? `<a class="out" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.t)}<span class="ext" aria-hidden="true">&nbsp;↗</span><span class="sr"> (abre a notícia no site do portal)</span></a>`
+    : esc(s.t);
+  const portalLink = (p) => `<a href="#portal=${esc(IDS[p])}">${esc(OUT[p])}</a>`;
+  // A table with the numbers behind a chart: charts are drawings, this is the text.
+  const dataTable = (summary, heads, rows) => `<details class="tbl"><summary>${esc(summary)}</summary><div class="scroll"><table><thead><tr>${heads.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th scope="row" style="font:inherit;letter-spacing:0;text-transform:none;color:inherit;border-bottom-color:var(--rule)">${c}</th>` : `<td>${c}</td>`)).join("")}</tr>`).join("")}</tbody></table></div></details>`;
+
+  function showTip(box, html, ev) {
+    let tip = box.querySelector(".tip");
+    if (!tip) { tip = document.createElement("div"); tip.className = "tip"; box.appendChild(tip); }
+    tip.innerHTML = html; tip.hidden = false;
+    const br = box.getBoundingClientRect();
+    let x = ev.clientX - br.left + 14;
+    if (x + tip.offsetWidth > br.width) x = ev.clientX - br.left - tip.offsetWidth - 14;
+    tip.style.left = Math.max(0, x) + "px"; tip.style.top = ev.clientY - br.top + 12 + "px";
+  }
+  const hideTip = (box) => { const t = box.querySelector(".tip"); if (t) t.hidden = true; };
+  // Pointer events cover mouse, pen and touch: a tap shows the value, it never navigates.
+  function bindTip(box, sel, html) {
+    box.querySelectorAll(sel).forEach((r) => {
+      const open = (ev) => showTip(box, html(r), ev);
+      r.addEventListener("pointermove", open); r.addEventListener("pointerdown", open);
+      r.addEventListener("pointerleave", () => hideTip(box));
+    });
+  }
+
+  // ---------- week picker ----------
+  // When the week's numbers were last written, in Brasília time.
+  const updatedAt = (w) => {
+    if (!w.generated) return "";
+    const g = new Date(w.generated);
+    const day = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "numeric", month: "short" }).format(g).replace(".", "").replace(" de ", " ");
+    const hm = g.toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }).replace(":", "h");
+    return `atualizada em ${day} às ${hm}`;
+  };
+  function drawWeekNav() {
+    const w = W[week];
+    $("weeklbl").innerHTML = `Semana ${w.num}<small>${fmtD(w.start)} a ${fmtD(w.end)}${w.provisional ? " · em curso" : week === NW - 1 && w.partial ? " · parcial" : ""}</small>`;
+    $("prev").disabled = week === 0; $("next").disabled = week === NW - 1;
+  }
+
+  // ---------- semana ----------
+  function drawLead() {
+    const w = W[week], a = allOf(week), firm = totOf(a), neg = firm ? a.neg / firm : 0;
+    // Dates, when the numbers were written, and the two notes that change how to read them.
+    const c = w.coverage || {}, done = c.hours_expected ? (c.hours_captured || 0) / c.hours_expected : 1;
+    $("lead-meta").textContent = [`${fmtD(w.start)} a ${fmtD(w.end)}`, w.provisional ? "semana em curso" : w.partial ? "semana parcial" : "", updatedAt(w),
+      !w.provisional && done < .95 ? "cobertura incompleta" : "",
+      FAILED ? `${FAILED} ${FAILED === 1 ? "semana não carregou" : "semanas não carregaram"}` : ""].filter(Boolean).join(" · ");
+    $("lead-h").innerHTML = `<span class="pct">${pct(neg)}</span> de exposição negativa do governo nas capas`;
+
+    $("tonebar").innerHTML = `${bar(a.neg, a.neu, a.pos, `Das ${nf0.format(firm)} horas-destaque do governo com avaliação conclusiva: ${nf0.format(a.neg)} negativas, ${nf0.format(a.neu)} neutras e ${nf0.format(a.pos)} positivas para o governo`)}
+      <div class="tonelabels" aria-hidden="true">
+        <div class="neg" style="flex:${a.neg} 1 0"><b>${pct(firm ? a.neg / firm : 0)}</b><span>negativa</span></div>
+        <div class="neu" style="flex:${a.neu} 1 0"><b>${pct(firm ? a.neu / firm : 0)}</b><span>neutra</span></div>
+        <div class="pos" style="flex:${a.pos} 1 0"><b>${pct(firm ? a.pos / firm : 0)}</b><span>positiva</span></div>
+      </div>`;
+
+    // Shares instead of hours under the bar, and the slice of the homepage as one sentence
+    // instead of a second bar (9 Nov: two percentages with different bases read as one).
+    const pw = week > 0 && comparable(week) ? W[week - 1] : null;
+    let prevNeg = "";
+    if (pw) { const pa = allOf(week - 1); prevNeg = `Semana anterior: ${pct(totOf(pa) ? pa.neg / totOf(pa) : 0)} negativa. `; }
+    else if (week > 0) prevNeg = "Semana anterior: sem comparação, cobertura incompleta. ";
+    $("lead-note").textContent = `${prevNeg}O governo ocupou ${pct(w.space || 0)} das capas${pw ? ` (semana anterior: ${pct(pw.space || 0)})` : ""}.`;
+  }
+
+  const dayParts = (d) => {
+    const wd = (iso(d.date).getDay() + 6) % 7, name = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"][wd];
+    return { name, num: Number(d.date.slice(8)) };
+  };
+
+  let openDayDate = null;
+  function hideDayTip() {
+    const tip = $("day-tip");
+    if (tip) tip.hidden = true;
+    openDayDate = null;
+  }
+  function renderDayTip(d) {
+    const t = d.totals.tone, inc = d.totals.inconclusive_hours || 0;
+    const tot = t.neg + t.neu + t.pos + inc, firm = t.neg + t.neu + t.pos;
+    const dt = iso(d.date);
+    const title = `${weekdayOf(d.date)}, ${dt.getDate()} de ${MONTHS[dt.getMonth()]}.`;
+    if (tot <= 0) {
+      const running = (d.coverage || {}).hours_expected > 0 && (d.coverage || {}).hours_captured === 0;
+      return `<div class="dth"><b>${title}</b></div><div style="color:var(--muted)">${running ? "Em curso" : "Sem dados"}</div>`;
+    }
+    return `<div class="dth"><b>${title}</b> <small>· ${hrs(tot)} h</small></div>
+      <div class="r"><span><i class="sw neg"></i>Negativa</span><b>${firm > 0 ? pct(t.neg / firm) : "—"}</b></div>
+      <div class="r"><span><i class="sw neu"></i>Neutra</span><b>${firm > 0 ? pct(t.neu / firm) : "—"}</b></div>
+      <div class="r"><span><i class="sw pos"></i>Positiva</span><b>${firm > 0 ? pct(t.pos / firm) : "—"}</b></div>` +
+      (inc > 0 ? `<div class="r"><span><i class="sw inc"></i>Inconclusiva</span><b>${hrs(inc)} h</b></div>` : "");
+  }
+  function showDayTipFor(el, d) {
+    let tip = $("day-tip");
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.id = "day-tip";
+      tip.className = "day-tip";
+      $("days").appendChild(tip);
+    }
+    tip.innerHTML = renderDayTip(d);
+    tip.hidden = false;
+    const nav = $("days");
+    const navW = nav.offsetWidth, tipW = tip.offsetWidth;
+    const elLeft = el.offsetLeft, elW = el.offsetWidth;
+    const center = elLeft + elW / 2;
+    const left = Math.max(0, Math.min(center - tipW / 2, navW - tipW));
+    tip.style.left = `${left}px`;
+    tip.style.top = `${el.offsetTop + el.offsetHeight + 4}px`;
+  }
+
+  // The day picker on the Dia tab: bar height is the day's volume, split by tone, and the
+  // label is the day's negative share. The open day is marked. (Moved from the week page
+  // and the four display modes dropped, 9 Nov.)
+  function drawDays(sel) {
+    const days = W[week].days || [];
+    if (!days.length) { $("days").innerHTML = ""; return; }
+    const H = 64;
+    const dayTot = (d) => d.totals.tone.neg + d.totals.tone.neu + d.totals.tone.pos + (d.totals.inconclusive_hours || 0);
+    const max = Math.max(1, ...days.map(dayTot));
+    $("days").innerHTML = days.map((d, i) => {
+      const t = d.totals.tone, inc = d.totals.inconclusive_hours || 0, tot = dayTot(d), firm = t.neg + t.neu + t.pos;
+      const { name, num } = dayParts(d);
+      const expected = (d.coverage || {}).hours_expected || 0, captured = (d.coverage || {}).hours_captured || 0;
+      const running = tot <= 0 && expected > 0 && captured === 0;
+      if (tot > 0) {
+        const h = Math.max(4, (tot / max) * H);
+        const band = inc > 0 ? `<span class="inc" style="flex:${inc} 1 0"></span>` : "";
+        const parts = `<span class="neg" style="flex:${t.neg} 1 0"></span><span class="neu" style="flex:${t.neu} 1 0"></span><span class="pos" style="flex:${t.pos} 1 0"></span>${band}`;
+        const fig = firm > 0 ? `${pct(t.neg / firm)} <span class="w">neg.</span>` : "—";
+        const aria = `${longDay(d.date)}: ${firm > 0 ? `${pct(t.neg / firm)} negativa, ` : ""}${nf0.format(tot)} horas-destaque do governo`;
+        return `<a class="day" href="#dia=${esc(d.date)}" data-idx="${i}" aria-label="${esc(aria)}"${i === sel ? ' aria-current="true"' : ""}>
+          <div class="col"><div class="stack" style="height:${h}px">${parts}</div></div>
+          <div class="lab"><b>${name} <span class="dn">${num}</span></b><span>${fig}</span>${d.partial ? '<span class="tag">parcial</span>' : ""}</div></a>`;
+      }
+      return `<div class="day" data-idx="${i}"><div class="col"><div class="hole" role="img" aria-label="${name} ${num}: ${running ? "dia em curso, sem horas processadas" : "sem horas coletadas"}"></div></div>
+        <div class="lab"><b>${name}</b><span>${running ? "em curso" : "por vir"}</span></div></div>`;
+    }).join("");
+
+    $("days").querySelectorAll(".day").forEach((el) => {
+      const i = +el.dataset.idx;
+      const d = days[i];
+      if (!d) return;
+      el.addEventListener("pointerenter", (ev) => {
+        if (ev.pointerType === "mouse") showDayTipFor(el, d);
+      });
+      el.addEventListener("focus", () => showDayTipFor(el, d));
+      el.addEventListener("blur", () => { if (!openDayDate) hideDayTip(); });
+      el.addEventListener("click", () => {
+        if (openDayDate === d.date) {
+          hideDayTip();
+        } else {
+          openDayDate = d.date;
+          showDayTipFor(el, d);
+        }
+      });
+    });
+
+    $("days").addEventListener("pointerleave", (ev) => {
+      if (ev.pointerType === "mouse" && !openDayDate) hideDayTip();
+    });
+
+    if (openDayDate) {
+      const matchIdx = days.findIndex((d) => d.date === openDayDate);
+      if (matchIdx >= 0) {
+        const el = $("days").querySelector(`.day[data-idx="${matchIdx}"]`);
+        if (el) showDayTipFor(el, days[matchIdx]);
+      } else {
+        hideDayTip();
+      }
+    }
+  }
+
+  let themesAll = false, storiesAll = false, dayAll = false, dayShown = null;
+  function drawDrivers() {
+    const themes = (W[week].themes || []).slice().sort((a, b) => b.hours - a.hours);
+    const total = themes.reduce((s, t) => s + t.hours, 0);
+    const dek = $("drv-dek");
+    if (themes.length && total > 0) {
+      dek.hidden = false;
+      dek.textContent = `${themes[0].label} concentrou ${pct(themes[0].hours / total)} das horas-destaque do governo.`;
+    } else dek.hidden = true;
+    // Three themes by default; the rest of the themes and the ministries open together (9 Nov).
+    $("themes").innerHTML = themeRows(themesAll ? themes : themes.slice(0, 3), themes);
+    const mins = (W[week].ministries || []).slice().sort((a, b) => b.hours - a.hours);
+    $("minis").innerHTML = ministryRows(mins);
+    $("minis-box").hidden = !themesAll || !mins.length;
+    $("drv-cols").classList.toggle("one", !themesAll || !mins.length);
+    const tb = $("themesMore"); tb.hidden = themes.length <= 3 && !mins.length;
+    tb.textContent = themesAll ? "Só os três maiores temas" : "Todos os temas e ministérios";
+  }
+  function themeRows(list, all) {
+    const mx = Math.max(1, ...all.map((t) => t.hours));
+    return list.map((t) => `<li><span class="nm">${esc(t.label)}</span><div class="bar" style="width:${(t.hours / mx) * 100}%;min-width:3px" role="img" aria-label="${esc(toneLabel(t.label, t))}"><span class="neg" style="flex:${t.neg} 1 0"></span><span class="neu" style="flex:${t.neu} 1 0"></span><span class="pos" style="flex:${t.pos} 1 0"></span></div><span class="hr">${hrs(t.hours)} <small>h</small></span></li>`).join("");
+  }
+  const ministryRows = (list) => list.map((m) => `<li><span>${esc(m.label)}</span><span class="hr">${hrs(m.hours)} h · ${pct(m.neg / (m.neg + m.neu + m.pos || 1))} negativa</span></li>`).join("");
+
+  function storyItems(list, withRank) {
+    return list.map((s, i) => {
+      const tn = toneOf(s.tone);
+      const who = carriers(s).map(([e, p]) => `<a href="#portal=${esc(IDS[p])}">${esc(OUT[p])}</a> ${hrs(e)} h`).join(" + ");
+      return `<li data-tone="${tn}"><span class="rk">${i + 1}</span>
+        <div><div class="hd">${headline(s)}</div><div class="tn"><b>${TONE[tn]}</b><span>${esc(s.themeLabel || "")}</span><span>${who}</span></div></div>
+        <div class="hv">${hrs(s.tot)} h</div></li>`;
+    }).join("");
+  }
+  function drawStories() {
+    const st = W[week].stories;
+    $("stories").innerHTML = storyItems(storiesAll ? st : st.slice(0, 5));
+    const b = $("storiesMore"); b.hidden = st.length <= 5; b.textContent = storiesAll ? "Só as cinco primeiras" : `Todas as ${st.length} notícias`;
+  }
+
+  // ---------- dia ----------
+  const longDay = (d) => iso(d).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+  const weekdayOf = (d) => { const s = iso(d).toLocaleDateString("pt-BR", { weekday: "long" }); return s.charAt(0).toUpperCase() + s.slice(1); };
+  const shortDay = (d) => iso(d).toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
+  const clampDay = () => { const n = (W[week].days || []).length; day = Math.max(0, Math.min(Math.max(0, n - 1), day)); };
+  const dayShare = (d) => { const t = d && d.totals && d.totals.tone; const f = t ? t.neg + t.neu + t.pos : 0; return f ? t.neg / f : null; };
+
+  function drawDay() {
+    const days = W[week].days || [];
+    const body = $("d-body");
+    $("d-meta").textContent = days.length ? `${weekdayOf(days[Math.min(day, days.length - 1)].date)} · Semana ${W[week].num}` : `Semana ${W[week].num}`;
+    if (!days.length) {
+      $("d-h").textContent = "Sem visão diária nesta semana";
+      $("days").innerHTML = ""; body.hidden = true;
+      return;
+    }
+    body.hidden = false;
+    clampDay();
+    const d = days[day];
+    if (d.date !== dayShown) { dayAll = false; dayShown = d.date; }
+    // The weekday goes in the meta line so the date always fits one line (review, 23 Oct).
+    $("d-h").textContent = iso(d.date).toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
+    drawDays(day);
+
+    const t = d.totals, tone = t.tone, firm = tone.neg + tone.neu + tone.pos;
+    body.classList.toggle("nodata", !(firm > 0));
+    if (!(firm > 0)) {
+      $("d-sum").innerHTML = `<p class="empty" style="margin-top:0">${esc(d.reason ? d.reason.charAt(0).toUpperCase() + d.reason.slice(1) : "Sem dados")}. Sem número para este dia: o que não foi coletado aparece como buraco, nunca como zero.</p>`;
+      ["dhours", "dspace", "dhoursTable", "dnew", "dportals"].forEach((id) => { $(id).innerHTML = ""; });
+      $("dnewMore").hidden = true;
+      $("dcov").textContent = "";
+      return;
+    }
+    // previous day, possibly in the previous week; that week may have no day blocks
+    let prev = null;
+    if (day > 0) prev = days[day - 1];
+    else if (week > 0) { const pd = W[week - 1].days || []; prev = pd.length ? pd[pd.length - 1] : null; }
+    const ps = dayShare(prev), ns = tone.neg / firm;
+    // One line, as on the week page (9 Nov): the "Notícia do dia" card repeated the first headline.
+    // The selected bar in the strip above already draws the day's tone split.
+    $("d-sum").innerHTML = `<div class="dlead"><p><b>${pct(ns)} negativa</b>${ps === null ? "" : ` (dia anterior: ${pct(ps)})`}. O governo ocupou ${pct(t.space || 0)} das capas.${d.partial && d.reason ? ` Dia parcial: ${esc(d.reason)}.` : ""}</p></div>`;
+
+    if ($("dhourly").open) { drawDayHours(d); drawDaySpace(d); }
+    const n = d.facts ? d.facts.filter((f) => f.hours > 0).length : d.stories.filter((s) => s.tot > 0).length;
+    const lim = dayAll ? 8 : 5;
+    const rows = d.facts ? factRows(d.facts, lim) : storyRows(d, lim);
+    $("dnew").innerHTML = rows || `<li class="empty" style="border:0">Nenhuma manchete do governo ocupou as capas neste dia.</li>`;
+    const mb = $("dnewMore"); mb.hidden = Math.min(n, 8) <= 5; mb.textContent = dayAll ? "Só as cinco primeiras" : `Mais ${Math.min(n, 8) - 5}`;
+    drawDayPortals(d);
+  }
+
+  // The day's list grouped by fact (8 Nov): one row per fact, each portal's
+  // headline as it ran behind a click. A fact of one headline is that headline.
+  function factRows(facts, lim) {
+    const toneWords = [["neg", "negativa"], ["neu", "neutra"], ["pos", "positiva"]];
+    return facts.filter((f) => f.hours > 0).slice(0, lim).map((f, i) => {
+      const firm = f.tone.neg + f.tone.neu + f.tone.pos;
+      const parts = toneWords.filter(([k]) => f.tone[k] > 0);
+      let key = "none", word = TONE.none, mix = "";
+      if (firm > 0 && parts.length === 1) { key = parts[0][0]; word = TONE[key]; }
+      else if (firm > 0) {
+        key = "mix";
+        word = parts.map(([k, w]) => `${pct(f.tone[k] / firm)} ${w}`).join(", ");
+        let at = 0;
+        mix = ` style="--mix:linear-gradient(${parts.map(([k]) => { const a = at; at += f.tone[k] / firm * 100; return `var(--${k}) ${a.toFixed(1)}% ${at.toFixed(1)}%`; }).join(", ")})"`;
+      }
+      const one = f.headlines.length === 1 ? f.headlines[0] : null;
+      const names = [...new Set(f.headlines.map((h) => h.name))];
+      const title = one ? headline({ url: one.url, t: one.t }) : esc(f.t);
+      const how = one ? "" : `<details class="how"><summary>Como cada portal noticiou (${f.headlines.length})</summary><ul>${f.headlines.map((h) => {
+        const k = toneOf(h.tone);
+        return `<li data-tone="${k}"><span class="pn">${esc(h.name)}</span><span class="ph">${headline({ url: h.url, t: h.t })}<span class="sr"> (${TONE[k]})</span></span><span class="pv">${hrs(h.hours)} h</span></li>`;
+      }).join("")}</ul></details>`;
+      return `<li data-tone="${key}"${mix}><span class="rk">${i + 1}</span><div><div class="hd">${title}</div><div class="tn"><b>${esc(word)}</b><span>${esc(f.themeLabel || "")}</span><span>${names.map(esc).join(", ")}</span></div>${how}</div><div class="hv">${hrs(f.hours)} h</div></li>`;
+    }).join("");
+  }
+
+  // Weeks published before 8 Nov carry no facts: one row per link, as they were.
+  function storyRows(d, lim) {
+    const dayStories = d.stories.filter((s) => s.tot > 0);
+    return dayStories.slice(0, lim).map((s, i) => {
+      const k = toneOf(s.tone);
+      const names = Object.keys(s.byPortal).map((id) => (d.portals.find((p) => p.id === id) || {}).name).filter(Boolean).map(esc).join(", ") || "—";
+      return `<li data-tone="${k}"><span class="rk">${i + 1}</span><div><div class="hd">${headline(s)}</div><div class="tn"><b>${TONE[k]}</b><span>${esc(s.themeLabel || "")}</span><span>${names}</span></div></div><div class="hv">${hrs(s.tot)} h</div></li>`;
+    }).join("");
+  }
+
+  function drawDayHours(d) {
+    const box = $("dhours"), Wd = Math.max(320, box.clientWidth), H = 250, L = 38, R = 8, T = 14, B = 24;
+    const gov = d.hours.government, neg = d.hours.neg, neu = d.hours.neu, pos = d.hours.pos, covered = d.hours.covered || {};
+    const max = Math.max(1, ...gov), step = (Wd - L - R) / 24, bw = Math.max(4, step - 3);
+    const y = (v) => T + (1 - v / (max * 1.12)) * (H - T - B);
+    let s = `<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Horas-destaque do governo hora a hora em ${esc(longDay(d.date))}. Os números estão na tabela abaixo."><defs><pattern id="gapn" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="${css("--paper")}"/><line x1="0" y1="0" x2="0" y2="6" stroke="${css("--hatch")}" stroke-width="1.5"/></pattern></defs>`;
+    for (let k = 0; k <= 2; k++) { const v = (max / 2) * k;
+      s += `<line x1="${L}" x2="${Wd - R}" y1="${y(v)}" y2="${y(v)}" stroke="${css("--rule")}"/><text class="ax" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${nf0.format(v)}</text>`; }
+    gov.forEach((g, h) => {
+      const x = L + h * step + (step - bw) / 2;
+      const n = d.portals.filter((p) => (covered[p.id] || [])[h]).length;
+      if (!n) s += `<rect x="${L + h * step}" y="${T}" width="${step}" height="${H - T - B}" fill="url(#gapn)"/>`;
+      const inc = Math.max(0, g - neg[h] - neu[h] - pos[h]);
+      let base = 0;
+      const seg = (v, kind) => {
+        if (v <= 0) return "";
+        const y1 = y(base + v), y0 = y(base); base += v;
+        const fill = kind === "inc" ? `url(#gapn)` : css("--" + kind);
+        return `<rect x="${x}" y="${y1}" width="${bw}" height="${Math.max(.5, y0 - y1)}" fill="${fill}" stroke="${kind === "inc" ? css("--hatch") : "none"}" stroke-width=".75"/>`;
+      };
+      s += seg(pos[h], "pos") + seg(neu[h], "neu") + seg(neg[h], "neg") + seg(inc, "inc");
+      if (h % 3 === 0) s += `<text class="ax" x="${x + bw / 2}" y="${H - 7}" text-anchor="middle">${String(h).padStart(2, "0")}h</text>`;
+      s += `<rect class="hb" data-h="${h}" x="${L + h * step}" y="${T}" width="${step}" height="${H - T - B}" fill="transparent"/>`;
+    });
+    box.innerHTML = s + `</svg>`;
+    const hourText = (h) => {
+      const g = gov[h], cov = d.portals.filter((p) => (covered[p.id] || [])[h] === 1).length, pu = d.hours.pulse[h];
+      return { g, cov, share: pu ? g / pu : null };
+    };
+    bindTip(box, ".hb", (r) => {
+      const h = +r.dataset.h, o = hourText(h);
+      return `<b>${String(h).padStart(2, "0")}h às ${String(h + 1).padStart(2, "0")}h</b>` + (o.cov
+        ? `<div class="r hl"><span>Governo</span><span>${hrs(o.g)} h</span></div><div class="r"><span>Fatia da capa</span><span>${o.share === null ? "—" : pct(o.share)}</span></div>` +
+          (o.g > 0 ? `<div class="r"><span>Negativa</span><span>${hrs(neg[h])} h</span></div><div class="r"><span>Neutra</span><span>${hrs(neu[h])} h</span></div><div class="r"><span>Positiva</span><span>${hrs(pos[h])} h</span></div>` : "")
+        : `<div>sem cópia nesta hora</div>`);
+    });
+    $("dhoursTable").innerHTML = dataTable("Ver os números por hora", ["Hora", "Governo (h)", "Negativa", "Neutra", "Positiva", "Fatia da capa"],
+      gov.map((g, h) => { const o = hourText(h); return [`${String(h).padStart(2, "0")}h`, o.cov ? hrs(g) : "sem cópia", o.cov ? hrs(neg[h]) : "—", o.cov ? hrs(neu[h]) : "—", o.cov ? hrs(pos[h]) : "—", o.share === null ? "—" : pct(o.share)]; }));
+  }
+
+  function drawDaySpace(d) {
+    const box = $("dspace"), Wd = Math.max(320, box.clientWidth), H = 70, L = 38, R = 8, T = 10, B = 4;
+    const gov = d.hours.government, pulse = d.hours.pulse, step = (Wd - L - R) / 24, bw = Math.max(4, step - 3);
+    const tops = gov.map((g, h) => (pulse[h] ? g / pulse[h] : 0)), top = Math.max(.05, ...tops);
+    const y = (v) => T + (1 - v / (top * 1.15)) * (H - T - B);
+    let s = `<svg viewBox="0 0 ${Wd} ${H}" aria-hidden="true"><defs><pattern id="hatch2" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="${css("--paper")}"/><line x1="0" y1="0" x2="0" y2="6" stroke="${css("--hatch")}" stroke-width="1.5"/></pattern></defs><line x1="${L}" x2="${Wd - R}" y1="${y(0)}" y2="${y(0)}" stroke="${css("--rule")}"/>`;
+    tops.forEach((v, h) => {
+      const x = L + h * step + (step - bw) / 2;
+      if (!pulse[h]) { s += `<rect x="${x}" y="${T}" width="${bw}" height="${H - T - B}" fill="url(#hatch2)"/>`; return; }
+      s += `<rect x="${x}" y="${y(v)}" width="${bw}" height="${y(0) - y(v)}" fill="${css("--ink")}" opacity=".55"/>`;
+      if (h % (Wd < 520 ? 6 : 3) === 0) s += `<text class="ax" x="${x + bw / 2}" y="${y(v) - 3}" text-anchor="middle">${pct(v)}</text>`;
+    });
+    box.innerHTML = s + `</svg>`;
+  }
+
+  // One line per portal (9 Nov): its fatia da capa and the distance to the median of the
+  // day. Coverage shows only when hours were lost or are still being processed.
+  function drawDayPortals(d) {
+    const ps = d.portals;
+    const med = median(ps.map((p) => p.space).filter((v) => v !== null && v !== undefined));
+    const order = ps.map((p, i) => i).sort((a, b) => (ps[b].space ?? -1) - (ps[a].space ?? -1));
+    $("dportals").innerHTML = order.map((i) => {
+      const p = ps[i], idx = IDS.indexOf(p.id);
+      const dlt = p.space === null || med === null ? null : Math.round((p.space - med) * 100);
+      const gap = !p.captured ? " · sem cópias" : p.gap >= 1 ? ` · ${hrs(p.gap)} h perdidas` : "";
+      return `<tr><th scope="row">${idx >= 0 ? `<a href="#portal=${esc(p.id)}">${esc(p.name)}</a>` : esc(p.name)}<small>${gap}</small></th>
+        <td class="num">${p.space === null ? "—" : pct(p.space)}</td>
+        <td class="num ${dlt > 0 ? "up" : ""}">${dlt === null ? "—" : dlt === 0 ? "na mediana" : `${dlt > 0 ? "+" : "−"}${Math.abs(dlt)} pontos`}</td></tr>`;
+    }).join("");
+    const c = d.coverage || {}, lost = ps.some((p) => p.gap >= 1);
+    $("dcov").innerHTML = `${med === null ? "" : `Mediana: ${pct(med)}.`}${c.hours_pending >= 1 ? ` ${nf0.format(c.hours_pending)} horas ainda em processamento.` : ""}${lost ? ` Cópias coletadas: ${nf0.format(c.hours_captured || 0)} de ${nf0.format(c.hours_expected || 0)} horas.` : ""}`;
+  }
+
+  // ---------- portais ----------
+  function drawPortalsList() {
+    const w = W[week];
+    $("p-head").innerHTML = `<p class="meta">Semana ${w.num} · ${fmtD(w.start)} a ${fmtD(w.end)}${w.partial ? " · parcial" : ""}</p><h1 id="p-h" tabindex="-1">Portais lado a lado</h1>`;
+    const ps = w.portals.filter((p) => p.inSeries && totOf(p) > 0).sort((a, b) => b.gov - a.gov);
+    const rk = w.ranking;
+    const isThin = (p) => !rk || p.days < rk.min_days || p.stories < rk.min_stories;
+    const anyBase = ps.some((p) => !isThin(p));
+    $("portals").innerHTML = ps.map((p) => `<li><div class="nm"><a href="#portal=${esc(p.id)}">${esc(p.name)}</a>${anyBase && isThin(p) ? `<span class="thin">pouca base</span>` : ""}<small>${p.days ?? "—"} ${p.days === 1 ? "dia" : "dias"} · ${p.stories ?? "—"} notícias do governo</small></div>
+      ${bar(p.neg, p.neu, p.pos, toneLabel(p.name, p))}
+      <div class="share">${pct(share(p))}<small>negativa</small></div>
+      <div class="hrs">${hrs(p.gov)} horas-destaque<br>${p.plain === null ? "—" : hrs(p.plain)} horas simples</div></li>`).join("");
+    $("rank-why").innerHTML = `${rk ? `Para entrar na comparação, um portal precisa de ${rk.min_days} dias e ${rk.min_stories} notícias do governo na semana. ` : ""}Um portal só é apontado como o mais ou o menos negativo quando a diferença para os outros é grande demais para ser acaso das notícias daquela semana. Uma diferença entre portais não prova viés. Detalhes nos passos 3 e 6 da página <a href="#como-funciona">Como funciona</a>.`;
+    if (!rk) $("ranknote").innerHTML = "";
+    else if (!rk.portals.length) $("ranknote").innerHTML = `<p>Nenhum portal tem base para comparar nesta semana: os valores descrevem cada portal e não os ordenam.</p>`;
+    else {
+      const nm = (id) => { const p = w.portals[IDS.indexOf(id)]; return `${esc(p.name)} (${pct(share(p))}${p.plainShare === null ? "" : `; ${pct(p.plainShare)} sem os pesos de posição`})`; };
+      const parts = [];
+      if (rk.most_negative) parts.push(`Maior parcela negativa: ${nm(rk.most_negative)}.`);
+      if (rk.least_negative) parts.push(`Menor parcela negativa: ${nm(rk.least_negative)}.`);
+      if (!rk.most_negative && !rk.least_negative) parts.push("Sem diferença clara entre os portais.");
+      else if (!rk.most_negative || !rk.least_negative) parts.push("Entre os demais, sem diferença clara.");
+      $("ranknote").innerHTML = `<p>${parts.join(" ")}</p>`;
+    }
+  }
+
+  function drawOutlet() {
+    const w = W[week], p = w.portals[outlet], name = OUT[outlet];
+    if (cmp === outlet) cmp = -1;
+    $("p-head").innerHTML = `<p class="meta">Semana ${w.num} · ${fmtD(w.start)} a ${fmtD(w.end)}${w.partial ? " · parcial" : ""}</p><h1 id="p-h" tabindex="-1">${esc(name)}</h1><a class="backlink" href="#portais">← Todos os portais</a>`;
+    const f = totOf(p), s = share(p);
+    const peers = median(w.portals.filter((q, i) => i !== outlet && q.inSeries && totOf(q) > 0).map(share));
+    const rk = w.ranking;
+    const standing = !rk ? "" : rk.most_negative === p.id ? "A maior parcela negativa da semana." : rk.least_negative === p.id ? "A menor parcela negativa da semana." :
+      rk.portals.includes(p.id) ? "Sem diferença clara para os demais." : `Base ainda pequena para comparar: ${p.days} ${p.days === 1 ? "dia" : "dias"}, ${p.stories} notícias do governo.`;
+    const cov = ((w.coverage || {}).portals || []).find((c) => c.id === p.id);
+    $("o-facts").hidden = false;
+    if (!p.inSeries || !(f > 0)) {
+      $("o-facts").innerHTML = `<p class="empty" style="margin-top:0">${esc(name)} sem horas do governo nesta semana.</p>`;
+    } else {
+      $("o-facts").innerHTML = `${bar(p.neg, p.neu, p.pos, toneLabel(name, p))}
+        <dl class="facts wide">
+          <div><dt>Horas-destaque do governo</dt><dd class="big">${hrs(p.gov)}<small>${p.plain === null ? "" : `${hrs(p.plain)} horas simples`}</small></dd></div>
+          <div><dt>Parcela negativa</dt><dd>${pct(s)}<small>${p.plainShare === null ? "" : `${pct(p.plainShare)} sem os pesos de posição`}</small></dd></div>
+          <div><dt>Mediana dos outros portais</dt><dd>${peers === null ? "—" : pct(peers)}${peers === null ? "" : `<small>${Math.abs(Math.round((s - peers) * 100))} pontos ${s >= peers ? "acima" : "abaixo"}</small>`}</dd></div>
+          <div><dt>Comparação</dt><dd style="font-weight:400;max-width:30ch">${esc(standing)}</dd></div>
+          ${cov ? `<div><dt>Cobertura</dt><dd style="font-weight:400;max-width:34ch">${nf0.format(cov.captured)} de ${nf0.format(cov.captured + cov.gap_hours + (cov.pending || 0))} horas${cov.gap_hours >= 1 ? `; ${nf0.format(cov.gap_hours)} perdidas` : ""}${cov.in_series_from ? `; na série desde ${fmtD(iso(cov.in_series_from))}` : ""}</dd></div>` : ""}
+        </dl>`;
+    }
+    // weekly charts: from three weeks on
+    $("o-charts").hidden = NW < 3;
+    if (NW >= 3) drawOutletCharts(p, name);
+    // stories with trails
+    const st = w.stories.map((x) => ({ ...x, e: x.eh[outlet], tr: x.trails[outlet] })).filter((x) => x.e > 0).sort((a, b) => b.e - a.e).slice(0, 6);
+    $("ot-h").textContent = `Notícias do governo que ${name} mais expôs`;
+    const dayNames = Array.from({ length: 7 }, (_, d) => { const t = new Date(w.start); t.setDate(t.getDate() + d); return t.toLocaleDateString("pt-BR", { weekday: "short", day: "numeric" }).replace(".", ""); });
+    $("olist").innerHTML = st.map((x) => {
+      const tn = toneOf(x.tone), c1 = x.tr.filter((v) => v === 1).length, c2 = x.tr.filter((v) => v === 2).length, c3 = x.tr.filter((v) => v === 3).length;
+      const label = `Na capa por ${c1 + c2 + c3} horas: ${c3} entre os três primeiros lugares, ${c2} do 4º ao 10º, ${c1} como link secundário ou opinião.`;
+      return `<li data-tone="${tn}"><div><div class="hd">${headline(x)}</div><div class="tn"><b>${TONE_FULL[tn]}</b> · ${esc(x.themeLabel || "")}</div></div><div class="hv">${hrs(x.e)} h</div>
+        <div class="trailbox"><div class="trail" role="img" aria-label="${esc(label)}">${x.tr.map((v) => `<i class="${v ? "t" + v : ""}"></i>`).join("")}</div>
+        <div class="trailaxis" aria-hidden="true">${dayNames.map((n) => `<span>${esc(n)}</span>`).join("")}</div></div></li>`;
+    }).join("") || `<li class="empty" style="border:0">Nenhuma notícia do governo chegou a esta capa nesta semana.</li>`;
+  }
+
+  function drawOutletCharts(p, name) {
+    $("cmp").innerHTML = `<option value="-1">Todos os portais</option>` + OUT.map((o, i) => (i === outlet ? "" : `<option value="${i}"${i === cmp ? " selected" : ""}>${esc(o)}</option>`)).join("");
+    const cmpName = cmp < 0 ? "Todos os portais" : OUT[cmp];
+    $("o-cmpexpl").textContent = `${name} contra ${cmp < 0 ? "os nove portais juntos" : cmpName}, semana a semana.`;
+    const vals = W.map((x) => x.portals[outlet]);
+    // stacked weekly bars
+    const box = $("ostack"), Wd = Math.max(300, box.clientWidth), H = 250, L = 44, R = 8, T = 10, B = 26;
+    const peak = Math.max(1, ...vals.map(totOf)), tick = [10, 20, 25, 50, 100, 200, 500].find((k) => Math.ceil(peak / k) <= 5) || 500;
+    const max = Math.ceil(peak / tick) * tick, stepX = (Wd - L - R) / NW, bw = Math.min(34, stepX - 6);
+    const y = (v) => T + (1 - v / max) * (H - T - B), every = Wd < 520 ? Math.ceil(NW / 4) : Math.ceil(NW / 8);
+    let s = `<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Horas-destaque do governo em ${esc(name)}, por semana. Os números estão na tabela abaixo.">`;
+    for (let v = 0; v <= max; v += tick) s += `<line x1="${L}" x2="${Wd - R}" y1="${y(v)}" y2="${y(v)}" stroke="${css("--rule")}"/><text class="ax" x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${nf0.format(v)}</text>`;
+    vals.forEach((q, i) => {
+      const x = L + i * stepX + (stepX - bw) / 2; let base = 0;
+      [["pos", q.pos], ["neu", q.neu], ["neg", q.neg]].forEach(([k, v]) => {
+        const y1 = y(base + v), y0 = y(base);
+        s += `<rect x="${x}" y="${y1}" width="${bw}" height="${Math.max(0, y0 - y1)}" fill="${css("--" + k)}" stroke="${css("--paper")}" stroke-width="1" opacity="${i === week ? 1 : .6}"/>`;
+        base += v;
+      });
+      if ((NW - 1 - i) % every === 0) s += `<text class="ax" x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${fmtD(W[i].start)}</text>`;
+      s += `<rect class="hb" data-i="${i}" x="${L + i * stepX}" y="${T}" width="${stepX}" height="${H - T - B}" fill="transparent"/>`;
+    });
+    box.innerHTML = s + `</svg>`;
+    bindTip(box, ".hb", (r) => { const q = vals[+r.dataset.i]; return `<b>Semana de ${fmtD(W[+r.dataset.i].start)}</b><div class="r"><span>Negativa</span><span>${hrs(q.neg)} h</span></div><div class="r"><span>Neutra</span><span>${hrs(q.neu)} h</span></div><div class="r"><span>Positiva</span><span>${hrs(q.pos)} h</span></div><div class="r hl"><span>Total</span><span>${hrs(totOf(q))} h</span></div>`; });
+    // share vs comparison
+    const cmpV = cmp < 0 ? W.map((_, wk) => { const q = allOf(wk); return totOf(q) ? q.neg / totOf(q) : 0; }) : W.map((x) => share(x.portals[cmp]));
+    const own = vals.map(share), all = [...cmpV, ...own];
+    const lo = Math.max(0, Math.min(...all) - .05), hi = Math.min(1, Math.max(...all) + .05);
+    const b2 = $("oshare"), H2 = 250, L2 = 48, R2 = 24, x2 = (i) => L2 + (i / (NW - 1)) * (Wd - L2 - R2), y2 = (v) => T + (1 - (v - lo) / (hi - lo)) * (H2 - T - B);
+    let t2 = `<svg viewBox="0 0 ${Wd} ${H2}" role="img" aria-label="Parcela negativa de ${esc(name)} contra ${esc(cmpName)}, por semana. Os números estão na tabela abaixo.">`;
+    for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; t2 += `<line x1="${L2}" x2="${Wd - R2}" y1="${y2(v)}" y2="${y2(v)}" stroke="${css("--rule")}"/><text class="ax" x="${L2 - 8}" y="${y2(v) + 4}" text-anchor="end">${pct(v)}</text>`; }
+    W.forEach((x, i) => { if ((NW - 1 - i) % every === 0) t2 += `<text class="ax" x="${x2(i)}" y="${H2 - 8}" text-anchor="middle">${fmtD(x.start)}</text>`; });
+    const path = (v) => v.map((q, i) => `${i ? "L" : "M"}${x2(i).toFixed(1)},${y2(q).toFixed(1)}`).join(" ");
+    t2 += `<path d="${path(cmpV)}" fill="none" stroke="${css("--ink")}" stroke-width="1.8"/><path d="${path(own)}" fill="none" stroke="${css("--neg")}" stroke-width="2.8"/>`;
+    own.forEach((v, i) => { t2 += `<circle cx="${x2(i)}" cy="${y2(v)}" r="${i === week ? 5 : 3}" fill="${css("--neg")}" stroke="${css("--paper")}" stroke-width="1.5"/>`; });
+    t2 += `<rect class="hit" x="${L2 - 12}" y="${T}" width="${Wd - L2 - R2 + 24}" height="${H2 - T - B}" fill="transparent"/></svg>`;
+    b2.innerHTML = t2;
+    const svg = b2.querySelector("svg"), hit = b2.querySelector(".hit");
+    const open = (ev) => { const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * (Wd / r.width), i = Math.max(0, Math.min(NW - 1, Math.round(((px - L2) / (Wd - L2 - R2)) * (NW - 1))));
+      showTip(b2, `<b>Semana de ${fmtD(W[i].start)}</b><div class="r hl"><span>${esc(name)}</span><span>${pct(own[i])}</span></div><div class="r"><span>${esc(cmpName)}</span><span>${pct(cmpV[i])}</span></div>`, ev); };
+    hit.addEventListener("pointermove", open); hit.addEventListener("pointerdown", open); hit.addEventListener("pointerleave", () => hideTip(b2));
+    $("o-shareleg").innerHTML = `<span class="ln"><i></i>${esc(name)}</span><span class="ln ref"><i></i>${esc(cmpName)}</span>`;
+    $("oTable").innerHTML = dataTable("Ver os números por semana", ["Semana", "Negativa (h)", "Neutra (h)", "Positiva (h)", "Parcela negativa", `Parcela: ${cmpName}`],
+      W.map((x, i) => [`${fmtD(x.start)} a ${fmtD(x.end)}`, hrs(vals[i].neg), hrs(vals[i].neu), hrs(vals[i].pos), pct(own[i]), pct(cmpV[i])]));
+  }
+
+  // ---------- como funciona ----------
+  function drawHow() {
+    const w = W[week], a = allOf(week), firm = totOf(a), t = w.totals;
+    $("how1").textContent = `A cada hora, uma cópia da página inicial de cada um dos ${OUT.length} portais: ${OUT.join(", ").replace(/, ([^,]*)$/, " e $1")}.`;
+    const ts = w.stories[0];
+    if (ts) {
+      const who = carriers(ts);
+      $("how3").innerHTML = `Exemplo real: <i>${esc(ts.t)}</i> somou ${hrs(ts.tot)} horas-destaque${who.length === 1 ? ` na ${esc(OUT[who[0][1]])}` : ""}. Em um lugar do 4º ao 10º, as mesmas horas valeriam metade.`;
+    } else $("how3").textContent = "";
+    const pick = (tone) => w.stories.find((s) => s.tone === tone);
+    $("how5ex").innerHTML = `<ul>${["neg", "neu", "pos"].map((k) => { const s = pick(k); if (!s) return ""; const c = carriers(s)[0];
+      return `<li><q>${esc(s.t)}</q><span><b class="${k === "neg" ? "tn-neg" : k === "pos" ? "tn-pos" : ""}">${TONE_FULL[k]}</b> · ${esc(OUT[c[1]])}, ${hrs(c[0])} h</span></li>`; }).join("")}</ul>`;
+    $("how5two").textContent = `Cada manchete passa duas vezes pelo mesmo modelo, e só entra na conta o que as duas respostas dão igual. Quando divergem sobre o efeito, a avaliação fica inconclusiva: ${nf0.format(t.inconclusive_hours || 0)} h nesta semana. As duas leituras são do mesmo modelo, então medem estabilidade. Concordância com uma leitura humana não é acurácia.`;
+    $("how6").innerHTML = `
+      <div><strong>${pct(t.space || 0)}</strong><span>Fatia da capa: ${nf0.format(t.gov_weighted_hours || 0)} horas-destaque do governo em ${nf0.format(t.pulse_weighted_hours || 0)} de todos os assuntos.</span></div>
+      <div><strong>${pct(firm ? a.neg / firm : 0)}</strong><span>Parcela negativa: ${nf0.format(a.neg)} horas negativas em ${nf0.format(firm)} do governo com avaliação conclusiva.</span></div>`;
+    $("foot-method").textContent = `${w.codebook ? "Avaliação Pulso da Capa · " : ""}Leitura apenas de manchete e linha de apoio na capa, sem acesso ao nome do portal.`;
+  }
+
+  // ---------- shell ----------
+  // Each drawer runs on its own: one bad field must not blank the rest of the page.
+  function safe(name, fn) {
+    try { fn(); } catch (err) { console.error(`${name}:`, err); }
+  }
+  function render() {
+    safe("weeknav", drawWeekNav);
+    const w = W[week];
+    $("foot-method").textContent = `${w && w.codebook ? "Avaliação Pulso da Capa · " : ""}Leitura apenas de manchete e linha de apoio na capa, sem acesso ao nome do portal.`;
+    if (view === "semana") { safe("lead", drawLead); safe("stories", drawStories); safe("drivers", drawDrivers); }
+    if (view === "dia") safe("day", drawDay);
+    if (view === "portais") {
+      const detail = outlet >= 0;
+      $("p-list").hidden = detail; $("p-detail").hidden = !detail;
+      safe("portais", detail ? drawOutlet : drawPortalsList);
+    }
+    if (view === "como-funciona") safe("how", drawHow);
+    // visibility, not hidden: the week picker keeps its width so the brand doesn't reflow
+    $("weeknav").style.visibility = view === "como-funciona" ? "hidden" : "";
+  }
+  function setWeek(w) { week = w; clampDay(); hideDayTip(); render(); if (view === "dia") syncHash(); }
+  const dayOf = () => (W[week].days || [])[day] || null;
+  function syncHash() {
+    const d = dayOf();
+    if (view !== "dia" || !d) return;
+    try { history.replaceState(null, "", `#dia=${d.date}`); } catch (e) { /* sandboxed frame */ }
+  }
+
+  function parseHash() {
+    const h = location.hash.slice(1);
+    let m;
+    if ((m = h.match(/^(?:dia|day)(?:=(\d{4}-\d{2}-\d{2}))?$/))) return { view: "dia", date: m[1] || null };
+    if ((m = h.match(/^portal=([\w-]+)$/))) return { view: "portais", portal: m[1] };
+    if (h === "portais" || h === "outlet") return { view: "portais" };
+    if (h === "como-funciona" || h === "method") return { view: "como-funciona" };
+    return { view: "semana" };
+  }
+  let first = true;
+  function route() {
+    const r = parseHash();
+    view = r.view;
+    if (view !== "dia") hideDayTip();
+    if (view === "dia" && r.date) {
+      const target = W.findIndex((x) => (x.days || []).some((d) => d.date === r.date));
+      if (target >= 0) { week = target; day = W[target].days.findIndex((d) => d.date === r.date); }
+    }
+    if (view === "portais") { const i = r.portal ? IDS.indexOf(r.portal) : -1; outlet = i; if (cmp === outlet) cmp = -1; }
+    document.querySelectorAll("[data-view-id]").forEach((el) => { el.hidden = el.dataset.viewId !== view; });
+    document.querySelectorAll("nav.tabs a[data-view]").forEach((a) => { if (a.dataset.view === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    render();
+    syncHash();
+    if (!first) {
+      window.scrollTo(0, 0);
+      const h1 = document.querySelector(`[data-view-id="${view}"] h1`);
+      if (h1) h1.focus({ preventScroll: true });
+    }
+    first = false;
+  }
+
+  function wire() {
+    $("prev").addEventListener("click", () => setWeek(Math.max(0, week - 1)));
+    $("next").addEventListener("click", () => setWeek(Math.min(NW - 1, week + 1)));
+    $("cmp").addEventListener("change", (e) => { cmp = +e.target.value; render(); });
+    $("themesMore").addEventListener("click", () => { themesAll = !themesAll; drawDrivers(); });
+    $("storiesMore").addEventListener("click", () => { storiesAll = !storiesAll; drawStories(); });
+    $("dnewMore").addEventListener("click", () => { dayAll = !dayAll; drawDay(); });
+    // The hour charts are drawn when opened, so they take the width they will be read at.
+    $("dhourly").addEventListener("toggle", () => { const d = dayOf(); if ($("dhourly").open && d && d.hours) { drawDayHours(d); drawDaySpace(d); } });
+    const primer = $("primer");
+    const primerLink = primer?.querySelector(".primer-body a");
+    if (primer && primerLink) primerLink.addEventListener("click", () => { primer.open = false; });
+    document.addEventListener("pointerdown", (ev) => {
+      const nav = $("days");
+      if (nav && !nav.contains(ev.target)) hideDayTip();
+    });
+    window.addEventListener("scroll", () => { if (openDayDate) hideDayTip(); }, { passive: true });
+    window.addEventListener("hashchange", route);
+    // Redraw on a width change, not on the height changes a phone makes when its address bar hides.
+    let rt, lastW = window.innerWidth;
+    window.addEventListener("resize", () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rt); rt = setTimeout(render, 150); });
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+    new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+
+  load().then(() => {
+    week = NW - 1;
+    // On the first day of a new week (Brasília time) the open week has nothing to
+    // show yet, so the page lands on the week that just closed. The arrows still reach the open one.
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(new Date());
+    const last = W[NW - 1];
+    if (NW > 1 && last.provisional && last.start.toLocaleDateString("sv-SE") === today) week = NW - 2;
+    wire();
+    route();
+  }).catch((err) => {
+    console.error(err);
+    const e = $("loaderr"); e.hidden = false;
+    e.textContent = "Não foi possível carregar os números agora. Tente de novo em alguns minutos.";
+    document.querySelectorAll("[data-view-id]").forEach((el) => { el.hidden = true; });
+  });
+})();
+</script>
+
+<script>
+// The invite to the calibration panel (Pedro, 23 Oct). It shows once the person
+// has spent 30 s on the page with it visible and has scrolled or clicked. Closing
+// it ("Agora não", ×, Esc) means it never comes back in this browser; whoever
+// went to rate is asked again INVITE_AGAIN_DAYS later.
+(() => {
+  "use strict";
+  const KEY = "pulso_convite";
+  const WAIT_MS = 30000;
+  const INVITE_AGAIN_DAYS = 5;
+  const box = document.getElementById("invite");
+  let state = null;
+  try { state = JSON.parse(localStorage.getItem(KEY) || "null"); } catch { /* storage blocked */ }
+  if (state?.closed) return;
+  if (state?.rated && Date.now() - state.rated < INVITE_AGAIN_DAYS * 864e5) return;
+
+  const save = (value) => { try { localStorage.setItem(KEY, JSON.stringify(value)); } catch { /* storage blocked */ } };
+  let seen = 0, since = document.hidden ? 0 : Date.now(), used = false, timer = null;
+  const ready = () => {
+    if (since) { seen += Date.now() - since; since = Date.now(); }
+    if (used && seen >= WAIT_MS) { show(); return; }
+    clearTimeout(timer);
+    if (since) timer = setTimeout(ready, Math.max(500, WAIT_MS - seen));
+  };
+  const use = () => { used = true; ready(); };
+  const visibility = () => {
+    if (document.hidden) { if (since) seen += Date.now() - since; since = 0; clearTimeout(timer); }
+    else { since = Date.now(); ready(); }
+  };
+  const close = () => { box.hidden = true; save({ closed: Date.now() }); off(); };
+  const esc = (event) => { if (event.key === "Escape" && !box.hidden) close(); };
+  function off() {
+    clearTimeout(timer);
+    window.removeEventListener("scroll", use);
+    document.removeEventListener("click", use, true);
+    document.removeEventListener("keydown", use, true);
+    document.removeEventListener("visibilitychange", visibility);
+  }
+  function show() {
+    off();
+    box.hidden = false;
+    document.addEventListener("keydown", esc);
+  }
+  document.getElementById("invite-x").addEventListener("click", close);
+  document.getElementById("invite-later").addEventListener("click", close);
+  document.getElementById("invite-go").addEventListener("click", () => {
+    box.hidden = true;
+    save({ rated: Date.now() });
+  });
+  window.addEventListener("scroll", use, { passive: true });
+  document.addEventListener("click", use, true);
+  document.addEventListener("keydown", use, true);
+  document.addEventListener("visibilitychange", visibility);
+  ready();
+})();
+</script>
+
+<!-- Cloudflare Web Analytics (11 Dec): counts browsers that run the page, with no cookies. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "30e9b633c24845c1ab07282552fa279e"}'></script>

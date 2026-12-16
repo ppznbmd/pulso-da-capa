@@ -1,0 +1,7 @@
+{
+  "_comment": "Days on which the fact of the day joins every election fact into one (decided 28 Oct). On a round's day and the day after, the matching splits the election into angles (the speech, the map of the vote, the analyses, the turn-around), and a subject that follows from it, like the market's reaction on 26 Oct, came out on top with 72 h against more than 140 h of election news. On these days, every matched fact whose horas-destaque are mostly 'elections and campaign' counts as one fact under the sentence below, written by us. Facts on other themes stay as they are. Add a day only for an election round and the day after.",
+  "days": {
+    "2026-10-25": "Brasil vota no segundo turno da eleição presidencial",
+    "2026-10-26": "Lula é reeleito presidente no segundo turno"
+  }
+}

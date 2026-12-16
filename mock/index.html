@@ -1,0 +1,634 @@
+<meta charset="utf-8">
+<title>Pulso da Capa</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: an app shell. Sticky top bar with brand, three views and the week stepper; each view is a grid of panels that collapses to one column on phones. */
+:root {
+  --bg: #f1f2ef;
+  --panel: #ffffff;
+  --ink: #121614;
+  --muted: #5b625e;
+  --line: #dcdfdb;
+  --soft: #eaece8;
+  --brand: #ffcc2e;
+  --neg: #c4463a;
+  --pos: #1a6fa8;
+  --neu: #a6a8a2;
+  --font-ui: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --r: 6px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1110; --panel: #161a18; --ink: #e8ebe8; --muted: #969d98; --line: #2a302d; --soft: #1f2422;
+    --neg: #e06a5c; --pos: #4b8fd0; --neu: #6c6f6a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1110; --panel: #161a18; --ink: #e8ebe8; --muted: #969d98; --line: #2a302d; --soft: #1f2422;
+  --neg: #e06a5c; --pos: #4b8fd0; --neu: #6c6f6a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 400 15px/1.45 var(--font-ui); }
+button, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1440px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* top bar */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--panel); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 12px 28px; min-height: 60px; flex-wrap: wrap; padding-block: 8px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -.02em; color: inherit; text-decoration: none; cursor: pointer; }
+.mark { width: 22px; height: 22px; display: grid; grid-template-rows: 3fr 2fr 1fr; gap: 2px; }
+.mark i { background: var(--ink); border-radius: 1px; }
+.mark i:first-child { background: var(--brand); outline: 1.5px solid var(--ink); outline-offset: -1.5px; }
+nav.tabs { display: flex; gap: 2px; }
+nav.tabs button { background: none; border: 0; padding: 8px 12px; border-radius: var(--r); cursor: pointer; font-weight: 600; color: var(--muted); }
+nav.tabs button[aria-current="page"] { color: var(--ink); background: var(--soft); }
+nav.tabs button:hover { color: var(--ink); }
+.week { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.week button { width: 34px; height: 34px; border: 1px solid var(--line); background: var(--panel); border-radius: var(--r); cursor: pointer; }
+.week button:disabled { opacity: .35; cursor: default; }
+.week .lbl { min-width: 11.5rem; text-align: center; font-weight: 600; }
+.week .lbl small { display: block; font: 500 11px var(--font-num); color: var(--muted); }
+@media (max-width: 720px) { .week { margin-left: 0; width: 100%; justify-content: space-between; } .week .lbl { min-width: 0; flex: 1; } }
+
+.mockflag { background: var(--brand); color: #121614; font: 600 12px/1.4 var(--font-num); }
+.mockflag .wrap { padding-block: 6px; }
+
+main { padding-block: 24px 64px; }
+.view[hidden] { display: none !important; }
+
+/* panels */
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px 20px; min-width: 0; position: relative; }
+.c12 { grid-column: span 12; } .c7 { grid-column: span 7; } .c5 { grid-column: span 5; } .c8 { grid-column: span 8; } .c4 { grid-column: span 4; } .c6 { grid-column: span 6; }
+@media (max-width: 1000px) { .c7, .c5, .c8, .c4, .c6 { grid-column: span 12; } }
+.ph { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 14px; }
+.ph h2 { font-size: 16px; font-weight: 700; margin: 0; letter-spacing: -.005em; }
+.ph p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.sw.neg { background: var(--neg); } .sw.neu { background: var(--neu); } .sw.pos { background: var(--pos); }
+.sw.line { height: 2px; width: 14px; background: var(--ink); border-radius: 0; }
+.sw.lineg { height: 2px; width: 14px; background: var(--neu); border-radius: 0; }
+
+/* headline band */
+.band { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding: 0; }
+.band > div { padding: 20px 22px; min-width: 0; }
+.band > div + div { border-left: 1px solid var(--line); }
+@media (max-width: 860px) { .band { grid-template-columns: minmax(0, 1fr); } .band > div + div { border-left: 0; border-top: 1px solid var(--line); } }
+.band .k { font-size: 12.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+.band .v { font: 600 clamp(30px, 3vw, 42px)/1 var(--font-num); letter-spacing: -.03em; }
+.band .v small { font-size: 15px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-left: 4px; }
+.band .d { margin-top: 8px; font-size: 13.5px; color: var(--muted); }
+.band .d b { color: var(--ink); font-weight: 600; }
+.band .lead { font-size: 19px; line-height: 1.35; font-weight: 600; letter-spacing: -.01em; text-wrap: balance; }
+.band .lead em { font-style: normal; color: var(--neg); }
+.spark { display: block; width: 100%; height: 40px; margin-top: 10px; overflow: visible; }
+
+/* outlet bars */
+.obars { display: grid; gap: 6px; }
+.orow { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) 4.2rem 3.4rem; align-items: center; gap: 12px; padding: 6px 8px; margin: 0 -8px; border-radius: 4px; cursor: pointer; background: none; border: 0; text-align: left; width: calc(100% + 16px); }
+.orow:hover { background: var(--soft); }
+.orow .n { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stack { display: flex; height: 16px; gap: 2px; }
+.stack i { display: block; height: 100%; }
+.stack i:first-child { border-radius: 3px 0 0 3px; } .stack i:last-child { border-radius: 0 3px 3px 0; }
+.stack .neg { background: var(--neg); } .stack .neu { background: var(--neu); } .stack .pos { background: var(--pos); }
+.orow .t, .orow .p { font: 500 13px var(--font-num); text-align: right; font-variant-numeric: tabular-nums; }
+.orow .p { color: var(--neg); font-weight: 600; }
+.colhead { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) 4.2rem 3.4rem; gap: 12px; font-size: 11.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 0 0 6px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+.colhead span:nth-child(3), .colhead span:nth-child(4) { text-align: right; }
+@media (max-width: 520px) { .orow, .colhead { grid-template-columns: 6rem minmax(0, 1fr) 3.4rem; } .orow .p, .colhead span:nth-child(4) { display: none; } }
+
+/* charts */
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .ax { font: 500 10.5px var(--font-num); fill: var(--muted); }
+.chart .lab { font: 600 11px var(--font-ui); fill: var(--ink); }
+.tip { position: absolute; z-index: 5; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; font: 500 12px/1.5 var(--font-num); white-space: nowrap; box-shadow: 0 4px 14px rgb(0 0 0 / .08); }
+.tip b { font-family: var(--font-ui); font-weight: 700; }
+.tip .r { display: flex; justify-content: space-between; gap: 14px; }
+.tip .r.hl { font-weight: 700; }
+
+/* stories */
+.stories { width: 100%; border-collapse: collapse; }
+.stories th { font-size: 11.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; text-align: left; padding: 0 10px 8px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.stories td { padding: 11px 10px 11px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.stories tr:last-child td { border-bottom: 0; }
+.stories .rk { font: 500 13px var(--font-num); color: var(--muted); width: 2rem; }
+.stories .hd { font-weight: 600; line-height: 1.3; }
+.stories .eh { font: 600 14px var(--font-num); text-align: right; white-space: nowrap; }
+.tone { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 3px; }
+.tone i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.tone.neg i { background: var(--neg); } .tone.neu i { background: var(--neu); } .tone.pos i { background: var(--pos); }
+.cells { display: grid; grid-template-columns: repeat(9, 22px); gap: 2px; }
+.cells i { height: 22px; border-radius: 3px; display: block; }
+.cells i.sel { box-shadow: inset 0 0 0 2px var(--brand); }
+.cellhead { display: grid; grid-template-columns: repeat(9, 22px); gap: 2px; }
+.cellhead span { writing-mode: vertical-rl; transform: rotate(180deg); font: 500 10.5px var(--font-num); color: var(--muted); text-transform: none; letter-spacing: 0; height: 64px; white-space: nowrap; }
+.tablewrap { overflow-x: auto; }
+.tablewrap table { min-width: 640px; }
+
+/* outlet view */
+.picker { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.picker button { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 7px 14px; cursor: pointer; font-weight: 600; font-size: 14px; }
+.picker button[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.ohead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 16px; }
+.ohead h1 { font-size: clamp(28px, 3vw, 40px); line-height: 1; letter-spacing: -.03em; margin: 0; font-weight: 800; }
+.ohead p { margin: 6px 0 0; color: var(--muted); max-width: 60ch; }
+.cmp { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.cmp select { border: 1px solid var(--line); background: var(--panel); border-radius: var(--r); padding: 7px 10px; font-weight: 600; color: var(--ink); }
+.trail { display: grid; grid-template-columns: repeat(168, minmax(0, 1fr)); height: 18px; gap: 0; border-radius: 3px; overflow: hidden; background: var(--soft); }
+.trail i { display: block; height: 100%; }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); font: 500 10.5px var(--font-num); color: var(--muted); margin-top: 4px; }
+.days span { border-left: 1px solid var(--line); padding-left: 4px; }
+.olist { display: grid; gap: 16px; }
+.oitem { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; gap: 6px 16px; align-items: start; }
+.oitem .hd { font-weight: 600; line-height: 1.3; }
+.oitem .eh { font: 600 15px var(--font-num); text-align: right; }
+.oitem .trailbox { grid-column: 1 / -1; }
+.tierkey { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); }
+.tierkey span { display: inline-flex; align-items: center; gap: 6px; }
+.tierkey i { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
+
+/* method */
+.method { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; }
+@media (max-width: 900px) { .method { grid-template-columns: minmax(0, 1fr); } }
+.slots { display: grid; gap: 2px; max-width: 360px; }
+.slot { display: grid; grid-template-columns: 2rem minmax(0, 1fr) 3.5rem; align-items: center; gap: 10px; font: 500 12px var(--font-num); }
+.slot .bar { height: 10px; border-radius: 2px; background: var(--ink); }
+.slot .w { text-align: right; color: var(--muted); }
+.slot.sep { margin-top: 6px; }
+.prose p { margin: 0 0 12px; max-width: 64ch; }
+.prose h3 { font-size: 15px; margin: 18px 0 6px; }
+.calc { font: 500 14px/1.8 var(--font-num); background: var(--soft); border-radius: var(--r); padding: 12px 14px; margin: 10px 0 14px; overflow-x: auto; white-space: nowrap; }
+.pulsewrap { display: grid; gap: 4px; }
+.striplab { font-size: 12.5px; color: var(--muted); font-weight: 600; margin: 10px 0 2px; }
+.trow { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 3.2rem; align-items: center; gap: 12px; padding: 5px 0; }
+.trow .n { font-weight: 600; font-size: 14px; }
+.trow .t { font: 500 13px var(--font-num); text-align: right; }
+@media (max-width: 520px) { .trow { grid-template-columns: 7.5rem minmax(0, 1fr) 2.8rem; } .trow .n { font-size: 13px; } }
+.minis { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.minis b { color: var(--ink); font-weight: 600; }
+.foot { color: var(--muted); font-size: 12.5px; margin-top: 24px; }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#overview" aria-label="Pulso da Capa, ir para a semana"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Pulso da Capa</a>
+    <nav class="tabs" aria-label="Seções">
+      <button type="button" data-view="overview" aria-current="page">Semana</button>
+      <button type="button" data-view="outlet">Portais</button>
+      <button type="button" data-view="method">Como funciona</button>
+    </nav>
+    <div class="week">
+      <button type="button" id="prev" aria-label="Semana anterior">←</button>
+      <div class="lbl" id="weeklbl"></div>
+      <button type="button" id="next" aria-label="Próxima semana">→</button>
+    </div>
+  </div>
+</header>
+<div class="mockflag"><div class="wrap">MOCK · números e manchetes inventados para mostrar o layout. Os nomes dos portais são reais; nada do que aparece aqui aconteceu neles.</div></div>
+
+<main class="wrap">
+  <!-- OVERVIEW -->
+  <section class="view" id="v-overview">
+    <div class="grid">
+      <div class="panel band c12" id="band"></div>
+
+      <div class="panel c12">
+        <div class="ph">
+          <div><h2>O pulso do governo nas capas</h2><p>Quanto das horas-destaque do governo foi de notícia negativa, semana a semana, com os fatos que marcaram cada pico e as pesquisas de aprovação ao lado. Clique numa semana para abri-la.</p></div>
+          <div class="legend"><span><i class="sw neg" style="height:3px;width:14px"></i>Exposição negativa</span><span><i class="sw line"></i>Aprovação (pesquisas)</span></div>
+        </div>
+        <div class="pulsewrap"><div class="chart" id="pulse"></div><div class="striplab">Espaço do governo nas capas: parte de todas as horas-destaque, de qualquer assunto, que foi de notícias do governo</div><div class="chart" id="space"></div></div>
+      </div>
+
+      <div class="panel c7">
+        <div class="ph">
+          <div><h2>Exposição de notícias do governo, por portal</h2><p>Horas-destaque na semana, por tom. Clique num portal para abri-lo.</p></div>
+          <div class="legend"><span><i class="sw neg"></i>Negativa</span><span><i class="sw neu"></i>Neutra</span><span><i class="sw pos"></i>Positiva</span></div>
+        </div>
+        <div class="colhead"><span>Portal</span><span></span><span>Horas</span><span>% neg.</span></div>
+        <div class="obars" id="obars"></div>
+      </div>
+
+      <div class="panel c5">
+        <div class="ph">
+          <div><h2>O que puxou a semana</h2><p>Horas-destaque do governo por tema, somando os nove portais.</p></div>
+        </div>
+        <div id="themes"></div>
+        <div class="minis" id="minis"></div>
+      </div>
+
+      <div class="panel c12">
+        <div class="ph">
+          <div><h2>Notícias do governo mais expostas na semana</h2><p>Ordenadas pela soma das horas-destaque nas nove capas. Cada quadrado é um portal; quanto mais escuro, mais horas ali.</p></div>
+        </div>
+        <div class="tablewrap"><table class="stories" id="stories"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OUTLET -->
+  <section class="view" id="v-outlet" hidden>
+    <div class="picker" id="picker" role="group" aria-label="Portal"></div>
+    <div class="ohead">
+      <div><h1 id="oname"></h1><p id="osum"></p></div>
+      <label class="cmp">Comparar com <select id="cmp"></select></label>
+    </div>
+    <div class="grid">
+      <div class="panel c6">
+        <div class="ph">
+          <div><h2>Horas-destaque por semana</h2><p id="oexpl">Notícias do governo nesta capa, por tom.</p></div>
+          <div class="legend"><span><i class="sw neg"></i>Negativa</span><span><i class="sw neu"></i>Neutra</span><span><i class="sw pos"></i>Positiva</span></div>
+        </div>
+        <div class="chart" id="ostack"></div>
+      </div>
+      <div class="panel c6">
+        <div class="ph">
+          <div><h2>Parcela negativa contra a comparação</h2><p id="ocmpexpl"></p></div>
+          <div class="legend" id="ocmpleg"></div>
+        </div>
+        <div class="chart" id="oshare"></div>
+      </div>
+      <div class="panel c12">
+        <div class="ph">
+          <div><h2 id="otoph"></h2><p>Quando cada notícia esteve na capa durante a semana, e em que altura.</p></div>
+          <div class="tierkey"><span><i style="background:color-mix(in oklab, var(--ink) 90%, var(--panel))"></i>Top 3</span><span><i style="background:color-mix(in oklab, var(--ink) 50%, var(--panel))"></i>Posições 4 a 10</span><span><i style="background:color-mix(in oklab, var(--ink) 20%, var(--panel))"></i>Arquivo (11 a 30)</span></div>
+        </div>
+        <div class="olist" id="olist"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- METHOD -->
+  <section class="view" id="v-method" hidden>
+    <div class="method">
+      <div class="panel">
+        <div class="ph"><div><h2>Peso de cada posição da capa</h2><p>Uma hora mais no alto da página vale mais.</p></div></div>
+        <div class="slots" id="slots"></div>
+      </div>
+      <div class="panel prose">
+        <div class="ph"><div><h2>Horas-destaque</h2></div></div>
+        <p>A cada hora o site lê a capa de cada portal e registra as manchetes e os itens ligados a elas. O pulso usa as 10 primeiras manchetes, na ordem da página, mais os itens secundários: bullets e relacionados valem 0,2 e colunas de opinião valem 0,1. Uma hora de manchete no top 3 vale 1,0; uma hora de manchete nas posições 4 a 10 vale 0,5. O site guarda 30 linhas para o arquivo, mas só as 10 manchetes e os secundários contam.</p>
+        <p>A ordem na página e o rank da manchete são separados: os bullets embaixo de uma manchete podem empurrá-la para a linha 14, e ela continua no top 10.</p>
+        <p>Exemplo: 2 horas no top 3, 5 horas em manchetes 4–10 e 10 horas de bullets.</p>
+        <div class="calc">2 h × 1,0 + 5 h × 0,5 + 10 h × 0,2 = <b>6,5 horas-destaque</b></div>
+        <h3>Quais notícias contam</h3>
+        <p>Só notícias sobre o governo federal: presidente, vice, ministros e ministérios. Congresso, tribunais, Polícia Federal e partidos ficam de fora, a não ser que a notícia trate de uma decisão do próprio governo.</p>
+        <h3>Tom</h3>
+        <p>Cada notícia recebe um rótulo: negativa quando relata algo ruim que aconteceu ao governo (uma derrota, um escândalo, um indicador ruim), positiva quando relata algo bom, neutra quando relata declarações, planos ou agenda ainda sem desfecho.</p>
+        <h3>Pulso do governo</h3>
+        <p>O espaço do governo é a parte de todas as horas-destaque das capas, de qualquer assunto, que foi de notícias do governo. Cada notícia do governo também recebe um tema e o ministério no centro do fato, para explicar o que puxou cada semana. As pesquisas de aprovação são lançadas à mão quando saem, cada instituto como uma linha, porque os métodos diferem.</p>
+        <h3>Atualização</h3>
+        <p>Uma semana nova sai toda segunda às 6h e cobre de segunda a domingo. Correções em semanas passadas ficam registradas.</p>
+      </div>
+    </div>
+  </section>
+  <p class="foot">Mock feito em 19/10/2026. Os pesos 1,0 / 0,5 / 0,2 / 0,1 são uma proposta; as 10 manchetes e os itens secundários contam no pulso.</p>
+</main>
+
+<script>
+(() => {
+  const OUT = ["g1", "UOL", "CNN Brasil", "Metrópoles", "R7", "Terra", "Folha", "Estadão", "O Globo"];
+  const BASE = [95, 88, 62, 76, 70, 48, 70, 64, 66];
+  const NEGB = [0.45, 0.43, 0.47, 0.50, 0.40, 0.44, 0.50, 0.55, 0.49];
+  const NW = 12;
+  const POOL = [
+    ["PF faz operação em ministério por fraude em contratos de TI", "neg", "Escândalo e investigação", "Gestão e Inovação"], ["Comissão do Senado convoca ministro para explicar cortes", "neg", "Congresso e política", "Planejamento"],
+    ["Governo anuncia pacote de moradia para famílias de baixa renda", "pos", "Economia", "Cidades"], ["Presidente reúne governadores para discutir segurança pública", "neu", "Segurança", "Presidência"],
+    ["Inflação do mês fica abaixo do previsto", "pos", "Economia", "Fazenda"], ["Ministro pede demissão após questionamentos sobre gastos com viagens", "neg", "Escândalo e investigação", "Turismo"],
+    ["Câmara derruba projeto do governo sobre imposto de combustíveis", "neg", "Congresso e política", "Fazenda"], ["Desemprego cai ao menor nível da série", "pos", "Economia", "Trabalho"],
+    ["Governo congela R$ 15 bilhões do Orçamento do ano", "neg", "Economia", "Fazenda"], ["Presidente vai a cúpula e assina acordo comercial", "pos", "Relações exteriores", "Presidência"],
+    ["Ministério atrasa repasses de programa de saúde", "neg", "Saúde", "Saúde"], ["Fazenda apresenta nova meta fiscal", "neu", "Economia", "Fazenda"],
+    ["TCU aponta irregularidades em contratos de ministério", "neg", "Escândalo e investigação", "Saúde"], ["Governo lança programa nacional de alfabetização", "pos", "Outros", "Educação"],
+    ["Presidente dá entrevista sobre a campanha do 2º turno", "neu", "Congresso e política", "Presidência"], ["Ministério recua de regra para consignado de aposentados", "neg", "Economia", "Previdência"],
+    ["Governo aprova reajuste do salário mínimo para o ano que vem", "pos", "Economia", "Trabalho"], ["Pesquisa mostra aprovação do governo estável", "neu", "Congresso e política", "Presidência"],
+    ["Preço do combustível sobe após decisão de estatal apoiada por ministério", "neg", "Economia", "Minas e Energia"], ["Vice-presidente lidera missão para atrair investimentos", "neu", "Relações exteriores", "Vice-presidência"],
+    ["Desconto na conta de luz chega a 20 milhões de famílias", "pos", "Economia", "Minas e Energia"], ["Relatório sobre gastos com cartão corporativo gera críticas", "neg", "Escândalo e investigação", "Presidência"],
+    ["Governo envia regulamentação da reforma tributária ao Congresso", "neu", "Congresso e política", "Fazenda"], ["Ministério confirma ampliação da vacina contra a dengue", "pos", "Saúde", "Saúde"]];
+
+  function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const fmtD = (d) => d.toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "");
+  const r1 = (x) => Math.round(x * 10) / 10;
+
+  // weeks
+  const lastMon = new Date("2026-10-12T12:00:00");
+  const SHOCK = [0, .03, -.02, .08, -.04, .02, .05, -.03, 0, .06, -.01, .07];
+  const W = [];
+  for (let w = 0; w < NW; w++) {
+    const start = new Date(lastMon); start.setDate(start.getDate() - (NW - 1 - w) * 7);
+    const end = new Date(start); end.setDate(end.getDate() + 6);
+    const R = rng(1000 + w);
+    const portals = OUT.map((_, p) => {
+      const tot = BASE[p] * (0.85 + 0.3 * R());
+      const ns = Math.min(.92, Math.max(.08, NEGB[p] + SHOCK[w] + (R() - .5) * .08));
+      const pos = (1 - ns) * (0.38 + R() * 0.14);
+      return { neg: r1(tot * ns), pos: r1(tot * pos), neu: r1(tot * (1 - ns) - tot * pos) };
+    });
+    const idx = POOL.map((_, i) => i).sort(() => R() - .5).slice(0, 10);
+    const stories = idx.map((pi, rank) => {
+      const [t, tone, theme, min] = POOL[pi], s = (13 - rank * 1.3 + R() * 2) * { neg: 1.4, neu: 0.7, pos: 0.95 }[tone];
+      const eh = OUT.map((_, p) => {
+        if (R() < .07) return 0;
+        const bias = tone === "neg" ? NEGB[p] / .5 : tone === "pos" ? (1 - NEGB[p]) / .5 : 1;
+        return r1(Math.max(0, s * bias * (0.7 + R() * 0.6)));
+      });
+      const trails = eh.map((e) => {
+        const a = new Array(168).fill(0); if (!e) return a;
+        const h0 = Math.floor(R() * 130), d3 = Math.round(e * .4), d2 = Math.round(e * .3 / .5), d1 = Math.round(e * .3 / .2);
+        let h = h0; for (const [d, v] of [[d3, 3], [d2, 2], [d1, 1]]) for (let k = 0; k < d && h < 168; k++) a[h++] = v;
+        return a;
+      });
+      return { t, tone, theme, min, eh, tot: r1(eh.reduce((a, b) => a + b, 0)), trails };
+    }).sort((a, b) => b.tot - a.tot);
+    const space = .13 + SHOCK[w] * .7 + R() * .03;
+    W.push({ start, end, num: 42 - (NW - 1 - w), portals, stories, space });
+  }
+  // aprovação inventada, dois institutos fictícios com calendários diferentes
+  const POLLS = [
+    { name: "Instituto A", v: W.map((_, w) => (w % 2 === 1 ? .49 - SHOCK[Math.max(0, w - 1)] * .9 - w * .002 : null)) },
+    { name: "Instituto B", v: W.map((_, w) => (w % 4 === 2 ? .46 - SHOCK[Math.max(0, w - 1)] * .7 : null)) }];
+  const totOf = (p) => p.neg + p.neu + p.pos;
+  const allOf = (w) => W[w].portals.reduce((a, p) => ({ neg: a.neg + p.neg, neu: a.neu + p.neu, pos: a.pos + p.pos }), { neg: 0, neu: 0, pos: 0 });
+  const share = (p) => p.neg / totOf(p);
+
+  let view = "overview", week = NW - 1, outlet = 0, cmp = -1;
+  const $ = (id) => document.getElementById(id);
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const ink = (p) => `color-mix(in oklab, var(--ink) ${p}%, var(--panel))`;
+  const toneName = { neg: "Negativa", neu: "Neutra", pos: "Positiva" };
+
+  function tipAt(box, tip, ev) {
+    tip.hidden = false;
+    const br = box.getBoundingClientRect();
+    let x = ev.clientX - br.left + 14; if (x + tip.offsetWidth > br.width) x = ev.clientX - br.left - tip.offsetWidth - 14;
+    tip.style.left = Math.max(0, x) + "px"; tip.style.top = ev.clientY - br.top + 12 + "px";
+  }
+
+  // ---------- overview ----------
+  function drawBand() {
+    const a = allOf(week), t = totOf(a), s = a.neg / t;
+    const prev = week > 0 ? allOf(week - 1) : null, ps = prev ? prev.neg / totOf(prev) : null;
+    const diff = ps === null ? null : Math.round((s - ps) * 100);
+    const top = W[week].stories.filter((q) => q.tone === "neg")[0] || W[week].stories[0];
+    const negs = W.map((_, w) => { const x = allOf(w); return x.neg / totOf(x); });
+    let since = -1; for (let w = week - 1; w >= 0; w--) if (negs[w] >= s) { since = w; break; }
+    const head = week === 0 ? `${Math.round(s * 100)}% da exposição do governo foi negativa.` : since < 0 ? `A semana mais negativa para o governo desde o início da série: ${Math.round(s * 100)}% da exposição.` : since < week - 1 ? `A semana mais negativa para o governo desde a de ${fmtD(W[since].start)}: ${Math.round(s * 100)}% da exposição.` : `${Math.round(s * 100)}% da exposição do governo foi negativa, ${s >= negs[week - 1] ? "mais" : "menos"} que na semana anterior.`;
+    const ranked = W[week].portals.map((p, i) => [share(p), i]).sort((x, y) => y[0] - x[0]);
+    const spark = W.map((_, w) => { const x = allOf(w); return x.neg / totOf(x); });
+    const sw = 240, sh = 40, sx = (i) => (i / (NW - 1)) * sw, sy = (v) => sh - ((v - .3) / .4) * sh;
+    const path = spark.map((v, i) => `${i ? "L" : "M"}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
+    $("band").innerHTML = `
+      <div><div class="k">Semana ${W[week].num}</div>
+        <div class="lead">${head} A notícia que mais pesou foi <em>${top.t}</em>, com ${Math.round(top.tot)} horas-destaque somando as nove capas.</div></div>
+      <div><div class="k">Espaço do governo nas capas</div><div class="v">${Math.round(W[week].space * 100)}<small>% das horas</small></div>
+        <div class="d">${week > 0 ? `<b>${Math.round(W[week - 1].space * 100)}% na semana anterior</b>. ` : ""}${Math.round(t)} horas-destaque: ${Math.round(a.neg)} negativas, ${Math.round(a.neu)} neutras, ${Math.round(a.pos)} positivas.</div></div>
+      <div><div class="k">Quanto da exposição foi negativa</div><div class="v">${Math.round(s * 100)}<small>% das horas</small></div>
+        <div class="d">${diff === null ? "" : `<b>${diff === 0 ? "Igual à" : `${Math.abs(diff)} ${Math.abs(diff) === 1 ? "ponto" : "pontos"} ${diff > 0 ? "acima da" : "abaixo da"}`} semana anterior</b>. `}Portal com mais exposição negativa: ${OUT[ranked[0][1]]} (${Math.round(ranked[0][0] * 100)}%). Com menos: ${OUT[ranked[OUT.length - 1][1]]} (${Math.round(ranked[OUT.length - 1][0] * 100)}%).</div></div>`;
+  }
+
+  function drawOBars() {
+    const ps = W[week].portals, max = Math.max(...ps.map(totOf));
+    const order = ps.map((p, i) => i).sort((a, b) => share(ps[b]) - share(ps[a]));
+    $("obars").innerHTML = order.map((i) => {
+      const p = ps[i], w = (v) => (v / max) * 100;
+      return `<button type="button" class="orow" data-i="${i}"><span class="n">${OUT[i]}</span>
+        <span class="stack" style="width:${w(totOf(p))}%"><i class="neg" style="flex:${p.neg}"></i><i class="neu" style="flex:${p.neu}"></i><i class="pos" style="flex:${p.pos}"></i></span>
+        <span class="t">${Math.round(totOf(p))}</span><span class="p">${Math.round(share(p) * 100)}%</span></button>`;
+    }).join("");
+    $("obars").querySelectorAll(".orow").forEach((b) => b.addEventListener("click", () => { outlet = +b.dataset.i; go("outlet"); }));
+  }
+
+  function lineChart(box, series, opts) {
+    const Wd = Math.max(300, box.clientWidth), H = opts.h || 240, L = 36, R = opts.r ?? 8, T = 10, B = 24;
+    const x = (i) => L + (i / (NW - 1)) * (Wd - L - R), y = (v) => T + (1 - v) * (H - T - B);
+    let s = `<svg viewBox="0 0 ${Wd} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+    for (const v of [0, .25, .5, .75, 1]) s += `<line x1="${L}" x2="${Wd - R}" y1="${y(v)}" y2="${y(v)}" stroke="${css("--line")}"/><text class="ax" x="${L - 6}" y="${y(v) + 3.5}" text-anchor="end">${v * 100}%</text>`;
+    const ev = Wd < 520 ? 4 : 2;
+    W.forEach((w, i) => { if ((NW - 1 - i) % ev === 0) s += `<text class="ax" x="${x(i)}" y="${H - 6}" text-anchor="middle">${fmtD(w.start)}</text>`; });
+    s += `<line x1="${x(week)}" x2="${x(week)}" y1="${T}" y2="${H - B}" stroke="${css("--ink")}" stroke-dasharray="2 3" opacity=".5"/>`;
+    for (const se of series) {
+      s += `<path d="${se.v.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${se.color}" stroke-width="${se.w}" stroke-linejoin="round" stroke-linecap="round" opacity="${se.op ?? 1}"/>`;
+      if (se.end) s += `<circle cx="${x(NW - 1)}" cy="${y(se.v[NW - 1])}" r="4" fill="${se.color}" stroke="${css("--panel")}" stroke-width="2"/><text class="lab" x="${x(NW - 1) + 8}" y="${y(se.v[NW - 1]) + 4}">${se.name}</text>`;
+    }
+    s += `<line class="xh" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="${css("--ink")}" opacity="0"/><rect class="hit" x="${L}" y="${T}" width="${Wd - L - R}" height="${H - T - B}" fill="transparent"/></svg><div class="tip" hidden></div>`;
+    box.innerHTML = s;
+    const svg = box.querySelector("svg"), tip = box.querySelector(".tip"), xh = box.querySelector(".xh");
+    box.querySelector(".hit").addEventListener("mousemove", (ev) => {
+      const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * (Wd / r.width);
+      const i = Math.max(0, Math.min(NW - 1, Math.round(((px - L) / (Wd - L - R)) * (NW - 1))));
+      xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("opacity", ".3");
+      const rows = series.filter((se) => se.tip !== false).map((se) => [se.name, se.v[i], se.hl]).sort((a, b) => b[1] - a[1]);
+      tip.innerHTML = `<b>Semana de ${fmtD(W[i].start)}</b>` + rows.map(([n, v, hl]) => `<div class="r${hl ? " hl" : ""}"><span>${n}</span><span>${Math.round(v * 100)}%</span></div>`).join("");
+      tipAt(box, tip, ev);
+    });
+    box.querySelector(".hit").addEventListener("mouseleave", () => { tip.hidden = true; xh.setAttribute("opacity", "0"); });
+    box.querySelector(".hit").addEventListener("click", (ev) => {
+      const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * (Wd / r.width);
+      setWeek(Math.max(0, Math.min(NW - 1, Math.round(((px - L) / (Wd - L - R)) * (NW - 1)))));
+    });
+  }
+
+  function drawPulse() {
+    const box = $("pulse"), Wd = Math.max(300, box.clientWidth), narrow = Wd < 620;
+    const H = narrow ? 240 : 290, L = 36, R = narrow ? 12 : 150, T = 30, B = 24;
+    const x = (i) => L + (i / (NW - 1)) * (Wd - L - R), y = (v) => T + (1 - (Math.min(.7, Math.max(.3, v)) - .3) / .4) * (H - T - B);
+    const neg = W.map((_, w) => { const a = allOf(w); return a.neg / totOf(a); });
+    let s = `<svg viewBox="0 0 ${Wd} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+    for (const v of [.3, .4, .5, .6, .7]) s += `<line x1="${L}" x2="${Wd - R}" y1="${y(v)}" y2="${y(v)}" stroke="${css("--line")}"/><text class="ax" x="${L - 6}" y="${y(v) + 3.5}" text-anchor="end">${Math.round(v * 100)}%</text>`;
+    const ev = narrow ? 4 : 2;
+    W.forEach((w, i) => { if ((NW - 1 - i) % ev === 0) s += `<text class="ax" x="${x(i)}" y="${H - 6}" text-anchor="middle">${fmtD(w.start)}</text>`; });
+    s += `<line x1="${x(week)}" x2="${x(week)}" y1="${T - 6}" y2="${H - B}" stroke="${css("--ink")}" stroke-dasharray="2 3" opacity=".5"/>`;
+    const ends = [];
+    POLLS.forEach((pl, k) => {
+      const pts = pl.v.map((v, i) => (v === null ? null : [x(i), y(v)])).filter(Boolean);
+      s += `<path d="${pts.map((q, i) => `${i ? "L" : "M"}${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(" ")}" fill="none" stroke="${css("--ink")}" stroke-width="1.5" stroke-dasharray="${k ? "2 3" : "5 3"}"/>`;
+      for (const q of pts) s += `<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="${css("--panel")}" stroke="${css("--ink")}" stroke-width="1.5"/>`;
+      const last = pts[pts.length - 1]; ends.push([last[0], last[1], `Aprovação · ${pl.name}`]);
+    });
+    s += `<path d="${neg.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${css("--neg")}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    neg.forEach((v, i) => { s += `<circle cx="${x(i)}" cy="${y(v)}" r="${i === week ? 5 : 3}" fill="${css("--neg")}" stroke="${css("--panel")}" stroke-width="1.5"/>`; });
+    ends.push([x(NW - 1), y(neg[NW - 1]), "Exposição negativa"]);
+    if (!narrow) {
+      ends.sort((a, b) => a[1] - b[1]);
+      for (let i = 1; i < ends.length; i++) if (ends[i][1] - ends[i - 1][1] < 14) ends[i][1] = ends[i - 1][1] + 14;
+      for (const [ex, ey, lab] of ends) s += `<text class="lab" x="${x(NW - 1) + 10}" y="${ey + 4}">${lab}</text>`;
+      // picos anotados: as três semanas com mais exposição negativa
+      const peaks = [];
+      for (const [, i] of neg.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0])) if (peaks.length < 2 && peaks.every((j) => Math.abs(j - i) >= 4)) peaks.push(i);
+      for (const i of peaks) {
+        const st = W[i].stories.filter((q) => q.tone === "neg")[0]; if (!st) continue;
+        const txt = st.t.length > 34 ? st.t.slice(0, 33) + "…" : st.t;
+        const anchor = i > NW - 3 ? "end" : i < 2 ? "start" : "middle";
+        s += `<line x1="${x(i)}" x2="${x(i)}" y1="${T - 4}" y2="${y(neg[i]) - 6}" stroke="${css("--neg")}" stroke-width="1" opacity=".6"/><text class="ax" x="${x(i)}" y="${T - 8}" text-anchor="${anchor}" style="fill:${css("--ink")}">${txt}</text>`;
+      }
+    }
+    s += `<line class="xh" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="${css("--ink")}" opacity="0"/><rect class="hit" x="${L}" y="${T - 10}" width="${Wd - L - R}" height="${H - T - B + 10}" fill="transparent" style="cursor:pointer"/></svg><div class="tip" hidden></div>`;
+    box.innerHTML = s;
+    const svg = box.querySelector("svg"), tip = box.querySelector(".tip"), xh = box.querySelector(".xh");
+    const at = (ev) => { const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * (Wd / r.width); return Math.max(0, Math.min(NW - 1, Math.round(((px - L) / (Wd - L - R)) * (NW - 1)))); };
+    const hit = box.querySelector(".hit");
+    hit.addEventListener("mousemove", (ev) => {
+      const i = at(ev), st = W[i].stories.filter((q) => q.tone === "neg")[0];
+      xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("opacity", ".3");
+      tip.innerHTML = `<b>Semana de ${fmtD(W[i].start)}</b><div class="r hl"><span>Exposição negativa</span><span>${Math.round(neg[i] * 100)}%</span></div>` +
+        POLLS.filter((pl) => pl.v[i] !== null).map((pl) => `<div class="r"><span>Aprovação · ${pl.name}</span><span>${Math.round(pl.v[i] * 100)}%</span></div>`).join("") +
+        (st ? `<div style="margin-top:4px;color:var(--muted)">Negativa mais exposta: ${st.t.length > 44 ? st.t.slice(0, 43) + "…" : st.t}</div>` : "");
+      tipAt(box, tip, ev);
+    });
+    hit.addEventListener("mouseleave", () => { tip.hidden = true; xh.setAttribute("opacity", "0"); });
+    hit.addEventListener("click", (ev) => setWeek(at(ev)));
+  }
+
+  function drawSpace() {
+    const box = $("space"), Wd = Math.max(300, box.clientWidth), narrow = Wd < 620;
+    const H = 74, L = 36, R = narrow ? 12 : 150, T = 16, B = 4;
+    const step = (Wd - L - R) / (NW - 1), bw = Math.min(28, step * .6), y = (v) => T + (1 - v / .25) * (H - T - B);
+    let s = `<svg viewBox="0 0 ${Wd} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+    s += `<line x1="${L}" x2="${Wd - R}" y1="${y(0)}" y2="${y(0)}" stroke="${css("--line")}"/>`;
+    W.forEach((w, i) => {
+      const cx = L + i * step - bw / 2, top = y(w.space);
+      s += `<rect x="${cx}" y="${top}" width="${bw}" height="${y(0) - top}" rx="2" fill="${ink(i === week ? 85 : 35)}"/>`;
+      if (i === week || (!narrow && i % 2 === 1)) s += `<text class="ax" x="${cx + bw / 2}" y="${top - 3}" text-anchor="middle">${Math.round(w.space * 100)}%</text>`;
+    });
+    box.innerHTML = s + `</svg>`;
+  }
+
+  function drawThemes() {
+    const st = W[week].stories, by = {};
+    for (const q of st) { const b = (by[q.theme] ||= { neg: 0, neu: 0, pos: 0 }); b[q.tone] += q.tot; }
+    const rows = Object.entries(by).map(([k, v]) => [k, v, v.neg + v.neu + v.pos]).sort((a, b) => b[2] - a[2]);
+    const max = rows[0][2];
+    $("themes").innerHTML = rows.map(([k, v, t]) => `<div class="trow"><span class="n">${k}</span>
+      <span class="stack" style="width:${(t / max) * 100}%"><i class="neg" style="flex:${v.neg}"></i><i class="neu" style="flex:${v.neu}"></i><i class="pos" style="flex:${v.pos}"></i></span><span class="t">${Math.round(t)} h</span></div>`).join("");
+    const mins = {};
+    for (const q of st) if (q.tone === "neg") mins[q.min] = (mins[q.min] || 0) + q.tot;
+    const top = Object.entries(mins).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const negAll = st.filter((q) => q.tone === "neg").reduce((a, q) => a + q.tot, 0);
+    $("minis").innerHTML = top.length ? `Ministérios no centro das notícias negativas: ${top.map(([m, h]) => `<b>${m}</b> (${Math.round((h / negAll) * 100)}% das horas negativas)`).join(", ")}.` : "Nenhuma notícia negativa entre as mais expostas.";
+  }
+
+  function drawStories() {
+    const st = W[week].stories, max = Math.max(...st.flatMap((s) => s.eh));
+    let h = `<thead><tr><th></th><th>Notícia</th><th style="text-align:right">Horas de exp.</th><th><div class="cellhead">${OUT.map((o) => `<span>${o}</span>`).join("")}</div></th></tr></thead><tbody>`;
+    st.forEach((s, r) => {
+      h += `<tr><td class="rk">${r + 1}</td><td><div class="hd">${s.t}</div><span class="tone ${s.tone}"><i></i>${toneName[s.tone]}</span></td><td class="eh">${String(s.tot).replace(".", ",")}</td>
+        <td><div class="cells">${s.eh.map((e, p) => `<i data-r="${r}" data-p="${p}" style="background:${e ? ink(10 + Math.round((e / max) * 80)) : "var(--soft)"}"></i>`).join("")}</div></td></tr>`;
+    });
+    $("stories").innerHTML = h + "</tbody>";
+    const box = $("stories").closest(".panel");
+    let tip = box.querySelector(":scope > .tip"); if (!tip) { tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; box.append(tip); }
+    $("stories").querySelectorAll(".cells i").forEach((c) => {
+      c.addEventListener("mousemove", (ev) => { const s = st[+c.dataset.r], p = +c.dataset.p; tip.innerHTML = `<b>${OUT[p]}</b><div>${s.eh[p] ? `${String(s.eh[p]).replace(".", ",")} horas-destaque` : "não esteve na capa"}</div>`; tipAt(box, tip, ev); });
+      c.addEventListener("mouseleave", () => { tip.hidden = true; });
+      c.addEventListener("click", () => { outlet = +c.dataset.p; go("outlet"); });
+      c.style.cursor = "pointer";
+    });
+  }
+
+  // ---------- outlet ----------
+  function drawPicker() {
+    $("picker").innerHTML = OUT.map((o, i) => `<button type="button" aria-pressed="${i === outlet}" data-i="${i}">${o}</button>`).join("");
+    $("picker").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { outlet = +b.dataset.i; if (cmp === outlet) cmp = -1; drawOutlet(); }));
+    $("cmp").innerHTML = `<option value="-1">Todos os portais</option>` + OUT.map((o, i) => i === outlet ? "" : `<option value="${i}"${i === cmp ? " selected" : ""}>${o}</option>`).join("");
+  }
+
+  function drawOutlet() {
+    drawPicker();
+    const p = W[week].portals[outlet], a = allOf(week), s = share(p), as = a.neg / totOf(a);
+    const rank = W[week].portals.map((q, i) => [share(q), i]).sort((x, y) => y[0] - x[0]).findIndex(([, i]) => i === outlet) + 1;
+    $("oname").textContent = OUT[outlet];
+    $("osum").innerHTML = `Semana ${W[week].num}: ${Math.round(totOf(p))} horas-destaque de notícias do governo, ${Math.round(s * 100)}% delas negativas. São ${Math.abs(Math.round((s - as) * 100))} pontos ${s >= as ? "acima" : "abaixo"} do conjunto dos portais; ${rank === 1 ? "a exposição mais negativa dos nove" : rank === OUT.length ? "a menos negativa dos nove" : `${rank}º lugar entre os nove em exposição negativa`}.`;
+    // stacked weekly bars
+    const box = $("ostack"), Wd = Math.max(300, box.clientWidth), H = 260, L = 36, R = 8, T = 10, B = 24;
+    const vals = W.map((w) => w.portals[outlet]), max = Math.ceil(Math.max(...vals.map(totOf)) / 25) * 25;
+    const step = (Wd - L - R) / NW, bw = Math.min(34, step - 6), y = (v) => T + (1 - v / max) * (H - T - B);
+    let sv = `<svg viewBox="0 0 ${Wd} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+    for (let v = 0; v <= max; v += 25) sv += `<line x1="${L}" x2="${Wd - R}" y1="${y(v)}" y2="${y(v)}" stroke="${css("--line")}"/><text class="ax" x="${L - 6}" y="${y(v) + 3.5}" text-anchor="end">${v}</text>`;
+    vals.forEach((q, i) => {
+      const x = L + i * step + (step - bw) / 2; let base = 0;
+      [["pos", q.pos], ["neu", q.neu], ["neg", q.neg]].forEach(([k, v], j) => {
+        const y1 = y(base + v), y0 = y(base), hgt = Math.max(0, y0 - y1 - (j < 2 ? 0 : 0));
+        sv += j === 2
+          ? `<path d="M${x},${y0} V${y1 + 3} Q${x},${y1} ${x + 3},${y1} H${x + bw - 3} Q${x + bw},${y1} ${x + bw},${y1 + 3} V${y0} Z" fill="${css("--" + k)}" opacity="${i === week ? 1 : .55}"/>`
+          : `<rect x="${x}" y="${y1}" width="${bw}" height="${Math.max(0, hgt - 2)}" fill="${css("--" + k)}" opacity="${i === week ? 1 : .55}"/>`;
+        base += v;
+      });
+      if ((NW - 1 - i) % (Wd < 520 ? 4 : 2) === 0) sv += `<text class="ax" x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${fmtD(W[i].start)}</text>`;
+      sv += `<rect class="hb" data-i="${i}" x="${L + i * step}" y="${T}" width="${step}" height="${H - T - B}" fill="transparent" style="cursor:pointer"/>`;
+    });
+    box.innerHTML = sv + `</svg><div class="tip" hidden></div>`;
+    const tip = box.querySelector(".tip");
+    box.querySelectorAll(".hb").forEach((r) => {
+      r.addEventListener("mousemove", (ev) => { const q = vals[+r.dataset.i]; tip.innerHTML = `<b>Semana de ${fmtD(W[+r.dataset.i].start)}</b><div class="r"><span>Negativa</span><span>${Math.round(q.neg)} h</span></div><div class="r"><span>Neutra</span><span>${Math.round(q.neu)} h</span></div><div class="r"><span>Positiva</span><span>${Math.round(q.pos)} h</span></div><div class="r hl"><span>Total</span><span>${Math.round(totOf(q))} h</span></div>`; tipAt(box, tip, ev); });
+      r.addEventListener("mouseleave", () => { tip.hidden = true; });
+      r.addEventListener("click", () => setWeek(+r.dataset.i));
+    });
+    // share vs comparison
+    const cmpName = cmp < 0 ? "Todos os portais" : OUT[cmp];
+    const cmpV = cmp < 0 ? W.map((_, w) => { const q = allOf(w); return q.neg / totOf(q); }) : W.map((w) => share(w.portals[cmp]));
+    $("ocmpexpl").textContent = `${OUT[outlet]} contra ${cmp < 0 ? "os nove portais juntos" : cmpName}, semana a semana.`;
+    $("ocmpleg").innerHTML = `<span><i class="sw neg" style="height:3px;width:14px"></i>${OUT[outlet]}</span><span><i class="sw line"></i>${cmpName}</span>`;
+    lineChart($("oshare"), [
+      { name: cmpName, v: cmpV, color: css("--ink"), w: 1.8, end: true },
+      { name: OUT[outlet], v: W.map((w) => share(w.portals[outlet])), color: css("--neg"), w: 2.6, end: true, hl: true }], { h: 260, r: 96 });
+    // stories with trails
+    const st = W[week].stories.map((s) => ({ ...s, e: s.eh[outlet], tr: s.trails[outlet] })).filter((s) => s.e > 0).sort((a, b) => b.e - a.e).slice(0, 6);
+    $("otoph").textContent = `Notícias do governo que ${OUT[outlet]} mais expôs, semana ${W[week].num}`;
+    const days = Array.from({ length: 7 }, (_, d) => { const t = new Date(W[week].start); t.setDate(t.getDate() + d); return t.toLocaleDateString("pt-BR", { weekday: "short", day: "numeric" }).replace(".", ""); });
+    const tc = { 3: ink(90), 2: ink(50), 1: ink(20) };
+    $("olist").innerHTML = st.map((s) => `<div class="oitem"><div><div class="hd">${s.t}</div><span class="tone ${s.tone}"><i></i>${toneName[s.tone]}</span></div><div class="eh">${String(s.e).replace(".", ",")} h</div>
+      <div class="trailbox"><div class="trail">${s.tr.map((v) => `<i style="background:${v ? tc[v] : "transparent"}"></i>`).join("")}</div>
+      <div class="days">${days.map((d) => `<span>${d}</span>`).join("")}</div></div></div>`).join("") || `<p>Nenhuma notícia do governo chegou a esta capa nesta semana.</p>`;
+  }
+
+  // ---------- method ----------
+  function drawSlots() {
+    let h = "";
+    for (let i = 1; i <= 10; i++) {
+      const w = i <= 3 ? 1 : .5;
+      h += `<div class="slot${i === 4 ? " sep" : ""}"><span>${i}</span><span class="bar" style="width:${w * 100}%;opacity:${.25 + w * .75}"></span><span class="w">× ${w.toFixed(1).replace(".", ",")}</span></div>`;
+    }
+    $("slots").innerHTML = h;
+  }
+
+  // ---------- shell ----------
+  function drawWeek() {
+    const w = W[week];
+    $("weeklbl").innerHTML = `Semana ${w.num} · ${fmtD(w.start)} a ${fmtD(w.end)}<small>${week === NW - 1 ? "mais recente · publicada seg 19/10, 6h" : "arquivo"}</small>`;
+    $("prev").disabled = week === 0; $("next").disabled = week === NW - 1;
+  }
+  function render() {
+    drawWeek();
+    if (view === "overview") { drawBand(); drawPulse(); drawSpace(); drawOBars(); drawThemes(); drawStories(); }
+    if (view === "outlet") drawOutlet();
+    if (view === "method") drawSlots();
+  }
+  function setWeek(w) { week = w; render(); }
+  function go(v) {
+    view = v;
+    document.querySelectorAll("nav.tabs button").forEach((b) => b.dataset.view === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+    document.querySelectorAll(".view").forEach((s) => (s.hidden = s.id !== "v-" + v));
+    try { history.replaceState(null, "", "#" + v); } catch (e) {}
+    render(); window.scrollTo(0, 0);
+  }
+  document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => go(b.dataset.view)));
+  document.querySelector("a.brand").addEventListener("click", (e) => { e.preventDefault(); go("overview"); });
+  $("prev").addEventListener("click", () => setWeek(Math.max(0, week - 1)));
+  $("next").addEventListener("click", () => setWeek(Math.min(NW - 1, week + 1)));
+  $("cmp").addEventListener("change", (e) => { cmp = +e.target.value; drawOutlet(); });
+  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+  new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  const h = location.hash.slice(1);
+  go(["overview", "outlet", "method"].includes(h) ? h : "overview");
+})();
+</script>

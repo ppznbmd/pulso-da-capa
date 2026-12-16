@@ -1,0 +1,16 @@
+name = "pulso-leitura"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-09-30"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pulso-da-capa-leitura"
+database_id = "d8a22076-adc5-4f34-b947-7393f4552afb"
+
+[vars]
+VOTES_PER_HOUR = "20"
+IP_VOTES_PER_HOUR = "100"
+
+# Secrets (same values as the Worker so the D1 rows are consistent):
+#   npx wrangler pages secret put ADMIN_TOKEN --project-name pulso-leitura
+#   npx wrangler pages secret put IP_SALT --project-name pulso-leitura

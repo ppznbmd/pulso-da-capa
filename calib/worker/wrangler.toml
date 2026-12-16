@@ -1,0 +1,22 @@
+name = "pulso-leitura"
+main = "src/index.js"
+compatibility_date = "2026-09-30"
+
+# This Worker is only a redirect to the Pages deployment. The API lives in
+# ../pages/functions/api/ and imports handleApi from ./src/index.js.
+workers_dev = true
+preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pulso-da-capa-leitura"
+database_id = "d8a22076-adc5-4f34-b947-7393f4552afb"
+
+[vars]
+VOTES_PER_HOUR = "20"
+IP_VOTES_PER_HOUR = "100"
+
+# Secrets set with:
+#   npx wrangler secret put ADMIN_TOKEN
+#   npx wrangler secret put IP_SALT
+# Local development reads them from .dev.vars (git-ignored).

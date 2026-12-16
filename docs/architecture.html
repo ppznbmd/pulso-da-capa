@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulso da Capa architecture</title>
+<!--
+  Solution architecture, high level. Offline: no external fonts, scripts or images.
+  Update this file in the same commit as any change to the architecture
+  (a new AWS service, a new stage, a change in what talks to what), and add a line to
+  the change log at the bottom. Business rules (slot rules, weights, codebook) stay in
+  METHOD.md and ARCHITECTURE.md.
+-->
+<style>
+:root{
+  --font-text: ui-serif, Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  --font-sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+  --font-meta: ui-monospace, "SF Mono", "Cascadia Code", "DejaVu Sans Mono", Menlo, monospace;
+
+  --size-display: clamp(2.25rem, 5vw + 0.5rem, 4.25rem);
+  --size-h2:      clamp(1.35rem, 1.6vw + 0.85rem, 2rem);
+  --size-body:    clamp(1rem, 0.25vw + 0.95rem, 1.125rem);
+  --size-meta:    0.75rem;
+
+  --paper:#faf8f5; --ink:#1a1815; --muted:#6b6560; --rule:#e0dbd4; --accent:#1b3a6b; --card:#fffdfa;
+
+  --s1:.25rem; --s2:.5rem; --s3:1rem; --s4:2rem; --s5:3.5rem; --s6:6rem;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14120f; --ink:#ece7e0; --muted:#928b83; --rule:#2e2a25; --accent:#6d9be0; --card:#1b1915;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14120f; --ink:#ece7e0; --muted:#928b83; --rule:#2e2a25; --accent:#6d9be0; --card:#1b1915;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+     font:var(--size-body)/1.6 var(--font-text);-webkit-font-smoothing:antialiased}
+code{font-family:var(--font-meta);font-size:.84em}
+a{color:inherit;text-decoration-color:var(--muted);text-underline-offset:2px}
+
+.page{
+  --measure:68ch; --margin-col:clamp(9rem, 13vw, 14rem); --gutter:clamp(var(--s3), 3vw, var(--s5));
+  display:grid;
+  grid-template-columns:
+    [bleed-start] minmax(var(--gutter),1fr)
+    [wide-start]  minmax(0,var(--margin-col))
+    [text-start]  minmax(0,var(--measure))
+    [text-end]    minmax(0,1fr) [wide-end]
+                  minmax(var(--gutter),1fr) [bleed-end];
+  column-gap:clamp(var(--s3),2.5vw,var(--s4));
+  padding-block:clamp(var(--s4),5vw,var(--s6));
+}
+.page > *{grid-column:text;min-width:0}
+.page > .wide{grid-column:wide;max-width:1500px}
+.page > .aside{
+  grid-column:wide-start / text-start; text-align:right; height:0; margin:0;
+  font:500 var(--size-meta)/1.5 var(--font-meta); letter-spacing:.06em; text-transform:uppercase;
+  color:var(--muted); padding-right:var(--s2); margin-top:calc(var(--s6) + .1rem);
+}
+
+.meta{font:500 var(--size-meta)/1.5 var(--font-meta);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:700 var(--size-display)/.98 var(--font-sans);letter-spacing:-.035em;margin:var(--s2) 0 var(--s4);grid-column:wide;max-width:18ch}
+.lead{font-size:clamp(1.15rem,.6vw + 1rem,1.4rem);line-height:1.5;margin:0 0 var(--s4)}
+h2{font:700 var(--size-h2)/1.15 var(--font-sans);letter-spacing:-.02em;margin:var(--s6) 0 var(--s2)}
+h2 .n{font:500 var(--size-meta)/1 var(--font-meta);letter-spacing:.08em;color:var(--muted);display:block;margin-bottom:var(--s2)}
+p{margin:0 0 var(--s3)}
+ul{margin:0 0 var(--s3);padding-left:1.2em}
+li{margin-bottom:var(--s2)}
+
+/* legend */
+.legend{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);margin:0 0 var(--s3);
+        font:500 .8rem/1.4 var(--font-meta);color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:.5rem}
+.legend i{display:inline-block;width:34px;height:16px;border:1.4px solid var(--ink);border-radius:2px}
+.legend i.live{border:2px solid var(--accent)}
+.legend i.plan{border:1.4px dashed var(--muted)}
+.legend i.ext{border-radius:9px}
+
+/* figures */
+figure{margin:var(--s4) 0 var(--s4)}
+.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:var(--s3) 0}
+.fig-scroll svg{display:block;width:100%;min-width:900px;height:auto}
+figcaption{font:500 var(--size-meta)/1.5 var(--font-meta);color:var(--muted);margin-top:var(--s2);max-width:90ch}
+figcaption b{color:var(--ink);font-weight:600}
+
+/* diagram vocabulary */
+svg .bx{fill:var(--card);stroke:var(--ink);stroke-width:1.2}
+svg .bx.live{stroke:var(--accent);stroke-width:2.2}
+svg .bx.plan{fill:none;stroke:var(--muted);stroke-dasharray:6 4}
+svg .bx.cell{fill:var(--paper)}
+svg .zone{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
+svg .frame{fill:none;stroke:var(--rule);stroke-width:1.2}
+svg .life{stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 4}
+svg .ln{fill:none;stroke:var(--ink);stroke-width:1.3;marker-end:url(#arr)}
+svg .ln.live{stroke:var(--accent);stroke-width:2.2;marker-end:url(#arr-live)}
+svg .ln.plan{stroke:var(--muted);stroke-dasharray:5 4;marker-end:url(#arr-plan)}
+svg .ln.ret{stroke:var(--muted);stroke-dasharray:3 3;marker-end:url(#arr-plan)}
+svg .both{marker-start:url(#arr-s)}
+svg .both.plan{marker-start:url(#arr-plan-s)}
+svg .mk{fill:var(--ink)} svg .mk-live{fill:var(--accent)} svg .mk-plan{fill:var(--muted)}
+svg text{font-family:var(--font-sans)}
+svg .tt{font:700 14.5px var(--font-sans);fill:var(--ink)}
+svg .tt.big{font-size:19px}
+svg .tn{font:700 12.5px var(--font-sans);fill:var(--ink)}
+svg .tp{font:12.5px var(--font-sans);fill:var(--ink)}
+.fig-scroll svg.map{min-width:1040px}
+svg .ts{font:11.5px var(--font-meta);fill:var(--muted)}
+svg .ti{font:11.5px var(--font-meta);fill:var(--ink)}
+svg .tl{font:11px var(--font-meta);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+svg .tz{font:600 10.5px var(--font-meta);fill:var(--muted);letter-spacing:.1em}
+svg .tag{font:600 10.5px var(--font-meta);fill:var(--muted);letter-spacing:.06em}
+svg .tag.live{fill:var(--accent)}
+
+/* tables */
+.table-wrap{overflow-x:auto;margin:var(--s3) 0 var(--s4)}
+table{border-collapse:collapse;width:100%;font-size:.95rem;line-height:1.45}
+thead th{border-bottom:1.5px solid var(--ink);font:600 var(--size-meta)/1.4 var(--font-meta);
+         letter-spacing:.08em;text-transform:uppercase;text-align:left;padding:var(--s2) var(--s3) var(--s2) 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:var(--s2) var(--s3) var(--s2) 0;vertical-align:top}
+td:first-child{font-weight:600;white-space:nowrap}
+td.plan{color:var(--muted)}
+.tw-stack td:nth-child(2){min-width:13rem}
+
+.log{font:.85rem/1.5 var(--font-meta)}
+.log td:first-child{font-weight:500}
+footer{margin-top:var(--s6);padding-top:var(--s3);border-top:1px solid var(--rule)}
+
+@media (max-width: 68rem){ .page{--margin-col:7.5rem} }
+@media (max-width: 46rem){
+  .page{
+    grid-template-columns:[bleed-start] 0 [wide-start text-start] minmax(0,1fr) [text-end wide-end] 0 [bleed-end];
+    column-gap:0; padding-inline:16px;
+  }
+  .page > .aside{grid-column:text;text-align:left;height:auto;margin:var(--s5) 0 var(--s1);padding:0}
+  h2{margin-top:var(--s2)}
+  .fig-scroll svg{min-width:820px}
+  td:first-child{white-space:normal}
+}
+</style>
+</head>
+<body>
+
+<!-- arrowheads shared by every diagram -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk" d="M10,0 L0,5 L10,10 z"/></marker>
+    <marker id="arr-live" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="mk-live" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-plan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk-plan" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-plan-s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk-plan" d="M10,0 L0,5 L10,10 z"/></marker>
+    <!-- service icons, drawn here in the AWS category colours (compute orange, storage green, integration pink, networking purple, security red) -->
+    <symbol id="i-lambda" viewBox="0 0 48 48"><rect width="48" height="48" rx="7" fill="#ED7100"/><g stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14,12 H20 L34,36 H38"/><path d="M25.5,24 L15,36"/></g></symbol>
+    <symbol id="i-ecr" viewBox="0 0 48 48"><rect width="48" height="48" rx="7" fill="#ED7100"/><g stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M24,11 L35,17 V31 L24,37 L13,31 V17 Z"/><path d="M13,17 L24,23 L35,17 M24,23 V37"/></g></symbol>
+    <symbol id="i-fargate" viewBox="0 0 48 48"><rect width="48" height="48" rx="7" fill="#ED7100"/><g stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="12" width="10" height="10" rx="1.5"/><rect x="26" y="12" width="10" height="10" rx="1.5"/><rect x="12" y="26" width="10" height="10" rx="1.5"/><rect x="26" y="26" width="10" height="10" rx="1.5"/></g></symbol>
+    <symbol id="i-s3" viewBox="0 0 48 48"><rect width="48" height="48" rx="7" fill="#7AA116"/><g stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="15" rx="12" ry="4"/><path d="M12,15 L15.5,34 Q24,38.5 32.5,34 L36,15"/></g></symbol>
+    <symbol id="i-sched" viewBox="0 0 48 48"><rect width="48" height="48" rx="7" fill="#E7157B"/><g stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="12"/><path d="M24,16 V24 L30,28"/></g></symbol>
+    <symbol id="i-cw" viewBox="0 0 48 48"><rect width="48" height="48" rx="7" fill="#E7157B"/><g stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="21" cy="21" r="9"/><path d="M27.5,27.5 L36,36"/><path d="M16,23 L19.5,19.5 L22,22 L26,17"/></g></symbol>
+    <symbol id="i-sns" viewBox="0 0 48 48"><rect width="48" height="48" rx="7" fill="#E7157B"/><g stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12,20 V28 H17 L31,35 V13 L17,20 Z"/><path d="M35,19 Q38,24 35,29"/></g></symbol>
+    <symbol id="i-cf" viewBox="0 0 48 48"><rect width="48" height="48" rx="7" fill="#8C4FFF"/><g stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="12"/><ellipse cx="24" cy="24" rx="5" ry="12"/><path d="M12,24 H36"/></g></symbol>
+    <symbol id="i-secret" viewBox="0 0 48 48"><rect width="48" height="48" rx="7" fill="#DD344C"/><g stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="22" width="20" height="14" rx="2"/><path d="M18.5,22 V18 A5.5,5.5 0 0 1 29.5,18 V22"/><path d="M24,27 V31"/></g></symbol>
+    <symbol id="i-duckdb" viewBox="0 0 48 48"><rect width="48" height="48" rx="7" fill="#FFF100"/><circle cx="21" cy="24" r="11" fill="#1a1815"/><ellipse cx="34.5" cy="24" rx="5.5" ry="3.4" fill="#F28C28"/><circle cx="23" cy="20" r="2" fill="#FFF100"/></symbol>
+    <symbol id="i-tf" viewBox="0 0 48 48"><rect width="48" height="48" rx="7" fill="#7B42BC"/><g stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M13,11 L21,15.5 V24.5 L13,20 Z M23,16.5 L31,21 V30 L23,25.5 Z M33,21 L37,18.5 V27.5 L33,30 Z M23,27.5 L31,32 V41 L23,36.5 Z" fill="#fff" stroke="none"/></g></symbol>
+    <symbol id="i-news" viewBox="0 0 48 48"><rect width="48" height="48" rx="7" fill="#5f6b7a"/><g stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="12" width="26" height="24" rx="1.5"/><path d="M15,18 H33 M15,23 H24 M15,28 H24 M15,32 H24"/><rect x="27" y="23" width="6" height="9" fill="#fff" stroke="none"/></g></symbol>
+    <symbol id="i-api" viewBox="0 0 48 48"><rect width="48" height="48" rx="7" fill="#5f6b7a"/><g stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M19,13 Q14,13 14,18 V21 Q14,24 11,24 Q14,24 14,27 V30 Q14,35 19,35"/><path d="M29,13 Q34,13 34,18 V21 Q34,24 37,24 Q34,24 34,27 V30 Q34,35 29,35"/><circle cx="24" cy="24" r="1.6" fill="#fff"/></g></symbol>
+    <symbol id="i-person" viewBox="0 0 48 48"><rect width="48" height="48" rx="7" fill="#5f6b7a"/><g stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="18" r="6"/><path d="M12,37 Q12,27 24,27 Q36,27 36,37"/></g></symbol>
+    <symbol id="i-mail" viewBox="0 0 48 48"><rect width="48" height="48" rx="7" fill="#5f6b7a"/><g stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="15" width="26" height="18" rx="1.5"/><path d="M11,15 L24,26 L37,15"/></g></symbol>
+    <symbol id="i-git" viewBox="0 0 48 48"><rect width="48" height="48" rx="7" fill="#5f6b7a"/><g stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M15,11 H28 L34,17 V37 H15 Z"/><path d="M28,11 V17 H34"/><path d="M19,24 H30 M19,29 H30"/></g></symbol>
+  </defs>
+</svg>
+
+<main class="page">
+
+<p class="meta">Pulso da Capa · solution architecture · updated 28 Oct 2026 · production</p>
+<h1>Scheduled functions, one bucket, static pages</h1>
+
+<p class="lead">Nine Lambda functions read the portals' homepages every hour and write files to one S3 bucket. Every later stage reads files from that bucket and writes new files next to them, and the site is a set of static files. There is no server to keep running and no database.</p>
+
+<p>What runs today in production: the hourly collection across nine portals with browser fallback on WAF blocks (M0), the slot lists with special-template layout checks (M0), the headline classifier calling DeepSeek Flash in two passes (M1), the daily exposure calculator and site deployer (M1) running on Lambda, the live site on Cloudflare Pages (<code>pulsodacapa.com.br</code>, open to search engines since 25 Nov), and the human calibration panel with D1 storage (<code>pulso-leitura.pages.dev</code>). Story matching across portals (<code>METHOD.md</code>, “Stories across portals”) has an evaluated prototype; Wayback Machine backfills are planned. Business rules such as the slot order, weights, and tone codebook live in <code>METHOD.md</code> and <code>ARCHITECTURE.md</code>.</p>
+
+<div class="legend" aria-label="Legend">
+  <span><i class="live"></i>running, on the live data path</span>
+  <span><i></i>running, support</span>
+  <span><i class="plan"></i>planned (milestone noted)</span>
+  <span><i class="ext"></i>outside our account</span>
+</div>
+<p class="meta" style="text-transform:none;letter-spacing:.02em">Tags on the boxes: M0 to M4 are the build milestones (M0 collection, M1 labels and first private page, M2 story matching, M3 review and method page, M4 public launch). B2, C4, D1 and so on are internal task numbers: the letter is the phase (B slot lists, C articles and labels, D weekly numbers and site), the number is the task.</p>
+
+<!-- ============================================================ 1 -->
+<p class="aside">Context</p>
+<h2><span class="n">1</span>Who talks to the system</h2>
+<p>The system interacts with four primary external parties: the nine Brazilian news portals, which we read logged out and without cookies from São Paulo (with automated browser fallback when WAF challenges arise); the operator (Pedro), who maintains infrastructure as code and receives alarms; the DeepSeek Flash API, which labels headline instances; and the site visitors and human raters who explore the exposure metrics on Cloudflare Pages and calibrate model classifications.</p>
+
+<figure class="wide">
+<div class="fig-scroll">
+<svg viewBox="0 0 1180 500" role="img" aria-labelledby="f1t">
+  <title id="f1t">System context: portals, operator, model APIs (DeepSeek, TypeSafe), visitors, calibration panel and the Wayback Machine around the Pulso da Capa system</title>
+
+  <!-- centre -->
+  <rect class="bx live" x="380" y="80" width="370" height="340" rx="4"/>
+  <text class="tt big" x="405" y="116">Pulso da Capa</text>
+  <text class="ts" x="405" y="138">AWS sa-east-1 + Cloudflare Pages / D1</text>
+  <line x1="405" y1="152" x2="725" y2="152" stroke="var(--rule)"/>
+  <text class="ti" x="405" y="180">collects 9 homepages every hour (00-23Z)</text>
+  <text class="ti" x="405" y="204">parses slots & checks layouts (03:30Z)</text>
+  <text class="ti" x="405" y="228">labels government stories (04:10Z)</text>
+  <text class="ti" x="405" y="252">groups facts, joins events (05:10Z)</text>
+  <text class="ti" x="405" y="276">recomputes week, deploys site, syncs D1</text>
+  <text class="ti" x="405" y="300">composite alarms on silence & errors</text>
+  <line x1="405" y1="316" x2="725" y2="316" stroke="var(--rule)"/>
+  <text class="ts" x="405" y="342">pulsodacapa.pages.dev (site)</text>
+  <text class="ts" x="405" y="362">pulso-leitura.pages.dev (calibration)</text>
+  <text class="ts" x="405" y="382">pulso-da-capa-data-ACCOUNT_ID (S3)</text>
+
+  <!-- portals -->
+  <rect class="bx" x="30" y="50" width="260" height="120" rx="16"/>
+  <text class="tt" x="52" y="78">9 news portals</text>
+  <text class="ts" x="52" y="100">g1 · UOL · CNN Brasil</text>
+  <text class="ts" x="52" y="118">Metrópoles · R7 · Terra</text>
+  <text class="ts" x="52" y="136">Folha · Estadão · O Globo</text>
+  <text class="ti" x="52" y="154">desktop + phone homepages</text>
+  <path class="ln live both" d="M290,110 H335 V190 H380" style="marker-start:url(#arr-live)"/>
+  <text class="tl" x="295" y="102">HTTP + WAF fallback</text>
+
+  <!-- operator -->
+  <rect class="bx" x="30" y="260" width="260" height="140" rx="16"/>
+  <text class="tt" x="52" y="290">Pedro, operator</text>
+  <text class="ts" x="52" y="312">deploys with Terraform</text>
+  <text class="ts" x="52" y="330">receives alarm emails (SNS)</text>
+  <text class="ts" x="52" y="348">approval polls in config/</text>
+  <text class="ts" x="52" y="366">reviews weekly top stories</text>
+  <text class="ti" x="52" y="386">audits calibration concordance</text>
+  <path class="ln both" d="M290,330 H335 V280 H380"/>
+  <text class="tl" x="295" y="360">IaC · alerts · review</text>
+
+  <!-- model -->
+  <rect class="bx live" x="840" y="30" width="310" height="90" rx="16"/>
+  <text class="tt" x="862" y="58">DeepSeek Flash API</text>
+  <text class="ts" x="862" y="78">labels headlines (two passes);</text>
+  <text class="ts" x="862" y="96">groups facts, names events</text>
+  <path class="ln live both" d="M750,180 H795 V75 H840" style="marker-start:url(#arr-live)"/>
+  <text class="tl" x="760" y="115">headline + kicker</text>
+
+  <!-- typesafe -->
+  <rect class="bx live" x="30" y="418" width="260" height="72" rx="16"/>
+  <text class="tt" x="52" y="446">TypeSafe Jev API</text>
+  <text class="ts" x="52" y="466">same event? one pair of facts</text>
+  <path class="ln live both" d="M290,454 H335 V400 H380" style="marker-start:url(#arr-live)"/>
+  <text class="tl" x="300" y="478">pairs</text>
+
+  <!-- visitors -->
+  <rect class="bx live" x="840" y="145" width="310" height="100" rx="16"/>
+  <text class="tt" x="862" y="174">Site visitors</text>
+  <text class="ts" x="862" y="194">pulsodacapa.com.br</text>
+  <text class="ts" x="862" y="212">Semana · Dia · Portais · Como funciona</text>
+  <text class="ts" x="862" y="230">provisional open.json daily · indexed</text>
+  <path class="ln live" d="M750,220 H840"/>
+  <text class="tl" x="770" y="212">HTTPS</text>
+
+  <!-- calibration -->
+  <rect class="bx live" x="840" y="270" width="310" height="110" rx="16"/>
+  <text class="tt" x="862" y="298">Calibration panel & raters</text>
+  <text class="ts" x="862" y="318">pulso-leitura.pages.dev · Cloudflare D1</text>
+  <text class="ts" x="862" y="336">blind ratings (max 20/h) · agreement recap</text>
+  <text class="ts" x="862" y="354">readers invited after 30s on main site</text>
+  <text class="ts" x="862" y="370">pool refreshed daily by Lambda</text>
+  <path class="ln live both" d="M750,285 H795 V325 H840" style="marker-start:url(#arr-live)"/>
+  <text class="tl" x="765" y="315">invite & sync</text>
+
+  <!-- wayback -->
+  <rect class="bx plan" x="840" y="405" width="310" height="75" rx="16"/>
+  <text class="tt" x="862" y="432">Wayback Machine</text>
+  <text class="ts" x="862" y="452">archived homepages (M3)</text>
+  <text class="ts" x="862" y="468">published apart, as estimates</text>
+  <path class="ln plan" d="M840,442 H795 V350 H750"/>
+</svg>
+</div>
+<figcaption><b>Figure 1.</b> System context. Requests to the portals leave from sa-east-1 so every copy is the homepage a new visitor in São Paulo would see; the static site and calibration panel live on Cloudflare Pages, synced daily by the AWS pipeline.</figcaption>
+</figure>
+
+<!-- ============================================================ 2 -->
+<p class="aside">M0 · running since 19 Oct</p>
+<h2><span class="n">2</span>What runs today: the collection</h2>
+<p>One schedule and one Lambda function per portal. Every hour, each function reads the desktop and phone homepages, compresses and saves the raw HTML, and writes a run record with link counts and health indicators. Three portals whose homepages are dynamically constructed by JavaScript (g1, Metrópoles, and Terra) also capture the browser-rendered DOM. If a portal's WAF (such as CNN's WordPress VIP Hashcash challenge) serves a 403 or blocks the direct HTTP client, the reader retries with standard browser navigation headers and seamlessly falls back to headless Chromium to solve the challenge, saving the captured DOM as the raw copy to preserve the hourly grid. The function raises when a version fails its health check (falling below <code>min_links</code>), which leaves the other eight portals unaffected and marks the run record <code>ok: false</code>. The readers have no alarm of their own since 18 Nov: the daily refresh reads the last day of run records and fails when a portal had two bad hours (failed or missing) in any three, which raises its error alarm and the composite email the next morning. A small function, <code>pulso-da-capa-reader-check</code>, applies the same rule every three hours and mails the alert topic directly when a portal starts failing or recovers, so a broken portal is known within three to five hours without paying for an alarm.</p>
+
+<figure class="wide">
+<div class="fig-scroll">
+<svg viewBox="0 0 1250 520" role="img" aria-labelledby="f2t">
+  <title id="f2t">AWS components of the collection: scheduler, nine reader Lambdas, ECR image, S3 data bucket, CloudWatch, alarms, SNS, email</title>
+
+  <rect class="zone" x="215" y="16" width="870" height="488" rx="4"/>
+  <text class="tz" x="230" y="36">AWS · SA-EAST-1 (SÃO PAULO)</text>
+
+  <!-- portals -->
+  <rect class="bx" x="20" y="170" width="160" height="170" rx="16"/>
+  <text class="tt" x="38" y="198">News portals × 9</text>
+  <text class="ts" x="38" y="218">g1 · UOL · CNN Brasil</text>
+  <text class="ts" x="38" y="236">Metrópoles · R7 · Terra</text>
+  <text class="ts" x="38" y="254">Folha · Estadão · O Globo</text>
+  <line x1="38" y1="268" x2="162" y2="268" stroke="var(--rule)"/>
+  <text class="ti" x="38" y="288">HTTP GET direct</text>
+  <text class="ti" x="38" y="306">WAF challenge fallback</text>
+  <text class="ts" x="38" y="324">via headless Chromium</text>
+
+  <!-- scheduler -->
+  <rect class="bx" x="260" y="56" width="210" height="88" rx="2"/>
+  <text class="tt" x="276" y="80">EventBridge Scheduler</text>
+  <text class="ts" x="276" y="100">9 schedules, 1 per portal</text>
+  <text class="ts" x="276" y="117">cron(0 * * * ? *) UTC</text>
+  <text class="ts" x="276" y="134">no retries (avoids skew)</text>
+
+  <!-- ecr -->
+  <rect class="bx" x="545" y="56" width="210" height="88" rx="2"/>
+  <text class="tt" x="561" y="80">ECR repository</text>
+  <text class="ts" x="561" y="100">pulso-da-capa-reader</text>
+  <text class="ts" x="561" y="117">one image for all nine</text>
+  <text class="ts" x="561" y="134">keeps the last 10 images</text>
+
+  <!-- lambda -->
+  <rect class="bx live" x="260" y="180" width="210" height="165" rx="2"/>
+  <text class="tt" x="276" y="205">Lambda × 9</text>
+  <text class="ts" x="276" y="226">pulso-da-capa-reader-</text>
+  <text class="ts" x="276" y="242">&lt;portal&gt;</text>
+  <text class="ti" x="276" y="266">Python container image</text>
+  <text class="ti" x="276" y="283">Playwright 1.63 + Chromium</text>
+  <text class="ts" x="276" y="304">3,008 MB · 300 s · x86_64</text>
+  <text class="ts" x="276" y="321">WAF retry + DOM fallback</text>
+  <text class="ts" x="276" y="338">env PORTAL picks the site</text>
+
+  <path class="ln" d="M365,144 V180"/>
+  <text class="tl" x="374" y="165">every hour</text>
+  <path class="ln" d="M650,144 V215 H470"/>
+  <text class="tl" x="500" y="207">image by digest</text>
+  <path class="ln live both" d="M260,255 H180" style="marker-start:url(#arr-live)"/>
+  <text class="tl" x="190" y="246">HTTPS</text>
+
+  <!-- s3 -->
+  <rect class="bx live" x="820" y="150" width="235" height="210" rx="2"/>
+  <text class="tt" x="836" y="175">S3 data bucket</text>
+  <text class="ts" x="836" y="195">pulso-da-capa-data-&lt;acct&gt;</text>
+  <text class="ts" x="836" y="212">versioned · no public access</text>
+  <line x1="836" y1="226" x2="1040" y2="226" stroke="var(--rule)"/>
+  <text class="ti" x="836" y="248">raw/      HTML as received</text>
+  <text class="ti" x="836" y="270">rendered/ DOM (g1, met, terra)</text>
+  <text class="ti" x="836" y="292">shots/    JPEG, every 3 h</text>
+  <text class="ti" x="836" y="314">runs/     record + health</text>
+  <text class="ts" x="836" y="342">&lt;portal&gt;/&lt;device&gt;/&lt;date&gt;/</text>
+
+  <path class="ln live" d="M470,265 H820"/>
+  <text class="tl" x="560" y="257">s3:PutObject only</text>
+
+  <!-- monitoring -->
+  <rect class="bx" x="260" y="395" width="210" height="85" rx="2"/>
+  <text class="tt" x="276" y="420">CloudWatch</text>
+  <text class="ts" x="276" y="441">logs, kept 30 days</text>
+  <text class="ts" x="276" y="458">metrics Errors, Invocations</text>
+  <path class="ln" d="M365,345 V395"/>
+  <text class="tl" x="374" y="372">error if unhealthy</text>
+
+  <rect class="bx" x="545" y="395" width="210" height="85" rx="2"/>
+  <text class="tt" x="561" y="420">daily check + composite</text>
+  <text class="ts" x="561" y="441">runs/: 2 of 3 hours bad</text>
+  <text class="ts" x="561" y="458">every 3 h + daily backstop</text>
+  <text class="ts" x="561" y="472">composite: one email</text>
+  <path class="ln" d="M470,437 H545"/>
+
+  <rect class="bx" x="820" y="395" width="235" height="85" rx="2"/>
+  <text class="tt" x="836" y="420">SNS topic</text>
+  <text class="ts" x="836" y="441">pulso-da-capa-alerts</text>
+  <text class="ts" x="836" y="458">on alarm and on recovery</text>
+  <path class="ln" d="M755,437 H820"/>
+
+  <rect class="bx" x="1110" y="395" width="125" height="85" rx="16"/>
+  <text class="tt" x="1124" y="425">Pedro</text>
+  <text class="ts" x="1124" y="447">email</text>
+  <path class="ln" d="M1055,437 H1110"/>
+</svg>
+</div>
+<figcaption><b>Figure 2.</b> The collection as deployed. Every resource here is in <code>infra/main.tf</code>; the portal list comes from <code>config/portals.json</code>, so the nine copies of each resource are one Terraform <code>for_each</code>.</figcaption>
+</figure>
+
+<p>A few choices in this picture are deliberate and worth keeping:</p>
+<ul>
+  <li><b>No VPC.</b> The functions reach the internet directly, so there is no NAT Gateway, which alone would cost US$30 to 40 a month.</li>
+  <li><b>No retries anywhere.</b> A retry would read a later homepage and record it under the wrong time. A missed copy is a gap; the next one comes an hour later.</li>
+  <li><b>The function can only write.</b> Its role allows <code>s3:PutObject</code> and logs, nothing else. With versioning on, an overwrite or delete can still be undone.</li>
+  <li><b>Raw page first.</b> The plain HTTP copy is saved before the browser starts, so a Chromium crash never costs a raw page.</li>
+</ul>
+
+<!-- ============================================================ 3 -->
+<p class="aside">M0 to M1 · in production</p>
+<h2><span class="n">3</span>How data moves through the stages</h2>
+<p>The S3 bucket is the integration point. Each stage reads the layer below it and writes its own files, so stages never call each other directly and any of them can be rerun over history. The data lives in three layers. <b>Raw</b> is the homepages as collected (plain HTML or browser-rendered DOM, plus full-page screenshots) and can never be fetched again. <b>Silver</b> contains clean Parquet tables built from raw: slot rankings, collection coverage, headline instances, and classifier labels. <b>Gold</b> holds the atomic weekly slot instances (<code>gold/copies/</code>), aggregations (<code>gold/exposure/</code>), and published JSON files (<code>gold/weeks/</code>), with provisional <code>open.json</code> rebuilt each morning and versioned <code>v{n}.json</code> frozen at week close.</p>
+
+<figure class="wide">
+<div class="fig-scroll">
+<svg viewBox="0 0 1310 830" role="img" aria-labelledby="f3t" class="map">
+  <title id="f3t">System map: five stages with the AWS services each one uses, the S3 prefixes they read and write, and the operations shared by all stages</title>
+  <rect class="bx" x="40" y="12" width="400" height="70" rx="16"/>
+  <use href="#i-news" x="54" y="27" width="40" height="40"/>
+  <text class="tn" x="104" y="43">News portals × 9</text>
+  <text class="ts" x="104" y="59">homepages → 1 · slot lists → 2 and 3</text>
+
+  <rect class="bx live" x="520" y="12" width="320" height="70" rx="16"/>
+  <use href="#i-api" x="534" y="27" width="40" height="40"/>
+  <text class="tn" x="584" y="43">DeepSeek Flash API</text>
+  <text class="ts" x="584" y="59">labels headlines, two passes (3)</text>
+  <text class="ts" x="584" y="74">groups facts, names events (4)</text>
+
+  <rect class="bx live" x="906" y="12" width="300" height="70" rx="16"/>
+  <use href="#i-api" x="920" y="27" width="40" height="40"/>
+  <text class="tn" x="970" y="43">TypeSafe Jev API</text>
+  <text class="ts" x="970" y="59">same event? one pair per request</text>
+  <path class="ln live both" d="M906,47 H870 V122" style="marker-start:url(#arr-live)"/>
+
+  <rect class="zone" x="20" y="96" width="866" height="720" rx="4"/>
+  <text class="tz" x="742" y="114">AWS · SA-EAST-1</text>
+
+  <!-- stage 1 -->
+  <rect class="bx live" x="40" y="122" width="196" height="290" rx="2"/>
+  <text class="tag live" x="54" y="144">1 · M0 · RUNNING</text>
+  <text class="tt" x="54" y="166">Homepage readers</text>
+  <text class="tp" x="54" y="188">copies every homepage,</text>
+  <text class="tp" x="54" y="204">desktop and phone</text>
+  <line x1="54" y1="212" x2="222" y2="212" stroke="var(--rule)"/>
+  <use href="#i-sched" x="54" y="226" width="40" height="40"/>
+  <text class="tn" x="104" y="242">EventBridge</text>
+  <text class="ts" x="104" y="258">every hour (00-23Z)</text>
+  <use href="#i-lambda" x="54" y="284" width="40" height="40"/>
+  <text class="tn" x="104" y="300">Lambda × 9</text>
+  <text class="ts" x="104" y="316">Chromium inside</text>
+  <use href="#i-ecr" x="54" y="342" width="40" height="40"/>
+  <text class="tn" x="104" y="358">ECR</text>
+  <text class="ts" x="104" y="374">reader image</text>
+  <path class="ln" d="M74,282 V268"/>
+  <path class="ln" d="M74,340 V326"/>
+
+  <!-- stage 2 -->
+  <rect class="bx live" x="254" y="122" width="196" height="290" rx="2"/>
+  <text class="tag live" x="268" y="144">2 · M0 · B2–B5 · RUNNING</text>
+  <text class="tt" x="268" y="166">Slot builder</text>
+  <text class="tp" x="268" y="188">orders copies to slots 1-30;</text>
+  <text class="tp" x="268" y="204">check_layout integrity</text>
+  <line x1="268" y1="212" x2="436" y2="212" stroke="var(--rule)"/>
+  <use href="#i-sched" x="268" y="226" width="40" height="40"/>
+  <text class="tn" x="318" y="242">EventBridge</text>
+  <text class="ts" x="318" y="258">03:30 UTC (00:30 BRT)</text>
+  <use href="#i-lambda" x="268" y="284" width="40" height="40"/>
+  <text class="tn" x="318" y="300">Lambda</text>
+  <text class="ts" x="318" y="316">pulso-da-capa-builder</text>
+  <path class="ln" d="M288,268 V282"/>
+  <text class="ts" x="268" y="362">one parser per portal,</text>
+  <text class="ts" x="268" y="378">checks breaking banners,</text>
+  <text class="ts" x="268" y="394">output saved as Parquet</text>
+
+  <!-- stage 3 -->
+  <rect class="bx live" x="468" y="122" width="196" height="290" rx="2"/>
+  <text class="tag live" x="482" y="144">3 · M1 · C3–C5 · RUNNING</text>
+  <text class="tt" x="482" y="166">Story classifier</text>
+  <text class="tp" x="482" y="188">marks government headlines,</text>
+  <text class="tp" x="482" y="204">their tone, theme, minister</text>
+  <line x1="482" y1="212" x2="650" y2="212" stroke="var(--rule)"/>
+  <use href="#i-sched" x="482" y="226" width="40" height="40"/>
+  <text class="tn" x="532" y="242">EventBridge</text>
+  <text class="ts" x="532" y="258">04:10 UTC (01:10 BRT)</text>
+  <use href="#i-lambda" x="482" y="284" width="40" height="40"/>
+  <text class="tn" x="532" y="300">Lambda</text>
+  <text class="ts" x="532" y="316">pulso-da-capa-labeler</text>
+  <use href="#i-secret" x="482" y="342" width="40" height="40"/>
+  <text class="tn" x="532" y="358">Parameter Store</text>
+  <text class="ts" x="532" y="374">/pulso-da-capa/deepseek</text>
+  <path class="ln" d="M502,268 V282"/>
+  <path class="ln" d="M502,340 V326"/>
+
+  <!-- stage 4 -->
+  <rect class="bx live" x="682" y="122" width="196" height="290" rx="2"/>
+  <text class="tag live" x="696" y="144">4 · M1 · D1–D3, D8 · RUNNING</text>
+  <text class="tt" x="696" y="166">Exposure calculator</text>
+  <text class="tp" x="696" y="188">facts, events, open week;</text>
+  <text class="tp" x="696" y="204">deploys site & syncs pool</text>
+  <line x1="696" y1="212" x2="864" y2="212" stroke="var(--rule)"/>
+  <use href="#i-sched" x="696" y="226" width="40" height="40"/>
+  <text class="tn" x="746" y="242">EventBridge</text>
+  <text class="ts" x="746" y="258">05:10 UTC (02:10 BRT)</text>
+  <use href="#i-lambda" x="696" y="284" width="40" height="40"/>
+  <text class="tn" x="746" y="300">Lambda</text>
+  <text class="ts" x="746" y="316">pulso-da-capa-daily</text>
+  <use href="#i-lambda" x="696" y="342" width="40" height="40"/>
+  <text class="tn" x="746" y="358">Lambda</text>
+  <text class="ts" x="746" y="374">pulso-da-capa-events</text>
+  <text class="ts" x="746" y="390">invoked, then publish</text>
+  <path class="ln" d="M716,268 V282"/>
+  <path class="ln" d="M716,340 V326"/>
+
+  <!-- stage 5: site -->
+  <rect class="bx live" x="900" y="122" width="196" height="290" rx="2"/>
+  <text class="tag live" x="914" y="144">5 · M1 · D5–D7 · RUNNING</text>
+  <text class="tt" x="914" y="166">Site</text>
+  <text class="tp" x="914" y="188">Semana · Dia · Portais</text>
+  <text class="tp" x="914" y="204">Como funciona</text>
+  <line x1="914" y1="212" x2="1082" y2="212" stroke="var(--rule)"/>
+  <text class="tn" x="914" y="240">Cloudflare Pages</text>
+  <text class="ts" x="914" y="258">pulsodacapa.com.br</text>
+  <text class="ts" x="914" y="274">indexed · pages.dev noindex</text>
+  <text class="ts" x="914" y="310">open.json rebuilt daily</text>
+  <text class="ts" x="914" y="328">v{n}.json frozen on close</text>
+  <text class="ts" x="914" y="350">deployed via Pages API</text>
+  <text class="ts" x="914" y="370">30s calibration invite</text>
+
+  <!-- visitors -->
+  <rect class="bx live" x="1116" y="122" width="174" height="130" rx="16"/>
+  <use href="#i-person" x="1130" y="136" width="36" height="36"/>
+  <text class="tn" x="1174" y="156">Site visitors</text>
+  <text class="ts" x="1130" y="190">pulsodacapa.com.br</text>
+  <text class="ts" x="1130" y="208">reads week, day, portais</text>
+  <text class="ts" x="1130" y="226">invited to calibrate (30s)</text>
+  <path class="ln live" d="M1096,180 H1116"/>
+
+  <!-- calibration side-path -->
+  <rect class="bx live" x="1116" y="270" width="174" height="142" rx="16"/>
+  <use href="#i-person" x="1130" y="284" width="36" height="36"/>
+  <text class="tn" x="1174" y="304">Calib panel</text>
+  <text class="ts" x="1130" y="334">pulso-leitura.pages.dev</text>
+  <text class="ts" x="1130" y="352">Cloudflare Pages + D1</text>
+  <text class="ts" x="1130" y="370">blind ratings (max 20/h)</text>
+  <text class="ts" x="1130" y="388">agreement recap & export</text>
+  <path class="ln live" d="M1096,340 H1116"/>
+  <text class="tl" x="1080" y="332">invite</text>
+  <path class="ln live" d="M878,290 H900 M998,290 H1116"/>
+  <text class="tl" x="1020" y="282">D1 pool refresh</text>
+
+  <!-- top links -->
+  <path class="ln live" d="M138,82 V122"/>
+  <path class="ln both" d="M580,84 V122"/>
+  <path class="ln both" d="M640,82 V122"/>
+
+  <!-- S3 layers -->
+  <rect class="bx" x="40" y="454" width="838" height="176" rx="2"/>
+  <text class="tag" x="90" y="476"><tspan fill="var(--ink)">RAW</tspan>  as collected</text>
+  <text class="tag" x="304" y="476"><tspan fill="var(--ink)">SILVER</tspan>  Parquet</text>
+  <text class="tag" x="732" y="476"><tspan fill="var(--ink)">GOLD</tspan>  weekly & daily</text>
+  <line x1="247" y1="462" x2="247" y2="566" stroke="var(--rule)" stroke-width="1.5"/>
+  <line x1="675" y1="462" x2="675" y2="566" stroke="var(--rule)" stroke-width="1.5"/>
+
+  <rect class="bx cell live" x="48" y="488" width="180" height="72" rx="2"/>
+  <text class="ti" x="61" y="510">raw/ rendered/</text>
+  <text class="ti" x="61" y="528">shots/ runs/</text>
+  <text class="tag live" x="61" y="549">NEVER CHANGED</text>
+
+  <rect class="bx cell live" x="262" y="488" width="180" height="72" rx="2"/>
+  <text class="ti" x="275" y="510">silver/slots/ coverage/</text>
+  <text class="ti" x="275" y="528">headlines/ labels/</text>
+  <text class="tag live" x="275" y="549">REBUILT FROM RAW</text>
+
+  <rect class="bx cell live" x="476" y="488" width="180" height="72" rx="2"/>
+  <text class="ti" x="489" y="510">silver/labels/</text>
+  <text class="ti" x="489" y="528">silver/story_groups/</text>
+  <text class="tag live" x="489" y="549">NEW VERSION = NEW ROWS</text>
+
+  <rect class="bx cell live" x="690" y="488" width="180" height="72" rx="2"/>
+  <text class="ti" x="703" y="510">gold/copies/ exposure/</text>
+  <text class="ti" x="703" y="528">gold/weeks/ story_*/</text>
+  <text class="tag live" x="703" y="549">FROZEN vN / OPEN.JSON</text>
+
+  <use href="#i-s3" x="54" y="578" width="40" height="40"/>
+  <text class="tn" x="104" y="594">S3 data bucket</text>
+  <text class="ts" x="104" y="610">one bucket, three layers · versioned · abort incomplete uploads after 7 days</text>
+
+  <path class="ln live" d="M74,412 V488"/>
+  <path class="ln live" d="M288,412 V488"/>
+  <path class="ln live" d="M502,412 V488"/>
+  <path class="ln live" d="M716,412 V488"/>
+
+  <path class="ln live" d="M212,488 L270,412"/>
+  <text class="tl" x="210" y="437">reads</text>
+  <path class="ln live" d="M426,488 L484,412"/>
+  <text class="tl" x="424" y="437">reads</text>
+  <path class="ln live" d="M640,488 L698,412"/>
+  <text class="tl" x="638" y="437">reads</text>
+  <path class="ln live" d="M870,524 H994 V412"/>
+  <text class="tl" x="882" y="516">deploy JSON</text>
+
+  <!-- operations -->
+  <rect class="frame" x="40" y="660" width="1052" height="138" rx="2"/>
+  <text class="tz" x="54" y="682">OPERATIONS · SHARED BY EVERY STAGE</text>
+  <use href="#i-cw" x="54" y="700" width="40" height="40"/>
+  <text class="tn" x="104" y="716">CloudWatch</text>
+  <text class="ts" x="104" y="732">logs, metrics, alarms</text>
+  <path class="ln" d="M250,720 H296"/>
+  <use href="#i-sns" x="300" y="700" width="40" height="40"/>
+  <text class="tn" x="350" y="716">SNS</text>
+  <text class="ts" x="350" y="732">alarm topic</text>
+  <path class="ln" d="M440,720 H496"/>
+  <use href="#i-mail" x="500" y="700" width="40" height="40"/>
+  <text class="tn" x="550" y="716">Pedro</text>
+  <text class="ts" x="550" y="732">email</text>
+  <use href="#i-tf" x="700" y="700" width="40" height="40"/>
+  <text class="tn" x="750" y="716">Terraform</text>
+  <text class="ts" x="750" y="732">state in S3</text>
+  <use href="#i-git" x="900" y="700" width="40" height="40"/>
+  <text class="tn" x="950" y="716">config/ in git</text>
+  <text class="ts" x="950" y="732">portals, roster,</text>
+  <text class="ts" x="950" y="747">weights, polls</text>
+  <text class="ts" x="54" y="778">Every Lambda sends logs and Errors/Invocations metrics; the daily refresh fails on a portal with failed or missing hours in runs/ (no per-portal alarm since 18 Nov); the batch jobs' error and thin-label alarms and a 26-hour silence alarm on the daily refresh all feed one composite, pulso-da-capa-failing. Parameter Store (SecureString) holds the deepseek, typesafe, cloudflare and leitura keys.</text>
+</svg>
+</div>
+<figcaption><b>Figure 3.</b> System map. Stages 1 to 4 run autonomously on AWS Lambda on schedule; the static site and calibration panel live on Cloudflare Pages and D1. All three S3 data layers (raw, silver, gold) are active in production.</figcaption>
+</figure>
+
+<p>Every dataset below has a stated grain (what one row is) and a key, and every silver and gold table is Parquet in Hive-style folders (<code>key=value</code>), which DuckDB reads as columns. The story is the thread through all of them: its canonical URL joins a slot to its article, its labels and its hours.</p>
+
+<div class="table-wrap wide">
+<table>
+<thead><tr><th>Layer</th><th>Path in the data bucket</th><th>One row (or file) is</th><th>Key</th><th>Written by</th></tr></thead>
+<tbody>
+<tr><td>Raw</td><td><code>raw/{portal}/{device}/{date}/{HHMM}Z.html.gz</code></td><td>one homepage copy, as received via HTTP (or via Chromium WAF fallback) · hourly, all 9 portals, desktop & phone</td><td>portal, device, stamp</td><td>1 · readers</td></tr>
+<tr><td></td><td><code>rendered/{portal}/{device}/{date}/{HHMM}Z.html.gz</code></td><td>the browser-rendered DOM after client-side JavaScript execution · hourly, only dynamic portals (g1, Metrópoles, Terra), desktop & phone</td><td>portal, device, stamp</td><td>1 · readers</td></tr>
+<tr><td></td><td><code>shots/{portal}/{device}/{date}/{HHMM}Z.jpg</code></td><td>visual screenshot (JPEG) for layout audit and "capa no momento" · every 3 hours (00, 03, 06… UTC), all 9 portals, desktop only (capped at 2,500px, GLACIER_IR)</td><td>portal, device, stamp</td><td>1 · readers</td></tr>
+<tr><td></td><td><code>runs/{portal}/{date}/{HHMM}Z.json</code></td><td>one run telemetry record: HTTP status, response time, bytes, link count vs min_links, WAF recovery, health pass/fail</td><td>portal, stamp</td><td>1 · readers</td></tr>
+<tr><td>Silver</td><td><code>silver/slots/portal=/device=/rule=/date=/</code></td><td>one slot of one copy: position, URL, headline, kicker, block, kind, main_rank, band</td><td>portal, device, stamp, slot</td><td>2 · slot builder</td></tr>
+<tr><td></td><td><code>silver/coverage/portal=/device=/date=/</code></td><td>one hourly stamp as <em>one build</em> saw it: copy present, source present, slots found. A build log, not the truth about the day</td><td>portal, device, stamp</td><td>2 · slot builder</td></tr>
+<tr><td></td><td><code>silver/headlines/portal=/date=/</code></td><td>one headline instance (portal, URL, headline, kicker): copies, weight, and diagnostic keyword filter pass</td><td>portal, URL, headline, kicker</td><td>3 · classifier</td></tr>
+<tr><td></td><td><code>silver/labels/model=/codebook=/date=/</code></td><td>one headline under one model and codebook: role, tone, theme, ministry, and which fields the two passes agreed on</td><td>portal, URL, headline, kicker, model, codebook</td><td>3 · classifier</td></tr>
+<tr><td></td><td><code>silver/articles/portal=/date=/</code></td><td>not written by the initial method (headline only): article title, subtitle, opening, kept for the headline-versus-article comparison later</td><td>URL</td><td>— (deferred)</td></tr>
+<tr><td>Gold</td><td><code>gold/copies/week=/v=/</code></td><td>one slot instance of one copy of the week, with its hours, weight and label; every other gold table is an aggregation of it, the per-hour trails included</td><td>week, stamp, portal, device, slot</td><td>4 · calculator</td></tr>
+<tr><td></td><td><code>gold/exposure/week=/v=/</code></td><td><code>stories.parquet</code>: one story on one portal in one kind/main rank, plain and weighted hours · <code>coverage.parquet</code>: one portal, device and day — copies expected, collected and parsed, gap hours, rule version</td><td>week, URL, portal, device, kind, main rank · week, portal, device, day</td><td>4 · calculator</td></tr>
+<tr><td></td><td><code>gold/story_groups/date=/groups.json</code></td><td>one closed day's government headlines grouped into facts: members (portal, URL), our one-line sentence, pair judgements, suspects for review. Written once a day, again only when the day's headlines or the prompt change. The page counts the fact's hours and tone from <code>gold/copies/</code>, never from this file</td><td>date, fact</td><td>4 · daily (story matching)</td></tr>
+<tr><td></td><td><code>gold/story_events/date=/events.json</code></td><td>which of one day's 20 top facts are angles of the same event (a debate and the columns on it, an election result and the victory speech): one Jev answer per pair, the events joined as stars at <code>same_event</code> &ge; 0.7, and a sentence per joined event. Written once per groups file and judge version. The publisher joins each event's facts before picking the fact of the day</td><td>date, event</td><td>4 · events Lambda</td></tr>
+<tr><td></td><td><code>gold/weeks/{week}/v{n}.json</code> · <code>open.json</code></td><td>one week as the site shows it; <code>index.json</code> and <code>corrections.json</code> beside it. <code>open.json</code> rebuilt daily during the week</td><td>week, version</td><td>4 · calculator</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>The raw paths are the ones the readers have written since 19 Oct; they stay as they are, since moving data that cannot be collected again buys nothing. Versions live in the path (<code>rule=</code>, <code>codebook=</code>, <code>v=</code>), so a new parser rule, codebook or correction lands next to the old output instead of over it. The raw folders are UTC days; silver dates are Brasília days (03:00 UTC to 03:00 UTC), so a day is assembled from two UTC folders. Weeks are named by their Monday and run Monday to Sunday, Brasília time. The grain and the rules of the gold layer are fixed in <code>docs/gold-contract.md</code>.</p>
+
+<!-- ============================================================ 4 -->
+<p class="aside">Product & interactions</p>
+<h2><span class="n">4</span>How the product works and reader interactions</h2>
+<p>Pulso da Capa measures the shop window of Brazilian journalism: what editorial newsrooms place on their homepages, for how long, and with what tone toward the federal government. The product combines an analytical static interface with an autonomous daily processing cycle and an interactive human calibration loop.</p>
+
+<p><b>The four interface views:</b></p>
+<ul>
+  <li><b>Semana (Weekly pulse):</b> The main dashboard. Presents the lead summary sentence, the government's share of front-page prominence (<i>fatia da capa</i>) with week-over-week change, the exposure tone breakdown (<i>negativa</i>, <i>neutra</i>, or <i>positiva para o governo</i>; never a single composite negativity score), the agenda drivers (hours by theme and by ministry/minister), the longitudinal exposure series plotted alongside presidential approval polls, the nine-portal comparison against the median, and the most exposed individual government stories.</li>
+  <li><b>Dia (Day view):</b> A chronological cut of the week's data. A seven-day strip lets the reader choose any day to inspect the hour-by-hour exposure pulse (with lost collection hours drawn as hatched holes), the list of government headlines entering the homepages that day (with their portal, tone, theme, and hours), and each portal's daily share against the median.</li>
+  <li><b>Portais (Portal profile):</b> Deep dive into an individual newsroom (e.g. Folha, Estadão, g1). Shows its fatia da capa against the nine-portal median, its tone distribution, its position profile (share in the top 3 headlines versus ranks 4–10), and its most exposed stories with 24-hour visual trails.</li>
+  <li><b>Como funciona (Methodology & Evidence):</b> Explains the weighted <i>hora-destaque</i> metric, the counted page standardization (~7.2 to 8.4 capacity per copy across all nine portals), the tone codebook rules, collection gap audits, and the five core editorial caveats (prominence is not audience, valence is not journalistic quality, differences do not prove bias, correlation is not causation, and a day is not a trend).</li>
+</ul>
+
+<p><b>Visits:</b> since 11 Dec, Cloudflare Web Analytics counts readers through a cookie-less beacon at the end of <code>site/index.html</code>; it counts only browsers that run the page. The zone's edge counts are mostly crawlers and scanners, so they do not measure readers. The Pages project's own Web Analytics switch injects nothing into deployments made through the Pages API, which is why the snippet sits in the page.</p>
+
+<p><b>The human calibration loop:</b> While browsing the site, readers active for at least 30 seconds receive an unobtrusive prompt inviting them to rate recent headlines. The calibration panel (<code>pulso-leitura.pages.dev</code>) serves batches of 10 headlines drawn blind from the two most recent dates in the pool, capped at 20 ratings per voter per rolling hour (and 100 per IP hash). When a batch finishes, a recap displays the reader's ratings alongside the classifier's labels. The daily Lambda refreshes the pool in Cloudflare D1 each morning, and concordance exports measure Krippendorff's alpha and agreement matrices to audit the prompt codebook.</p>
+
+<figure class="wide">
+<div class="fig-scroll">
+<svg viewBox="0 0 1200 620" role="img" aria-labelledby="f4t">
+  <title id="f4t">Product architecture: interface views, user navigation, calibration feedback loop, and the 24-hour autonomous daily pipeline</title>
+
+  <!-- TOP PANEL: INTERFACE AND USER JOURNEY -->
+  <rect class="zone" x="20" y="16" width="1160" height="280" rx="4"/>
+  <text class="tz" x="35" y="36">PRODUCT INTERFACE & READER JOURNEY · PULSODACAPA.COM.BR</text>
+
+  <!-- Site Shell -->
+  <rect class="bx live" x="35" y="48" width="760" height="232" rx="4"/>
+  <text class="tt" x="55" y="74">Pulso da Capa (Site Static Shell)</text>
+  <text class="ts" x="55" y="92">Static HTML + JavaScript · Cloudflare Pages · provisional open.json refreshed daily · v{n}.json on close</text>
+
+  <!-- Tab 1: Semana -->
+  <rect class="bx cell" x="50" y="104" width="165" height="152" rx="2"/>
+  <text class="tag live" x="60" y="122">VIEW: SEMANA</text>
+  <text class="ti" x="60" y="140">Lead executive sentence</text>
+  <text class="ti" x="60" y="158">Fatia da capa + Δ semana</text>
+  <text class="ti" x="60" y="176">Tom: neg / neu / pos</text>
+  <text class="ti" x="60" y="194">Temas & Ministérios</text>
+  <text class="ti" x="60" y="212">Série histórica + polls</text>
+  <text class="ti" x="60" y="230">Comparação 9 portais</text>
+  <text class="ti" x="60" y="248">Manchetes mais expostas</text>
+
+  <!-- Tab 2: Dia -->
+  <rect class="bx cell" x="225" y="104" width="165" height="152" rx="2"/>
+  <text class="tag live" x="235" y="122">VIEW: DIA</text>
+  <text class="ti" x="235" y="140">Seletor: faixa de 7 dias</text>
+  <text class="ti" x="235" y="158">Pulso hora a hora</text>
+  <text class="ti" x="235" y="176">Buracos de coleta</text>
+  <text class="ti" x="235" y="194">Manchetes que entraram</text>
+  <text class="ti" x="235" y="212">Portal, tom, tema, horas</text>
+  <text class="ti" x="235" y="230">Portais vs mediana</text>
+  <text class="ti" x="235" y="248">Cobertura do dia</text>
+
+  <!-- Tab 3: Portais -->
+  <rect class="bx cell" x="400" y="104" width="165" height="152" rx="2"/>
+  <text class="tag live" x="410" y="122">VIEW: PORTAIS</text>
+  <text class="ti" x="410" y="140">Fatia do portal vs med</text>
+  <text class="ti" x="410" y="158">Divisão de tom vs med</text>
+  <text class="ti" x="410" y="176">Perfil de posição:</text>
+  <text class="ti" x="410" y="194">  top 3 vs 4-10</text>
+  <text class="ti" x="410" y="212">Temas do veículo</text>
+  <text class="ti" x="410" y="230">Histórico de manchetes</text>
+  <text class="ti" x="410" y="248">Gaps de coleta do portal</text>
+
+  <!-- Tab 4: Como funciona -->
+  <rect class="bx cell" x="575" y="104" width="205" height="152" rx="2"/>
+  <text class="tag live" x="585" y="122">VIEW: COMO FUNCIONA</text>
+  <text class="ti" x="585" y="140">Hora-destaque (1.0/0.5/0.2)</text>
+  <text class="ti" x="585" y="158">Página padronizada (7.2-8.4)</text>
+  <text class="ti" x="585" y="176">Critérios de tom (codebook)</text>
+  <text class="ti" x="585" y="194">Declaração de ressalvas:</text>
+  <text class="ti" x="585" y="212">  Prominência ≠ audiência</text>
+  <text class="ti" x="585" y="230">  Valência ≠ qualidade</text>
+  <text class="ti" x="585" y="248">  Diferença ≠ viés</text>
+
+  <!-- Visits (11 Dec) -->
+  <text class="ts" x="55" y="273">Visitas: Cloudflare Web Analytics · beacon sem cookie · só navegadores que rodam a página</text>
+
+  <!-- Calibration Panel Box -->
+  <rect class="bx live" x="815" y="48" width="350" height="232" rx="4"/>
+  <text class="tt" x="835" y="74">Circuito de Calibração (Side Path)</text>
+  <text class="ts" x="835" y="92">pulso-leitura.pages.dev · Cloudflare Pages + Functions + D1</text>
+
+  <rect class="bx cell" x="830" y="104" width="320" height="160" rx="2"/>
+  <text class="tag live" x="840" y="122">HUMAN RATING LOOP</text>
+  <text class="ti" x="840" y="142">1. Convite no site após 30s (?origem=site)</text>
+  <text class="ti" x="840" y="162">2. Avaliação cega: 10 manchetes recentes</text>
+  <text class="ti" x="840" y="182">3. Limite estrito: max 20/hora por browser, 100/IP</text>
+  <text class="ti" x="840" y="202">4. Recap no final: concordância com o modelo</text>
+  <text class="ti" x="840" y="222">5. Export & análise: alfa de Krippendorff & kappa</text>
+  <text class="ti" x="840" y="242">6. Refresh diário: Lambda atualiza pool no D1</text>
+
+  <!-- BOTTOM PANEL: 24-HOUR PIPELINE TIMELINE -->
+  <rect class="zone" x="20" y="310" width="1160" height="290" rx="4"/>
+  <text class="tz" x="35" y="330">24-HOUR AUTONOMOUS PIPELINE LIFECYCLE (BRT = UTC - 3H)</text>
+
+  <!-- Stage 1 -->
+  <rect class="bx live" x="35" y="345" width="255" height="235" rx="3"/>
+  <text class="tag live" x="48" y="365">HOURLY (00:00–23:00 UTC)</text>
+  <text class="tt" x="48" y="388">1. Coleta das Capas</text>
+  <text class="ts" x="48" y="406">9 Lambdas (1 por portal)</text>
+  <line x1="48" y1="416" x2="275" y2="416" stroke="var(--rule)"/>
+  <text class="ti" x="48" y="436">GET desktop & phone raw HTML</text>
+  <text class="ti" x="48" y="454">WAF challenge fallback:</text>
+  <text class="ti" x="48" y="470">  Chromium retry automático</text>
+  <text class="ti" x="48" y="488">DOM render: g1, met, terra</text>
+  <text class="ti" x="48" y="506">Screenshot a cada 3 horas</text>
+  <text class="ti" x="48" y="524">Health check em min_links</text>
+  <line x1="48" y1="534" x2="275" y2="534" stroke="var(--rule)"/>
+  <text class="ts" x="48" y="552">Salva em: raw/, rendered/,</text>
+  <text class="ts" x="48" y="568">shots/, runs/ (imutáveis)</text>
+
+  <path class="ln live" d="M290,460 H315"/>
+
+  <!-- Stage 2 -->
+  <rect class="bx live" x="315" y="345" width="265" height="235" rx="3"/>
+  <text class="tag live" x="328" y="365">03:30 UTC · 00:30 BRT</text>
+  <text class="tt" x="328" y="388">2. Montagem de Slots</text>
+  <text class="ts" x="328" y="406">pulso-da-capa-builder</text>
+  <line x1="328" y1="416" x2="565" y2="416" stroke="var(--rule)"/>
+  <text class="ti" x="328" y="436">Lê raw/rendered do dia Brasília</text>
+  <text class="ti" x="328" y="454">Extrai slots 1-30 em ordem</text>
+  <text class="ti" x="328" y="472">Atribui kind, main_rank, band</text>
+  <text class="ti" x="328" y="490">check_layout (integridade):</text>
+  <text class="ti" x="328" y="506">  detecta top_miss & url_collision</text>
+  <text class="ti" x="328" y="522">  (banners ao vivo / eleições)</text>
+  <line x1="328" y1="534" x2="565" y2="534" stroke="var(--rule)"/>
+  <text class="ts" x="328" y="552">Salva em: silver/slots/ e</text>
+  <text class="ts" x="328" y="568">silver/coverage/ (Parquet)</text>
+
+  <path class="ln live" d="M580,460 H605"/>
+
+  <!-- Stage 3 -->
+  <rect class="bx live" x="605" y="345" width="265" height="235" rx="3"/>
+  <text class="tag live" x="618" y="365">04:10 UTC · 01:10 BRT</text>
+  <text class="tt" x="618" y="388">3. Classificação com IA</text>
+  <text class="ts" x="618" y="406">pulso-da-capa-labeler</text>
+  <line x1="618" y1="416" x2="855" y2="416" stroke="var(--rule)"/>
+  <text class="ti" x="618" y="436">Gera silver/headlines/</text>
+  <text class="ti" x="618" y="454">DeepSeek Flash (2 passes):</text>
+  <text class="ti" x="618" y="470">  1 manchete por chamada</text>
+  <text class="ti" x="618" y="488">  governo é sujeito? (role)</text>
+  <text class="ti" x="618" y="504">  tom: bad, good, mixed, neutral</text>
+  <text class="ti" x="618" y="520">  tema e ministério/ministro</text>
+  <line x1="618" y1="534" x2="855" y2="534" stroke="var(--rule)"/>
+  <text class="ts" x="618" y="552">Publica concordância dupla</text>
+  <text class="ts" x="618" y="568">Salva em: silver/labels/</text>
+
+  <path class="ln live" d="M870,460 H895"/>
+
+  <!-- Stage 4 -->
+  <rect class="bx live" x="895" y="345" width="270" height="235" rx="3"/>
+  <text class="tag live" x="908" y="365">05:10 UTC · 02:10 BRT</text>
+  <text class="tt" x="908" y="388">4. Cálculo & Deploy</text>
+  <text class="ts" x="908" y="406">pulso-da-capa-daily</text>
+  <line x1="908" y1="416" x2="1150" y2="416" stroke="var(--rule)"/>
+  <text class="ti" x="908" y="436">Agrupa fatos; juiz junta eventos</text>
+  <text class="ti" x="908" y="454">Calcula semana (DuckDB/PyArrow)</text>
+  <text class="ti" x="908" y="472">Publica open.json (provisório)</text>
+  <text class="ti" x="908" y="490">Congela v1.json após domingo</text>
+  <text class="ti" x="908" y="508">Deploy API no Cloudflare Pages</text>
+  <text class="ti" x="908" y="524">Sincroniza pool no Cloudflare D1</text>
+  <line x1="908" y1="534" x2="1150" y2="534" stroke="var(--rule)"/>
+  <text class="ts" x="908" y="552">Valida live site (status 200)</text>
+  <text class="ts" x="908" y="568">Alarme silent se parar 26h</text>
+</svg>
+</div>
+<figcaption><b>Figure 4.</b> Product architecture: the four site views on Cloudflare Pages, reader interaction with the calibration loop, the visit beacon (Cloudflare Web Analytics), and the 24-hour autonomous daily pipeline running across AWS Lambda and S3.</figcaption>
+</figure>
+
+<!-- ============================================================ 5 -->
+<p class="aside">One reader run, 10 to 60 s</p>
+<h2><span class="n">5</span>Inside one reader run</h2>
+<p>The order inside a run is what protects the raw pages: both HTTP copies are stored before any browser work, and the run record is written even when something failed.</p>
+
+<figure class="wide">
+<div class="fig-scroll">
+<svg viewBox="0 0 1150 640" role="img" aria-labelledby="f5t">
+  <title id="f5t">Sequence of one reader run: invoke, two HTTP reads saved to S3, render for JavaScript homepages, screenshots every 3 hours, run record, error if unhealthy</title>
+
+  <!-- heads -->
+  <rect class="bx" x="20" y="16" width="150" height="46" rx="2"/><text class="tt" x="36" y="44">Scheduler</text>
+  <rect class="bx live" x="225" y="16" width="150" height="46" rx="2"/><text class="tt" x="241" y="44">Reader Lambda</text>
+  <rect class="bx" x="445" y="16" width="150" height="46" rx="16"/><text class="tt" x="461" y="44">Portal</text>
+  <rect class="bx" x="645" y="16" width="150" height="46" rx="2"/><text class="tt" x="661" y="36">Chromium</text><text class="ts" x="661" y="54">inside the Lambda</text>
+  <rect class="bx live" x="825" y="16" width="150" height="46" rx="2"/><text class="tt" x="841" y="44">S3 data</text>
+  <rect class="bx" x="990" y="16" width="150" height="46" rx="2"/><text class="tt" x="1006" y="44">CloudWatch</text>
+
+  <line class="life" x1="95" y1="62" x2="95" y2="625"/>
+  <line class="life" x1="300" y1="62" x2="300" y2="625"/>
+  <line class="life" x1="520" y1="62" x2="520" y2="625"/>
+  <line class="life" x1="720" y1="62" x2="720" y2="625"/>
+  <line class="life" x1="900" y1="62" x2="900" y2="625"/>
+  <line class="life" x1="1065" y1="62" x2="1065" y2="625"/>
+
+  <path class="ln" d="M95,100 H300"/><text class="tl" x="110" y="92">invoke {scheduled_time}</text>
+
+  <path class="ln" d="M300,140 H520"/><text class="tl" x="315" y="132">GET homepage, desktop UA (headers)</text>
+  <path class="ln ret" d="M520,165 H300"/><text class="tl" x="400" y="160">HTML (or WAF fallback to Chromium)</text>
+  <path class="ln live" d="M300,198 H900"/><text class="tl" x="545" y="190">put raw/…/desktop/…html.gz</text>
+
+  <path class="ln" d="M300,238 H520"/><text class="tl" x="315" y="230">GET homepage, phone UA</text>
+  <path class="ln ret" d="M520,263 H300"/><text class="tl" x="400" y="258">HTML</text>
+  <path class="ln live" d="M300,296 H900"/><text class="tl" x="545" y="288">put raw/…/phone/…html.gz</text>
+
+  <rect class="frame" x="240" y="318" width="740" height="112" rx="2"/>
+  <text class="tag" x="252" y="336">PORTALS WITH render: true (G1, METRÓPOLES, TERRA)</text>
+  <path class="ln" d="M300,360 H720"/><text class="tl" x="315" y="352">render, scroll through</text>
+  <path class="ln both" d="M720,382 H520"/><text class="tl" x="560" y="376">load page</text>
+  <path class="ln" d="M300,412 H900"/><text class="tl" x="545" y="404">put rendered/…html.gz</text>
+
+  <rect class="frame" x="240" y="446" width="740" height="94" rx="2"/>
+  <text class="tag" x="252" y="464">AT 00, 03, 06 … UTC</text>
+  <path class="ln" d="M300,490 H720"/><text class="tl" x="315" y="482">full-page screenshot, desktop + phone</text>
+  <path class="ln" d="M300,522 H900"/><text class="tl" x="545" y="514">put shots/…jpg</text>
+
+  <path class="ln" d="M300,568 H900"/><text class="tl" x="380" y="560">put runs/…json  status, size, links, health</text>
+  <path class="ln" d="M300,606 H1065"/><text class="tl" x="380" y="598">raise if any version failed the health check → Errors metric</text>
+</svg>
+</div>
+<figcaption><b>Figure 5.</b> Sequence of one run (<code>readers/reader.py</code>). The health check counts the portal's own story links against <code>min_links</code> in <code>config/portals.json</code>. On 403 or challenge blocks, the reader retries with Chromium and saves the captured DOM as the raw copy.</figcaption>
+</figure>
+
+<!-- ============================================================ 6 -->
+<p class="aside">Infrastructure as code</p>
+<h2><span class="n">6</span>How a change is deployed</h2>
+<p>Code and infrastructure ship together from the workstation; there is no CI pipeline yet. The image is built and pushed first, its digest is written into a tfvars file, and Terraform points every Lambda at that digest.</p>
+
+<figure class="wide">
+<div class="fig-scroll">
+<svg viewBox="0 0 1150 320" role="img" aria-labelledby="f6t">
+  <title id="f6t">Deploy path: build.sh builds and pushes the image to ECR, writes the digest, terraform applies; state lives in an S3 bucket created by bootstrap</title>
+
+  <rect class="zone" x="16" y="16" width="460" height="288" rx="4"/>
+  <text class="tz" x="30" y="36">WORKSTATION</text>
+  <rect class="zone" x="510" y="16" width="624" height="288" rx="4"/>
+  <text class="tz" x="524" y="36">AWS SA-EAST-1 & CLOUDFLARE PAGES</text>
+
+  <rect class="bx" x="40" y="56" width="200" height="96" rx="2"/>
+  <text class="tt" x="56" y="80">infra/build.sh</text>
+  <text class="ts" x="56" y="100">docker buildx</text>
+  <text class="ts" x="56" y="117">linux/amd64</text>
+  <text class="ts" x="56" y="134">--provenance=false</text>
+
+  <rect class="bx" x="40" y="196" width="200" height="66" rx="2"/>
+  <text class="tt" x="56" y="221">image.auto.tfvars</text>
+  <text class="ts" x="56" y="242">image_digest = sha256:…</text>
+
+  <rect class="bx" x="270" y="120" width="186" height="96" rx="2"/>
+  <text class="tt" x="286" y="144">terraform</text>
+  <text class="ts" x="286" y="164">plan, read it,</text>
+  <text class="ts" x="286" y="181">then apply</text>
+  <text class="ts" x="286" y="198">infra/ · aws ~> 6.0</text>
+
+  <path class="ln" d="M140,152 V196"/><text class="tl" x="150" y="178">digest</text>
+  <path class="ln" d="M240,229 H255 V196 H270"/>
+
+  <rect class="bx" x="540" y="56" width="210" height="76" rx="2"/>
+  <text class="tt" x="556" y="82">ECR</text>
+  <text class="ts" x="556" y="103">pulso-da-capa-reader</text>
+  <text class="ts" x="556" y="120">tag latest + digest</text>
+  <path class="ln" d="M240,94 H540"/><text class="tl" x="360" y="86">push</text>
+
+  <rect class="bx" x="540" y="190" width="210" height="76" rx="2"/>
+  <text class="tt" x="556" y="216">S3 tfstate bucket</text>
+  <text class="ts" x="556" y="237">made by infra/bootstrap/</text>
+  <text class="ts" x="556" y="254">versioned · use_lockfile</text>
+  <path class="ln both" d="M363,216 V248 H540"/><text class="tl" x="400" y="240">state + lock</text>
+
+  <rect class="bx live" x="850" y="45" width="265" height="240" rx="2"/>
+  <text class="tt" x="866" y="70">Deployed resources</text>
+  <text class="ts" x="866" y="92">14 Lambdas (9 readers + 5 batch)</text>
+  <text class="ts" x="866" y="108">13 EventBridge schedules</text>
+  <text class="ts" x="866" y="124">7 alarms + 1 composite</text>
+  <text class="ts" x="866" y="140">(readers checked by daily)</text>
+  <text class="ts" x="866" y="156">S3 data bucket (abort 7d)</text>
+  <text class="ts" x="866" y="172">4 IAM roles + policies</text>
+  <text class="ts" x="866" y="188">4 SecureString parameters</text>
+  <text class="ts" x="866" y="204">  deepseek, cloudflare, leitura</text>
+  <text class="ts" x="866" y="222">Cloudflare Pages deploy via API</text>
+  <text class="ts" x="866" y="238">Cloudflare D1 schema & pool</text>
+  <path class="ln" d="M750,94 H850"/><text class="tl" x="765" y="86">pull by digest</text>
+  <path class="ln" d="M456,165 H850"/><text class="tl" x="765" y="157">create / update</text>
+</svg>
+</div>
+<figcaption><b>Figure 6.</b> Deploy path. <code>collect</code> in <code>infra/terraform.tfvars</code> turns the schedules on; the alarm email address is a Terraform variable too. The daily Lambda deploys site updates directly to Cloudflare Pages via API.</figcaption>
+</figure>
+
+<p>Two rules come from the incident of 19 Oct, when a rename and a pause went into one apply and collection was down for a cycle. <b>An apply runs its whole plan</b>, so pause collection on its own (<code>aws scheduler update-schedule --state DISABLED</code>) before any change that replaces resources. And the bucket and the ECR repository cannot be destroyed while they hold data, so a plan that replaces either one needs a manual migration first; <code>docs/journal.md</code> records what happened.</p>
+
+<p class="wide"><b>Side path added 21 Oct 2026: the calibration panel.</b> <code>calib/</code> is a separate Cloudflare Pages site with a Pages Function and a D1 database; a small Worker only redirects the old workers.dev address to it. It holds the pool of eligible stories in D1 (<code>pool_items</code>), serves a blind rating page (negative, neutral or positive for the federal government) and stores one row per rating. Since 23 Oct the daily Lambda (<code>pulso-da-capa-daily</code>) keeps the pool current: after the deploy it lists <code>silver/labels/</code>, merges the newest codebook's labels into the pool with <code>calib/build_pool.py</code> and posts the changed items to <code>POST /api/admin/pool</code> with the panel's admin token (Secrets Manager <code>pulso-da-capa/leitura</code>). The panel draws only from the two most recent dates in the pool, 10 items per batch and another 10 if the person asks, within 20 an hour; a finished item never comes back. The Pulso da Capa page invites readers after 30 s of use with a link that marks the batch <code>origin = site</code>, analysed apart. The classifier label stays on the server while the batch is open; the public API strips it in <code>publicItem()</code>. When a batch is finished, <code>GET /api/summary</code> returns that browser's answers with the classifier label, and the page closes the session with a recap (how many agreed, and each headline with both labels). The panel does not write to S3 and does not feed the weekly numbers. <code>calib/analyze.py</code> compares the export with the classifier and writes the review report. It is a side path, not part of the AWS architecture drawn above.</p>
+
+<!-- ============================================================ 7 -->
+<p class="aside">Stack</p>
+<h2><span class="n">7</span>What we use, and why</h2>
+
+<div class="table-wrap wide tw-stack">
+<table>
+<thead><tr><th>Concern</th><th>Choice</th><th>Why this one</th><th>Considered instead</th></tr></thead>
+<tbody>
+<tr><td>Region</td><td>AWS sa-east-1</td><td>Brazilian address, so portals serve the national homepage.</td><td>us-east-1 (cheaper, but foreign IP)</td></tr>
+<tr><td>Scheduling</td><td>EventBridge Scheduler</td><td>Nothing runs between runs; one schedule per portal can be paused alone.</td><td>cron on a small always-on server</td></tr>
+<tr><td>Homepage reading</td><td>Lambda, container image</td><td>Runs of seconds, well under the 15-min limit; one portal failing does not stop the others; most of ~20,000 runs a month fit the free tier.</td><td>one EC2 box (one machine to look after)</td></tr>
+<tr><td>HTTP and browser</td><td>Python, requests, Playwright 1.63 + Chromium</td><td>Plain HTTP where the HTML is complete; Chromium for JS homepages, screenshots, and automated WAF challenge fallback.</td><td>browser for everything (slower)</td></tr>
+<tr><td>Storage</td><td>S3, versioned; gzip HTML, JPEG, JSON; Parquet for tables</td><td>Cheap and durable; files make every stage rerunnable; incomplete uploads abort after 7 days.</td><td>a database server</td></tr>
+<tr><td>Queries</td><td>DuckDB over Parquet (in production)</td><td>The exposure calculator reads tables straight from files, locally or inside Lambda.</td><td>RDS / Athena</td></tr>
+<tr><td>Labels</td><td>DeepSeek Flash, two passes (in production)</td><td>A prompt with the codebook and the roster, the date in the message so prompt cache survives; one headline per call, two passes; only fields both passes agree on are published. About US$ 0.50 a month.</td><td>TypeSafe Jev (tested: 0.8 cutoff left bad news neutral); a local model</td></tr>
+<tr><td>Secrets</td><td>SSM Parameter Store, SecureString (since 18 Nov)</td><td>Keys kept out of code and images: <code>/pulso-da-capa/deepseek</code>, <code>cloudflare</code>, <code>leitura</code>, <code>typesafe</code>. Free with the AWS-managed key; Secrets Manager cost US$ 0.40 a secret a month and no rotation was in use.</td><td>environment variables in code</td></tr>
+<tr><td>Daily & weekly compute</td><td>Lambda (<code>pulso-da-capa-daily</code>)</td><td>Scheduled at 05:10 UTC; recomputes the open week with DuckDB, groups the closed days' headlines into facts (DeepSeek), waits for the event judge, deploys static files via Cloudflare Pages API, syncs D1 pool. Fargate reserved if story matching exceeds 15 min.</td><td>workstation timer (dies with session)</td></tr>
+<tr><td>Event judge</td><td>Lambda (<code>pulso-da-capa-events</code>), TypeSafe Jev 1.14 + DeepSeek Flash</td><td>Invoked by the daily Lambda, no schedule of its own. Jev answers one Choice per pair of the day's top facts (same event, consequence, same topic, different) with probabilities, so the join is a threshold; DeepSeek only writes the joined event's sentence. About 190 requests and US$ 0.009 a day (measured 19–27 Oct).</td><td>DeepSeek for the pairs too (about twice the cost, no probabilities)</td></tr>
+<tr><td>Site & Calibration</td><td>Cloudflare Pages + D1 (in production)</td><td>Static files on <code>pulsodacapa.pages.dev</code> (noindex, robots disallow); calibration panel at <code>pulso-leitura.pages.dev</code> on Pages Functions + D1. Free, fast edge delivery.</td><td>S3 + CloudFront (blocked by verification)</td></tr>
+<tr><td>Monitoring</td><td>CloudWatch alarms, one composite alarm, SNS email</td><td>Readers are checked from their run records (failed or missing hours) every three hours by a small function that mails SNS itself, and once a day by the daily refresh as a backstop, which keeps the account within the ten free alarms; the single composite sends one email for the whole project. Batch jobs alert on errors and thin labels; the daily refresh also on 26h silence.</td><td>datadog, sentry</td></tr>
+<tr><td>Infrastructure</td><td>Terraform, state in S3 with lockfile</td><td>Reproducible and readable without the original author.</td><td>CDK, CloudFormation</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Expected cost, confirmed against production runs: compute and Lambda under US$ 5, S3 storage growth under US$ 3, labeling under US$ 1 a month, Cloudflare Pages free. Total order of magnitude: US$ 10 to 20 a month.</p>
+
+<!-- ============================================================ 8 -->
+<p class="aside">Changing things</p>
+<h2><span class="n">8</span>Where a change lands</h2>
+<p>The table maps the changes most likely to come up to the pieces they touch. Anything under <code>infra/</code> or in <code>readers/reader.py</code> goes through a reviewed <code>terraform plan</code>.</p>
+
+<div class="table-wrap wide">
+<table>
+<thead><tr><th>To do this</th><th>Touch</th><th>Watch</th></tr></thead>
+<tbody>
+<tr><td>Add or drop a portal</td><td>one entry in <code>config/portals.json</code>, rebuild the image, apply</td><td>Terraform adds or removes that portal's Lambda, schedule and log group; the daily check reads its id from the same file. Dropping one never deletes its stored data.</td></tr>
+<tr><td>Change the interval</td><td><code>schedule_expression</code> in <code>infra/main.tf</code></td><td>The alarm periods, the reader's stamp grid and the exposure rule assume it. Keep them in sync.</td></tr>
+<tr><td>Change how a homepage is read</td><td><code>readers/reader.py</code>, image rebuild</td><td>Raw page must stay first in the run.</td></tr>
+<tr><td>Change a slot rule or the codebook</td><td>stage 2 or 3 code, bump its version</td><td>No AWS change; rerun over stored files and keep the old outputs.</td></tr>
+<tr><td>Add an AWS service</td><td><code>infra/</code>, then this page</td><td>Keep the "no VPC, no NAT" property unless there is a reason to pay for it.</td></tr>
+<tr><td>Change the calibration pool or its limits</td><td><code>calib/build_pool.py</code>, <code>calib/worker/src/index.js</code>, <code>calib/pages/wrangler.toml</code></td><td>Cloudflare Pages + Functions + D1; the pool refresh also runs in the daily Lambda, so a change to <code>build_pool.py</code> needs the image build. No effect on the weekly numbers.</td></tr>
+<tr><td>Pause collection</td><td>scheduler API, or an apply with only <code>collect = false</code></td><td>Never in the same apply as anything else.</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- ============================================================ 9 -->
+<p class="aside">This page</p>
+<h2><span class="n">9</span>Keeping this page true</h2>
+<p>This file is <code>docs/architecture.html</code>, a single offline page with no external resources; the diagrams are inline SVG, edited by hand. Update it in the same commit as any change that adds, removes or rewires a component, moves a planned piece to running (solid border), or changes where it runs. Then add a line below.</p>
+
+<div class="table-wrap">
+<table class="log">
+<thead><tr><th>Date</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td>11 Dec 2026</td><td>Visits are measured with Cloudflare Web Analytics: a cookie-less beacon (<code>static.cloudflareinsights.com</code>) at the end of <code>site/index.html</code>, drawn in figure 4. It counts only browsers that run the page; the zone's edge counts are mostly crawlers. The Pages project's own Web Analytics switch does nothing for deployments made through the Pages API. No new AWS component: the page ships inside the reader image, which was rebuilt (new <code>image_digest</code>). Figure 4's panel label now names the domain instead of <code>pages.dev</code>.</td></tr>
+<tr><td>25 Nov 2026</td><td>The site opens to search engines on its own domain, <code>pulsodacapa.com.br</code> (registered at Registro.br, DNS on Cloudflare), attached to the same Pages project. <code>robots.txt</code> allows every crawler and names a new <code>sitemap.xml</code>; <code>_headers</code> keeps <code>noindex</code> only on the <code>pages.dev</code> addresses, and the page carries a canonical link to the domain. Contact is <code>contato@pulsodacapa.com.br</code>, forwarded by Cloudflare Email Routing. No new AWS component: the static files still ship inside the reader image.</td></tr>
+<tr><td>18 Nov 2026</td><td>The four keys move from Secrets Manager to SSM Parameter Store as <code>SecureString</code> parameters under <code>/pulso-da-capa/</code>, for cost (US$ 1.60 a month to nothing). The labeler, daily and events roles get <code>ssm:GetParameter</code> on the same names they could read before; the AWS-managed <code>aws/ssm</code> key decrypts through SSM for the account. The <code>*_SECRET_ID</code> variables now hold parameter names. The old secrets stay until a full night of runs has read the new ones.</td></tr>
+<tr><td>18 Nov 2026</td><td>The nine per-portal reader alarms are gone, for cost: they took the account past the ten free alarms (US$ 0.139 each in sa-east-1). The daily refresh now reads <code>runs/</code> for the 24 hours before its run (<code>tools/reader_check.py</code>, <code>CHECK_READERS</code>) and fails when a portal had two failed or missing hours within three, after the deploy, so the page still goes out; the failure raises <code>daily-errors</code> and the composite email. The daily role may now list and read <code>runs/</code>. The same day a small function, <code>pulso-da-capa-reader-check</code> (same image, <code>tools.reader_check.handler</code>, every three hours at :20), applies the rule to the last three hours and publishes to the alert topic directly, once when a portal starts failing and once when it recovers; it has its own role (reads <code>runs/</code>, publishes to the topic), log group and schedule, and no alarm. A broken portal is reported within three to five hours instead of two.</td></tr>
+<tr><td>28 Oct 2026</td><td>Alarms cut from 27 metric alarms and three composites to 16 and one, for cost. Each reader has one alarm that treats an hour without an <code>Errors</code> datapoint as a bad hour, so it covers a stopped schedule too (the nine <code>-silent</code> alarms are gone). The builder's and labeler's silence alarms are gone because a day they miss raises <code>labeler-thin</code>; the daily refresh keeps its own. One composite, <code>pulso-da-capa-failing</code>, is the only alarm that sends email.</td></tr>
+<tr><td>28 Oct 2026</td><td>The readers no longer publish CloudWatch metrics of their own (<code>PulsoDaCapa/Readers</code>: <code>OwnLinks</code>, <code>Bytes</code>, <code>Healthy</code> per portal and device, 54 series, about US$ 16 a month). No alarm read them; the reader alarms stay on the Lambda's <code>Errors</code> and <code>Invocations</code>, and the same numbers are in the run record and in a plain JSON log line. The figures already drew only those two metrics.</td></tr>
+<tr><td>28 Oct 2026</td><td>The event judge: a new Lambda, <code>pulso-da-capa-events</code> (same image, <code>weekly.event_match.handler</code>), that the daily Lambda invokes and waits for between story matching and publishing. It asks TypeSafe Jev, one pair per request, whether two of the day's 20 top facts are angles of the same event, joins them as stars at 0.7, has DeepSeek name each joined event and writes <code>gold/story_events/date=/</code>. Own role (reads <code>gold/story_groups/</code>, writes <code>gold/story_events/</code>, reads <code>pulso-da-capa/typesafe</code> and <code>pulso-da-capa/deepseek</code>), log group and error alarm; the daily role may invoke it. Each step now needs the one before it: a day whose facts failed or were postponed stops the week before the judge, a judge failure stops it before the publish, the publisher refuses a day with facts and no current events, and a failed week means nothing is deployed (the page stays as the day before and the alarm fires).</td></tr>
+<tr><td>28 Oct 2026</td><td>Election days in the fact of the day: the image also copies <code>config/election_days.json</code>, and on the days it lists the publisher counts every election-theme fact as one. No new component, call or data path.</td></tr>
+<tr><td>27 Oct 2026</td><td>The fact of the day: the daily Lambda groups each closed day's government headlines into facts with <code>weekly/story_match.py</code> (one pair per DeepSeek call, one call per group for the sentence) before publishing, at most one new day per run, and keeps the result in <code>gold/story_groups/date=/</code>. Groups are now stars merged by majority, not a transitive join, which had chained the debate, the rallies and the polls of 24 Oct into one fact. The day block of the weekly JSON gains <code>top_fact</code>, which the day view shows as "Notícia do dia". The role can now read <code>pulso-da-capa/deepseek</code>; env <code>DEEPSEEK_SECRET_ID</code>. About 1,100 to 3,600 calls, two to five minutes and US$ 0.11 to 0.35 a day (measured 21–26 Oct).</td></tr>
+<tr><td>27 Oct 2026</td><td>S3 storage optimization and lifecycle: reader screenshots are capped to 2,500px height (desktop only) and stored directly in Glacier Instant Retrieval (~80% byte reduction, 83% cheaper storage); bucket lifecycle policy transitions raw/ and rendered/ to Glacier IR after 30 days and expires noncurrent versions after 3 days.</td></tr>
+<tr><td>26 Oct 2026</td><td>Comprehensive architecture documentation update: updated all architecture diagrams and system maps to reflect production reality (live DeepSeek Flash 2-pass labeling, live daily Lambda exposure calculator and Cloudflare Pages deployment, live S3 gold layer, and live Cloudflare D1 calibration panel). Added dedicated Section 4 with architectural diagram illustrating user experience across the four views (Semana, Dia, Portais, Como funciona), reader calibration invite interaction loop, and the 24-hour autonomous pipeline lifecycle. Updated reader sequence with browser fallback and modern navigation headers.</td></tr>
+<tr><td>26 Oct 2026</td><td>Readers gain browser fallback and modern browser navigation headers on HTTP raw get: when a portal's WAF (like CNN's WordPress VIP Hashcash challenge) serves a 403 or blocks the HTTP client, the reader retries once and falls back to Chromium to solve the challenge, saving the browser-captured page as raw and preserving the hourly grid. CNN and O Globo slot rules updated to version 4 (handling major breaking news banners and election template-manchetes special layouts).</td></tr>
+<tr><td>23 Oct 2026</td><td>The calibration pool moves into the panel's D1 and the daily Lambda refreshes it after the deploy (<code>calib/build_pool.py</code> in the image; the role can list <code>silver/labels/</code> and read <code>pulso-da-capa/leitura</code>; env <code>CALIB_SECRET_ID</code>). The panel draws from the two most recent dates, 10 per batch with an offer of 10 more; the site shows an invite to it, and batches from the invite carry <code>origin = site</code>.</td></tr>
+<tr><td>22 Oct 2026</td><td>After the review: the slot builder gets an error alarm (it fails a portal-day that parsed into almost nothing) and an async retry limit; builder, labeler and daily get a "no run for 26 hours" alarm behind one composite (<code>pulso-da-capa-batch-silent</code>); the labeler alarms when units are left short of two passes. A scheduled builder run rebuilds the portal-days of the last week it missed (it may now list <code>silver/coverage/</code>), and a scheduled labeler run labels one missed day. The daily run checks the live site after deploying. Readers can write only <code>raw/</code>, <code>rendered/</code>, <code>shots/</code> and <code>runs/</code>; the data bucket and the ECR repository are protected from removal by an apply; incomplete uploads are aborted after 7 days. The figures still show the older counts; their refresh is a separate review item.</td></tr>
+<tr><td>22 Oct 2026</td><td>The calibration panel closes each session with a recap: how many answers agreed with the classifier, and behind a click each headline with the person's label, the classifier label and the agreement. It reads <code>GET /api/summary</code>, which only covers a finished batch, so the rating stays blind and a finished item never comes back. Concordance, never a score for the person. No AWS change; only the calibration Pages site.</td></tr>
+<tr><td>22 Oct 2026</td><td>The daily refresh gets its own Lambda (<code>pulso-da-capa-daily</code>, 05:10 UTC): it rebuilds the week that contains today, publishes it as <code>open.json</code>, freezes a week that ended and deploys the page through the Cloudflare Pages API, with a token in Secrets Manager (<code>pulso-da-capa/cloudflare</code>). Stage 4 of figure 3 stops being planned and stage 5's deploy line moves from <code>deploy_site.py</code> to the API. Applied the same day: the function, its role, the 05:10 UTC schedule and the error alarm are live, and the first manual runs published week 1 as <code>open.json</code>.</td></tr>
+<tr><td>22 Oct 2026</td><td>The site gains a day view: the week JSON carries a <code>days</code> block (the same gold rows cut at the day and the hour) and the page draws it in a seven-day strip on the week page and in a Dia tab (day hour by hour, the top story portal by portal, what entered the day, the portals against the day's median). No new component, no new storage: the static page gains a view and the JSON a block. The site box in figure 3 now reads "the weekly and day pages".</td></tr>
+<tr><td>22 Oct 2026</td><td>The private page moves from <code>pulso-da-capa.pages.dev</code> to <code>pulsodacapa.pages.dev</code>, matching the domain <code>pulsodacapa.com.br</code> and easier to type. A Pages project name cannot be changed in place: the <code>pulsodacapa</code> project was created, <code>tools/deploy_site.py</code> was pointed at it and deployed the page, the live page and its data files were checked there (200, <code>noindex</code>, <code>robots.txt</code> blocking), and the old project was deleted. The AWS names keep the hyphen.</td></tr>
+<tr><td>21 Oct 2026</td><td>The private page goes live on Cloudflare Pages (<code>pulsodacapa.pages.dev</code>), no login, with <code>noindex</code> and a blocking <code>robots.txt</code>; <code>tools/deploy_site.py</code> stages only the current version of each week and deploys it. The site box moves out of the AWS account: S3 + CloudFront with Basic auth was the plan, and the first distribution was refused with "your account must be verified before you can add new CloudFront resources". The half-applied AWS resources were removed.</td></tr>
+<tr><td>21 Oct 2026</td><td>The calibration panel stops using a fixed round and draws up to 20 unseen headlines per session from the full pool of eligible stories. The batch and the answered items are stored in D1, so a reload keeps the same questions and a finished item never repeats.</td></tr>
+<tr><td>21 Oct 2026</td><td>The calibration panel moves from a Worker at <code>coachdopedro.workers.dev</code> to Cloudflare Pages at <code>pulso-leitura.pages.dev</code>. The Pages Function imports the same API handler; the old Worker only 301-redirects.</td></tr>
+<tr><td>21 Oct 2026</td><td>Calibration panel added as a separate Cloudflare Pages + Functions + D1 site (<code>calib/</code>): a pool of eligible headlines with up to 20 unseen per browser session, blind to the classifier label, 20 ratings per browser per hour, and a report that calls the result concordance, not accuracy. It reads silver labels and writes nothing to S3; the AWS path is unchanged.</td></tr>
+<tr><td>21 Oct 2026</td><td>The labeler sends one headline per call instead of batches of 15, and codebook <code>pulso-da-capa-4</code> reads the tone from the fact the headline reports as the news. Measured on the same day: inside a batch the same headline came back neutral, bad and good on identical calls; alone it repeated. No component moved; the change is inside the classifier box.</td></tr>
+<tr><td>21 Oct 2026</td><td>The weekly JSON and the private page exist: <code>weekly/figures.py</code> and <code>weekly/publish.py</code> write <code>gold/weeks/</code> from the gold tables, and <code>site/index.html</code> (the mock's layout, real data) reads it. Still local: D6 is what puts the page behind a login in S3 and CloudFront, so the hosting boxes stay planned.</td></tr>
+<tr><td>21 Oct 2026</td><td>The exposure calculator exists as code (<code>weekly/</code>, task D1), run from the workstation: it reads <code>silver/slots/</code> and <code>silver/labels/</code> and writes <code>gold/copies/</code>, <code>gold/exposure/</code> and its derived coverage. Nothing new in AWS yet: the gold boxes in figure 3 stay planned (dashed) until D2 and D3 fix the JSON shape, and then the job gets a schedule of its own.</td></tr>
+<tr><td>21 Oct 2026</td><td>Gold layer contract written (<code>docs/gold-contract.md</code>): an atomic <code>gold/copies/</code> table under the weekly totals, coverage derived in gold instead of copied from <code>silver/coverage/</code>, one rule version per portal and day, and the weights recomputed from the config. The slot builder stores <code>band</code> so that a row past rank 10 kept in the pulse by its band survives a weight recomputation. <code>series_from</code> added to <code>config/portals.json</code>: a portal can enter the weekly series after collection starts.</td></tr>
+<tr><td>20 Oct 2026</td><td>Stages 2 and 3 run daily, so both are solid: the slot builder (03:30 UTC) and the classifier (04:10 UTC, one Lambda that rebuilds the headline table and then labels it twice, keeping only the fields both passes agree on). The DeepSeek box is solid too. </td></tr>
+<tr><td>20 Oct 2026</td><td>The labeler becomes a module of its own (<code>articles/labeler.py</code>) and writes <code>silver/labels/model=/codebook=/date=/</code>: the model is in the path so two engines never share a file, and each row keeps both raw passes beside the agreed fields, so a half-finished day resumes without paying twice.</td></tr>
+<tr><td>20 Oct 2026</td><td>Stage 3 labels the headline as shown on the homepage, not the article: no article is fetched, and the model is DeepSeek Flash instead of TypeSafe Jev, run twice with only the agreed fields published. <code>silver/headlines/</code> added; <code>silver/articles/</code> deferred to the headline-versus-article comparison.</td></tr>
+<tr><td>20 Oct 2026</td><td>One composite alarm (<code>pulso-da-capa-readers</code>) over the 18 per-portal alarms, and only it sends to SNS: a bug that hits every portal sends one email instead of 18. The silence alarm now needs two consecutive empty hours, after it flapped at every screenshot hour.</td></tr>
+<tr><td>20 Oct 2026</td><td>Exposure by row kind: main headlines ranked 1–10 (1.0 / 0.5), secondary links 0.2, columnists 0.1. Page order and main rank are separate; weights live in <code>config/weights.json</code>.</td></tr>
+<tr><td>20 Oct 2026</td><td>Pulse uses main headlines 1–10; the slot builder still stores 30 for the archive and the "homepage at a moment" page.</td></tr>
+<tr><td>20 Oct 2026</td><td>Collection interval changed from 20 to 60 minutes at 03:00 UTC, and g1 also saves the browser-rendered page every run: its top band and most of the feed are built by JavaScript, so the raw page is a skeleton.</td></tr>
+<tr><td>19 Oct 2026</td><td>Data bucket organised in raw, silver and gold layers; raw keeps the M0 paths. DuckDB shown as the exposure calculator's query engine.</td></tr>
+<tr><td>19 Oct 2026</td><td>Slot builder becomes a separate daily Lambda instead of a step inside the reader. Stage 3 renamed Story classifier; stage 4 renamed Exposure calculator.</td></tr>
+<tr><td>19 Oct 2026</td><td>Figure 3 redrawn as the system map, with service icons per stage and the shared operations strip.</td></tr>
+<tr><td>19 Oct 2026</td><td>First version: M0 collection as deployed; stages 2 to 5 as planned in ARCHITECTURE.md.</td></tr>
+</tbody>
+</table>
+</div>
+
+<footer class="meta">Sources: infra/main.tf · infra/bootstrap/main.tf · infra/build.sh · readers/ · config/portals.json · ARCHITECTURE.md · calib/README.md</footer>
+
+</main>
+</body>
+</html>

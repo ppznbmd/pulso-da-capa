@@ -1,0 +1,14 @@
+{
+  "name": "pulso-leitura",
+  "private": true,
+  "type": "module",
+  "description": "Legacy workers.dev redirect; the site is calib/pages.",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "schema:local": "wrangler d1 execute pulso-da-capa-leitura --local --file schema.sql",
+    "schema:remote": "wrangler d1 execute pulso-da-capa-leitura --remote --file schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

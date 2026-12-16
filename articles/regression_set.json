@@ -1,0 +1,3069 @@
+{
+ "built": "2026-11-18",
+ "about": "Frozen headlines for checking a labeler prompt change before deploy (articles/prompt_check.py). review-government: Pedro's government/not marks on the 60 most exposed headlines of 11-17 Nov, after his decisions that day. review-tone: his tone marks on the 30 most exposed government headlines (several uncertain, his words). hand: market-rule cases and the known cases with the codebook's expected answer. sample: every 16 Nov government headline outside market news plus 100 random others. market: market headlines of 11-17 Nov tied to the fiscal package. Pedro's marks are a review, not ground truth.",
+ "units": [
+  {
+   "headline": "Onde ir, comer, se hospedar e beber em Mendoza",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Abate de bovinos da Minerva recua no terceiro trimestre",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "EUA: governo Trump diz que troca de fios causou apagão e descarta ataque",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "STF, STJ e TST somam R$ 10 milhões em contratos com fornecimento de iPhones",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-15",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Quebra-cabeça de Lula 4 na Esplanada envolve R$ 2,6 trilhões, novas pastas e milhares de servidores",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": true,
+   "decision": null,
+   "pedro_tone": "neutral"
+  },
+  {
+   "headline": "Rachado, PL arrasta decisão sobre disputar comando da Câmara e pressão sobe",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Senado fecha pregão de iPhones para parlamentares por R$ 4,95 milhões",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Autoridade dos EUA diz que suspendeu voos por \"manutenção habitual\"",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "'Ele me ofendeu': filantropa Liana Moraes rebate falas de Lula",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-15",
+   "group": "review-government",
+   "pedro_government": true,
+   "decision": null,
+   "pedro_tone": "bad"
+  },
+  {
+   "headline": "Disputa de poder na maçonaria chega ao Judiciário do \"mundo profano”",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Dino mantém fim da escala 6x1 para dezembro e flexibiliza folgas",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-12",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Sem poder pousar, Simple Plan e bandas de rock fazem shows intimistas para passageiros",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Fux interrompe julgamento sobre 5×2 no STF e leva discussão ao plenário físico",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Fux suspende julgamento virtual da escala 6x1 e pede que caso vá a plenário",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Deputadas propõem mudar contagem de férias na CLT para só valer dia útil",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Enem 2026: confira o gabarito extraoficial e a correção do 2º dia de prova",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-15",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "PGR reforça ao STF pedido de crédito extra de R$ 324 milhões para arcar com penduricalhos",
+   "kicker": "folhajus",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Avião agrícola bate contra carro e deixa um morto em Goiás",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-15",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Falta de aval da cúpula da PF em relatório sobre ministros derrubou delegados",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-11",
+   "group": "review-government",
+   "pedro_government": true,
+   "decision": "Federal Police leadership on how the force is run counts (rule A, 18 Nov)",
+   "pedro_tone": "bad"
+  },
+  {
+   "headline": "Fim da 6x1: Senado se une à Câmara para derrubar parte da decisão de Dino",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-13",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Binance prevê retomar operações na próxima semana",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Jensen Huang perdeu o cargo na Nvidia e US$ 10 bilhões; divórcio pode custar muito mais",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Ministro da Justiça pede explicações a chefe da PF sobre troca de delegados",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-10",
+   "group": "review-government",
+   "pedro_government": true,
+   "decision": "a minister acting on the Federal Police counts (18 Nov)",
+   "pedro_tone": "mixed"
+  },
+  {
+   "headline": "Tetracampeão de paracanoagem é achado após sumir em treino no mar",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Entenda, ponto a ponto, o projeto de ajuste fiscal de até R$ 56 bilhões em 2027 aprovado pelo Senado",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-13",
+   "group": "review-government",
+   "pedro_government": true,
+   "decision": null,
+   "pedro_tone": "neutral"
+  },
+  {
+   "headline": "Veja quem foram os vencedores da terceira edição do Prêmio Nossa de Bares e RestaurantesSeção",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "EUA descartam ataques hackers sobre caos aéreo e indicam problema com a troca de cabos: 'Substituímos quase 70% por fibras ópticas'",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "\"Eu faria a mesma coisa\", diz Mello Araújo sobre fuga de Flávio aos EUA",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-13",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Serviço de meteorologia dos Estados Unidos fica inoperante por falha de internet",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-13",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Fim da 6x1: saiba se patrão e funcionário poderão negociar folga e jornada",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-12",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Dólar dispara e fecha no maior nível ante o real desde abril de 2025",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Crise com delegados do Master amplia desgaste de diretor-geral na PF, e governo vê futuro incerto",
+   "kicker": "Polícia Federal",
+   "opinion": false,
+   "date": "2026-11-11",
+   "group": "review-government",
+   "pedro_government": true,
+   "decision": null,
+   "pedro_tone": "bad"
+  },
+  {
+   "headline": "Fim da escala 6x1: Fux interrompe julgamento e análise será levada ao plenário físico",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Ex-Centrão e próximo de Alcolumbre, senador do PL é escalado para virar votos para Rogério Marinho",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Zanin rejeita pedido do PSD para realização de segundo turno no Rio de Janeiro",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-12",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Alckmin defende ajuste fiscal e espera votação na Câmara nesta semana",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-15",
+   "group": "review-government",
+   "pedro_government": true,
+   "decision": null,
+   "pedro_tone": "neutral"
+  },
+  {
+   "headline": "Caso Master: Gonet se opõe à soltura de Vorcaro e cita risco à investigação",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-11",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Câmara pede que STF rejeite parte da decisão de Dino sobre fim da 6x1",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-13",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Fux interrompe análise virtual de fim da escala 6x1 e manda caso para plenário do Supremo",
+   "kicker": "Escala 6x1",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Inter vence Flamengo no Beira-Rio e conquista a Copa do Brasil Feminina",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-15",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Enem tem questões sobre meio ambiente, energia, aplicativo de namoro e Abaporu no 2º dia",
+   "kicker": "enem",
+   "opinion": false,
+   "date": "2026-11-15",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Flávio Bolsonaro procurou casa em luxuoso condomínio na Flórida",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-15",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Câmara e Senado pedem que plenário do Supremo rejeite pontos da liminar de Dino sobre escala 6x1",
+   "kicker": "Escala 6x1",
+   "opinion": false,
+   "date": "2026-11-13",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Senado deve votar hoje pacote de ajuste fiscal do governo para cortar R$ 60 bilhões",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-12",
+   "group": "review-government",
+   "pedro_government": true,
+   "decision": null,
+   "pedro_tone": "neutral"
+  },
+  {
+   "headline": "Avó e de volta à faculdade, Carolina Ferraz não tem dúvida: 'Envelhecer é uma bênção'",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Saiba o que revisar para o segundo dia de prova do Enem",
+   "kicker": "é amanhã",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Diogo Schelp: Aversão do PT ao ajuste fiscal mostra a falta que faz uma direita democrática",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-15",
+   "group": "review-government",
+   "pedro_government": true,
+   "decision": null,
+   "pedro_tone": "bad"
+  },
+  {
+   "headline": "Governo sinaliza ao mercado cancelamento extra de R$ 12,8 bi em gastos em 2027 para cumprir meta",
+   "kicker": "Economia",
+   "opinion": false,
+   "date": "2026-11-10",
+   "group": "review-government",
+   "pedro_government": true,
+   "decision": null,
+   "pedro_tone": "good"
+  },
+  {
+   "headline": "Inadimplência no agro pressiona preço de terras",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-13",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Entenda como a guerra com a Rússia está levando a Ucrânia a um colapso demográfico",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Área de antiga Cracolândia, no centro de SP, deve ter caminho cultural e reduzir espaço para carro",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Medidas de ajuste fiscal terão impacto de até R$ 60 bilhões, diz ministro",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-11",
+   "group": "review-government",
+   "pedro_government": true,
+   "decision": null,
+   "pedro_tone": "good"
+  },
+  {
+   "headline": "Fux interrompe julgamento sobre fim da escala 6x1 e leva caso ao plenário",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Degustação de panetones em SP; veja os melhores",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-13",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Dólar salta 2,12% e fecha a R$ 5,77, maior valor desde abril de 2025, com 'plano Moretti' no radar; Bolsa recua",
+   "kicker": "moeda americana",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "review-government",
+   "pedro_government": true,
+   "decision": "a market move blamed on a government plan counts (codebook 6, 18 Nov)",
+   "pedro_tone": "bad"
+  },
+  {
+   "headline": "Disputas no PT e Centrão: Lula precisa superar impasses para novo governo",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": true,
+   "decision": null,
+   "pedro_tone": "bad"
+  },
+  {
+   "headline": "Veja lista dos 20 museus mais visitados do mundo",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-11",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "The Economist: A Europa tem vivido acima das possibilidades; agora, as contas chegaram",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Após pressão de Trump, estudantes estrangeiros estão abandonando universidades nos EUA",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Vinho branco brasileiro recebe ouro inédito; veja",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "review-government",
+   "pedro_government": false,
+   "decision": null
+  },
+  {
+   "headline": "Equipe econômica quer propor a Lula PEC para mirar gastos fora dos limites do arcabouço",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-tone",
+   "pedro_government": true,
+   "pedro_tone": "bad"
+  },
+  {
+   "headline": "Centrão pede ministérios com maior orçamento, enquanto governo busca mais poder sobre emendas parlamentares",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-15",
+   "group": "review-tone",
+   "pedro_government": true,
+   "pedro_tone": "neutral"
+  },
+  {
+   "headline": "Alcolumbre pode pautar pacote fiscal do governo na quinta; medidas terão impacto de até R$ 60 bilhões em 2027",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-11",
+   "group": "review-tone",
+   "pedro_government": true,
+   "pedro_tone": "neutral"
+  },
+  {
+   "headline": "Governo deve manter teor e data do decreto do fim da escala 6x1 mesmo após decisão de Dino",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-13",
+   "group": "review-tone",
+   "pedro_government": true,
+   "pedro_tone": "neutral"
+  },
+  {
+   "headline": "Presidente do INSS diz que tempo médio para análise de benefícios teve queda de quase 80%",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-11",
+   "group": "review-tone",
+   "pedro_government": true,
+   "pedro_tone": "good"
+  },
+  {
+   "headline": "Bolsa Família inicia pagamento a 19,1 milhões; veja calendário antecipado até quarta-feira",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "review-tone",
+   "pedro_government": true,
+   "pedro_tone": "neutral"
+  },
+  {
+   "headline": "Governo apresenta projeto com medidas de ajuste fiscal de até R$ 60 bilhões em 2027",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-11",
+   "group": "review-tone",
+   "pedro_government": true,
+   "pedro_tone": "good"
+  },
+  {
+   "headline": "Com 398 registros, SP lidera casos de Mpox no Brasil, segundo Ministério da Saúde",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "review-tone",
+   "pedro_government": true,
+   "pedro_tone": "neutral"
+  },
+  {
+   "headline": "Senado aprova texto-base de pacote fiscal do governo com impacto de até R$ 60 bilhões",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-12",
+   "group": "review-tone",
+   "pedro_government": true,
+   "pedro_tone": "good"
+  },
+  {
+   "headline": "Segundo dia do Enem registra 36% de abstenção, diz ministro da EducaçãoOnze locais tiveram falta de energia, e candidatos poderão participar de reaplicação",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-15",
+   "group": "review-tone",
+   "pedro_government": true,
+   "pedro_tone": "neutral"
+  },
+  {
+   "headline": "Alckmin diz que não há razão para o mercado \"ter essas oscilações\" após pacote fiscal",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "review-tone",
+   "pedro_government": true,
+   "pedro_tone": "neutral"
+  },
+  {
+   "headline": "Andrei Rodrigues responde sobre delegados e consultará Lula sobre Congresso",
+   "kicker": "",
+   "opinion": true,
+   "date": "2026-11-16",
+   "group": "review-tone",
+   "pedro_government": true,
+   "pedro_tone": "neutral"
+  },
+  {
+   "headline": "Governo Lula quer prazo de 120 dias para Congresso regular supersalários",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-11",
+   "group": "review-tone",
+   "pedro_government": true,
+   "pedro_tone": "neutral"
+  },
+  {
+   "headline": "Diretor-geral da PF autoriza investigação contra escrivã que o criticou nas redes sociais",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "review-tone",
+   "pedro_government": true,
+   "pedro_tone": "bad"
+  },
+  {
+   "headline": "Prejuízo dos Correios cresce e chega a R$ 7,5 bilhões em 2026",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-15",
+   "group": "review-tone",
+   "pedro_government": true,
+   "pedro_tone": "bad"
+  },
+  {
+   "headline": "Como o líder do governo Lula plantou jabuti em MP sobre o agro para tentar liberar exportação de vape",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-13",
+   "group": "review-tone",
+   "pedro_government": true,
+   "pedro_tone": "bad"
+  },
+  {
+   "headline": "Medidas fiscais terão impacto de cerca de R$ 60 bi, diz ministro Bruno Moretti; votação é adiada",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-11",
+   "group": "review-tone",
+   "pedro_government": true,
+   "pedro_tone": "neutral"
+  },
+  {
+   "headline": "Insatisfação com ajuste faz dólar ter maior valor em 1 ano e meio",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-13",
+   "group": "hand",
+   "expect_government": true,
+   "expect_tone": "bad"
+  },
+  {
+   "headline": "Dólar vai a R$ 5,65, maior valor em 17 meses, com frustração sobre ajuste fiscal",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-12",
+   "group": "hand",
+   "expect_government": true,
+   "expect_tone": "bad"
+  },
+  {
+   "headline": "Dólar cai e bolsa sobe após governo sinalizar ajuste fiscal",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-11",
+   "group": "hand",
+   "expect_government": true,
+   "expect_tone": "good"
+  },
+  {
+   "headline": "Dólar passa de R$ 5,80 em meio a incertezas sobre medidas fiscais",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-17",
+   "group": "hand",
+   "expect_government": true,
+   "expect_tone": "bad"
+  },
+  {
+   "headline": "Juros futuros sobem com preocupações sobre política fiscal",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "hand",
+   "expect_government": true,
+   "expect_tone": "bad"
+  },
+  {
+   "headline": "Dólar vai a R$ 5,58, maior valor em 15 meses, com inflação mais alta do que esperado nos EUA",
+   "kicker": "Mercado Financeiro",
+   "opinion": false,
+   "date": "2026-11-11",
+   "group": "hand",
+   "expect_government": false
+  },
+  {
+   "headline": "Dólar fecha no maior patamar em mais de um ano; BB e BTG pressionaram Ibovespa",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "hand",
+   "expect_government": false
+  },
+  {
+   "headline": "Dólar fecha estável, na máxima em 17 meses; Bolsa sobe",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-17",
+   "group": "hand",
+   "expect_government": false
+  },
+  {
+   "headline": "Processo de reajuste do Bolsa Família tramitou em um dia e sob sigilo no governo",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-10-19",
+   "group": "hand",
+   "expect_government": true,
+   "expect_tone": "bad"
+  },
+  {
+   "headline": "Governo antecipa calendário de pagamentos do Bolsa Família reajustado a poucos dias do 2º turno",
+   "kicker": "Eleições 2026",
+   "opinion": false,
+   "date": "2026-10-19",
+   "group": "hand",
+   "expect_government": true,
+   "expect_tone": "good"
+  },
+  {
+   "headline": "Sigilo e pressa: governo não explica reajuste do Bolsa Família após 3 anos",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-10-20",
+   "group": "hand",
+   "expect_government": true,
+   "expect_tone": "bad"
+  },
+  {
+   "headline": "Lula antecipa pagamento do Bolsa Família com reajuste; Flávio promete manter benefício",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-10-20",
+   "group": "hand",
+   "expect_government": true,
+   "expect_tone": "good"
+  },
+  {
+   "headline": "Pesquisa Atlas: Flávio tem 49,8%, e Lula soma 47,6%",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-10-19",
+   "group": "hand",
+   "expect_government": true,
+   "expect_tone": "neutral"
+  },
+  {
+   "headline": "JUSSARA SOARES: Lula usa quebra de sigilos e Bolsa Família para pôr Flávio na defensiva",
+   "kicker": "",
+   "opinion": true,
+   "date": "2026-10-20",
+   "group": "hand",
+   "expect_government": true
+  },
+  {
+   "headline": "Aprovação do governo Lula oscila para cima e vai a 46%, mostra Quaest",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-10-21",
+   "group": "hand",
+   "expect_government": true,
+   "expect_tone": "good"
+  },
+  {
+   "headline": "Correios têm prejuízo de R$ 7,5 bilhões no 3º trimestre",
+   "kicker": "Economia",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula se reúne nesta segunda com primeiro-ministro da Espanha",
+   "kicker": "Pedro Sánchez",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Estatal tem prejuízo de R$ 7,5 bilhões no 3º trimestre",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Correios têm prejuízo há 16 trimestres e citam concorrência como causa",
+   "kicker": "Serviço público",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula se reúne hoje com primeiro-ministro da Espanha",
+   "kicker": "Pedro Sánchez",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Correios têm 16º trimestre seguido de prejuízo e culpam concorrência",
+   "kicker": "Serviço público",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Corte de gastos, 5x2 e ministros: o que espera Lula na volta da viagem",
+   "kicker": "Novo governo",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula se reúne com Pedro Sánchez, primeiro-ministro da Espanha",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Em meio à crise, diretor-geral diz ser alvo de ataques e afirma não haver divisão na PF",
+   "kicker": "Polícia Federal",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Fim da 6x1 e equipe do novo governo: o que espera Lula na volta da viagem",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "10 estados receberão doses extras da vacina contra Covid; veja quem precisa tomar",
+   "kicker": "Reforço na vacinação",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Fim da 6x1 e novo governo: o que espera Lula na volta da viagem",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Correios soma prejuízo de R$ 7,5 bilhões de janeiro a setembro",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Ricardo KotschoLula volta de viagem com problemas no PT",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Nelson de SáLula deixa Sudeste Asiático com dinheiro para floresta, mas sem ver Trump",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Esquerda sectária atrasa combate a privilégios ao criticar ajuste, diz ministro do Planejamento",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Tesouraço se volta contra Lula e racha parte da esquerda",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Preço da gasolina pode disparar? Veja até quando o governo consegue segurar",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "PEC da Segurança pode ampliar recursos federais em R$ 2,3 bilhões em 2027",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Esquerda que critica ajuste atrasa combate a privilégios, diz ministro do Planejamento",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula se reúne com Sánchez em Madri a dias da eleição na Espanha",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Josias de SouzaLula viaja de volta aos problemas",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula se reúne hoje com Sánchez em Madri a dias da eleição na Espanha",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Encaminhado com FrequênciaTesouraço se volta contra Lula e racha parte da esquerda",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lindbergh (PT) acusa ministro de autoritarismo na condução de ajuste fiscal",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lindbergh Farias (PT) acusa ministro de autoritarismo ao conduzir ajuste fiscal",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "PF entregará ao STF relatório sobre ministros em celular de Vorcaro na quarta",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Daniela LimaAlckmin não deve ficar à deriva sobre ajuste fiscal",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Cecilia Machado: O formato do ajuste fiscal importa",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lindbergh Farias acusa ministro do Planejamento de autoritarismo ao conduzir ajuste fiscal",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "João Paulo Charleaux: Disputas internas do PT são reflexo de vácuo inevitável no poder",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Líder do governo, Paulo Pimenta rebate ataque a ajuste fiscal e nega estelionato eleitoral",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Joel Pinheiro da FonsecaLula vs. esquerda radical",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Correios perdem R$ 1,9 bilhão no 3º trimestre; rombo no ano chega a R$ 7,5 bilhões",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula decidirá ministérios quando voltar de viagem, diz Alckmin",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Governo mapeia indicações pendentes e reforçará negociação com Congresso",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Aliados de Lula já esperam permanência de Moretti no Planejamento",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula decidirá formação dos ministérios quando voltar de viagem, diz Alckmin",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Alckmin vê expectativa positiva para aprovação de pacote fiscal no Senado",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula volta ao Brasil e deve retomar negociações para novo governo",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "O que falta para o ajuste fiscal virar confiança?",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula planeja reunião com Alcolumbre antes de definir nome para o STF",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula encontra primeiro-ministro espanhol antes de eleição no país",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula e Pedro Sánchez debatem futuro da ONU e laços bilaterais",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "URIBE: Lula planeja reunião com Alcolumbre antes de definir nome para o STF",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "À CNN, ministro do Planejamento defende pacote fiscal e nega corte na saúde e salário mínimo",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Moretti explica renúncias fiscais e calcula ganho de R$ 15 bilhões",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "À CNN, ministro do Planejamento defende pacote e nega corte na saúde",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "À CNN, Moretti defende pacote fiscal e nega corte na saúde e salário mínimo",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Moretti fala sobre revisão de renúncias fiscais e calcula ganho de R$ 15 bilhões",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Prejuízo dos Correios eleva risco fiscal e onera governo, dizem economistas",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "JULLIANA LOPES: Lula volta de viagem e precisa apagar incêndio na esquerda",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Prejuízo dos Correios eleva risco fiscal, dizem economistas",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Enem 2026: provas serão reaplicadas em 11 locais devido à falta de energia",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Enem registra aumento de participação de estudantes da rede pública em 2026",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Enem 2026: ministro relata tentativas de ataque hacker ao sistema do Inep",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "De volta a Brasília, Lula vai definir desenho do novo governo. Veja cotados",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Brasil cria saída para exportar à UE após nova lei antidesmatamento",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Ao voltar a Brasília, Lula definirá desenho do novo governo. Veja cotados",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula encontra Sánchez na Espanha e encerra 1º giro externo após reeleição",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula tem 51,79%, mas só 24% dos brasileiros se dizem de esquerda",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Alckmin recebe entidades que cobram fim dos supersalários",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Após acompanhar Lula, Janja fica mais uns dias na Europa para agenda da ONU",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula encontra Sánchez na Espanha e encerra 1º giro externo após reeleição: \"Parceria\".",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Ajuste fiscal: Moretti diz que é preciso \"preservar a essência do projeto\"",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Janones encontra Pedro Sánchez ao lado de Lula na Espanha",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Wellington: presidência é fruto de acordo e há desafios para nova reeleição.",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula é um embuste típico de países subdesenvolvidos",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Onze locais terão nova prova do Enem por falta de energia",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula ignora pressão e segura nomes de quem serão os novos ministros na Esplanada",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula voltará de viagem com decreto da 6x1 e decisões sobre segurança",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula chega a Madri e faz reunião com Pedro Sánchez, primeiro-ministro do país",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Veja o que Lula deve fazer em volta ao Brasil",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "'Encontro importante', diz Lula após reunião com Pedro Sánchez, primeiro-ministro da Espanha",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula e Sánchez discutem sucessão na ONU",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Enem terá reaplicação de provas em 11 locais após falta de energia",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Ceará tem sede pichada com protestos contra presidente após quase cair",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Volta de Marina à Esplanada testa a coerência de Lula",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Ministro da Educação diz que site do Inep sofreu tentativas de ataques, que foram controlados",
+   "kicker": "enem",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Prejuízo dos Correios soma R$ 7,5 bi até o 3º tri de 2026, aumento de 27%",
+   "kicker": "correios",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Na direção certa, projeto deve chegar à Câmara nesta semana, diz Alckmin",
+   "kicker": "após 'plano moretti'",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula diz que quer salto industrial e fim do rótulo de país em desenvolvimento",
+   "kicker": "cúpula na ásia",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "É o PT sendo PT, ou seja, nunca é o responsável pelos desarranjos econômicos que causa e sempre aponta algum responsável",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Esquerda sectária atrasa combate a privilégios ao criticar projeto de ajuste, diz Moretti",
+   "kicker": "PIB",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Projeto de ajuste fiscal vai na direção correta e deve chegar à Câmara nesta semana, diz Alckmin",
+   "kicker": "PIB",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "PEC da Segurança pode ampliar recursos federais em R$ 2,3 bi em 2027",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Podcast explica 'plano Moretti', pacote de ajuste fiscal para o governo Lula 4; ouça",
+   "kicker": "PIB",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Esquerda sectária atrasa combate a privilégios ao criticar projeto de ajuste, diz Moretti",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Tesouraço se volta contra Lula e racha parte da esquerda",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Podcast explica 'plano Moretti', pacote de ajuste fiscal para o governo Lula 4; ouça",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "PEC da Segurança pode ampliar recursos federais para a área em R$ 2,3 bi",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "PEC da Segurança pode ampliar recursos federais para a área em R$ 2,3 bilhões no ano que vem",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "PEC da Segurança pode ampliar verba federal para área em R$ 2,3 bi em 2027",
+   "kicker": "violência",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Ao criticar plano de ajuste fiscal, esquerda sectária atrasa embate contra privilégios, diz Moretti",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Enc. com FrequênciaTesouraço se volta contra presidente e racha a esquerda",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Esquerda atrasa combate a privilégios ao criticar plano de ajuste, diz Moretti",
+   "kicker": "moeda americana",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Enc. com FrequênciaTesouraço se volta contra o presidente e racha a esquerda",
+   "kicker": "moeda americana",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Fim de subsídio ao diesel importado eleva custo, e preço do combustível deverá subir na bomba",
+   "kicker": "diesel",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Esquerda sectária atrasa combate a privilégios quando critica projeto de ajuste, diz Moretti",
+   "kicker": "moeda americana",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Líder do PT orienta senadores a pedir garantia de votos a pautas de Lula ao negociar com centrão",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Há muito a criticar no plano de ajuste; mas é melhor que nada",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Durigan defende combater supersalários, mas não fala sobre mudança em projeto de ajuste",
+   "kicker": "Economia",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Gasto social também exige eficiência e economia estável",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Fabiano Lana: Ajuste fiscal de Lula mostra que vencer eleições exige ambiguidades, omissões e mentiras",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Ajuste fiscal: entenda, ponto a ponto, o projeto do governo aprovado no Senado",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula pode fazer um ajuste fiscal sem quebrar promessas de campanha, diz Samuel Pessôa",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Eliane Cantanhêde: Múcio sai e Vieira deve ficar, articulando o sonho de Lula, o Prêmio Nobel da Paz",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula tem um longo passado pela frente",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "A quem serve a disputa na PF",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Correios e AliExpress firmam acordo para entregas de fim de ano",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "O perigo de politizar o Coaf",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Como regra de fundo de educação ajudou a melhorar aprendizagem e pode liberar R$ 8,1 bilhões",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "MEC prepara novas regras para a pós-graduação e parcerias de fachada; veja o que deve mudar",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Governo quer preservar texto do ajuste fiscal, mas está aberto ao diálogo, diz Moretti",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "4 estratégias para o investidor no governo Lula 4",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "MEC prepara novas regras para a pós; veja detalhes",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "MEC prepara novas regras para a pós",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula e Janones se reúnem com Sánchez antes de eleições na Espanha",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Esteves: Sinalização de ajuste fiscal evitaria dias como o de hoje, de ansiedade e boataria",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Projeto que regula concorrência de big techs pode gerar ganho de até R$ 50 bi por ano, diz Fazenda",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "O Brasil que cresce como a China: reeleição de Lula contradiz discurso de estagnação dos economistas",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Governo Lula descarta medidas de socorro ao Banco do Brasil e vê capacidade de recuperação gradual",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Correios têm prejuízo de R$ 1,9 bilhão no terceiro trimestre, alta de 19% em um ano",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Inep deve apresentar nas próximas semanas propostas de mudanças para o Enem, diz ministro",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Enem registra 36% de ausentes no segundo dia de provas, diz ministro; veja quando sai o gabarito",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "O SUS precisa de melhorias, mas também de reconhecimento",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Pacote fiscal quebra um galho, mas não resolve o essencial",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Fim da escala 6x1: governo deve publicar nesta semana decreto com regulamentação",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula retoma transição com pacote fiscal, crise na PF e vaga no STF na agenda",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula se reúne com Pedro Sánchez na Espanha às vésperas de eleições no país",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Brasil supera meta de turistas internacionais para 2026 com 2 meses de antecedência",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Ministro do Planejamento deve se reunir com bancada do PT na Câmara após queixas ao pacote fiscal",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lula 4 será crise ou estelionato? Pacote fiscal é típico arranjo à brasileira",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Esboço do texto para decisão da COP31 acolhe proposta brasileira de combustíveis fósseis",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "'Rio precisa estar aberto a modelos que funcionaram': Ruas defende escolha de paranaense na Educação",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Apesar de críticas a ajuste, PT deve apoiar pacote fiscal de Lula na Câmara",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Governo Lula avalia contestar restrições dos EUA à venda de chips para data centers no Brasil",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Apesar das críticas ao ajuste, bancada do PT deve apoiar o pacote fiscal de Lula na Câmara",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Líder do governo nega que plano fiscal seja 'tesouraço' e trata críticas como 'narrativas'",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "De Faixa a CoroaRepresentante da Nigéria repete feito da mãe, que concorreu a Miss Universo há 35 anos",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Lotofácil, Quina e mais loterias também têm sorteio; veja",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Presidente do Cidadania culpa federação com PSDB por derrocada nas eleições",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Ator teve 'condições especiais' em negociação",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Juliana Wallauer discute a escolha de Robert Pattinson como o novo James Bond; acompanhe o programa na Eldorado",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Veja quatro estratégias defensivas para o investidor atravessar o governo Lula 4",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Petrobras, Ambev e Itaú são empresas de capital aberto que mais pagam impostos",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "China confirma encontro na 5ª (19)",
+   "kicker": "Guerra da Ucrânia",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "O amor sempre vence, e Nando Reis surpreende em show de Marisa Monte",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Vini Jr. admite que treinou menos depois da Copa",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Quais foram as maiores surpresas no Grammy 2027?",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "COP31: esboço pede 'transição imediata' para eliminar combustíveis fósseis",
+   "kicker": "Conferência climática",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Briga sobre quem pagará conta põe em xeque leilão bilionário de baterias do setor elétrico",
+   "kicker": "Energia Limpa",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "PSB autoriza formar federação com PDT em busca de sobrevivência, mas impõe limites",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Piloto ligado a terroristas do 11/9 pagou por passaporte brasileiro falso",
+   "kicker": "Cidadania fraudulenta",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "U2 celebra 50 anos com muito rock, ativismo, fé e ego coletivo",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Classificação Completa",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "\"Matei minha filha\", gritou mulher após jogar menina de 4 anos de viaduto",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Camisa de R10 no Ravenna custa mais de R$ 800",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Cientistas concordam: os inteligentes também são os mais solitários",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Rosalía é indicada dias após vencer o Grammy Latino",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "'Família desembarcou...': como piloto percebeu que criança foi esquecida em avião",
+   "kicker": "Áudio mostra momento",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Beyoncé é a 1ª artista da história a ter 100 indicações",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "No balanço de seis anos do Pix, BC projeta pagamento por aproximação off-line e integração global",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Testemunhas presenciaram ato e reação da mãe: 'Matei minha filha'",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Folha e Faap debatem IA na arte, na cultura e na comunicação",
+   "kicker": "seminários",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Bancada do PL em SC rejeita Hugo Motta e cobra candidatura própria à Câmara",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Dino Sani, campeão da Copa do Mundo de 58, morre aos 94 anos",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Moraes nega pedido de Bolsonaro para receber Valdemar e senadores",
+   "kicker": "Prisão domiciliar",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Andrei diz que há tentativa de ‘minar credibilidade’ da PF após eleição e nega racha",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Triatlo Metrópoles Endurance: veja as bicicletas permitidas nas disputas. Faça a sua inscrição!",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Seleção tem ausências de Raphinha e Ancelotti, mas Rayan volta para o último jogo do ano",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Câmara do Rio nega pedido para cassar medalha de Eduarda Campopiano",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "PL que regula concorrência de big techs pode gerar até R$ 50 bi por ano",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Ex-prefeito rebate Cleitinho sobre emenda para show e exige retratação",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Ex-affair de Vini Jr. acompanhou atleta em jogo da Seleção Brasileira",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Escalação: Ancelotti prepara 'revolução' após derrota para o Japão",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Após um ano da liquidação do Master, R$ 324,7 milhões ainda não foram resgatados",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Sequência de ataques a tiros em Porto Alegre deixa 8 mortos e 5 feridos",
+   "kicker": "Violência no RS",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "O que os índices não mostram da Lei de Acesso à Informação",
+   "kicker": "Karina Furtado Rodrigues e Temístocles Murilo de Oliveira Jr.",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Veja a lista de indicados",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Oposição acusa Moraes de isolar Bolsonaro politicamente",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Ex-CEO da Nvidia tenta retornar ao cargo após escândalo, segundo jornal",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "'Honra de uma vida', diz Pattinson sobre ser escolhido",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Grammy 2027: veja a lista dos indicados à edição do prêmio",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Robotáxi da Tesla pode ser seu por menos de R$ 170 mil",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Ausências de peso e volta de jovem: como a Seleção vai encarar último amistoso do ano",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "CAIO: PT coloca projeto que muda regras do BC como prioridade",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Filha de Cristiana Oliveira agradece apoio após cirurgia para retirar tumor na cabeça",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Sálvio e Noriega analisam arbitragem das partidas da última semana",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "O inquérito das fake news acabou, mas o império de Alexandre de Moraes continua",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Por que Vitória foi eleita a cidade mais inteligente e conectada do Brasil? Veja top 100",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Senadores fazem fila para discutir seus futuros gabinetes com Alcolumbre",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Robert Pattinson é o novo James Bond",
+   "kicker": "Novidade no cinema 🎞️🎬",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Cadillac acessível? Optiq chega em 2027 como modelo de acesso; veja preço estimado",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Manuscrito menciona pagamento de R$ 12 milhões para anular Operação Rejeito",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Ator afirmou em 2012 que gostaria de viver o agente secreto: 'Em 20 anos'",
+   "kicker": "Filmes",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Ana Ulbrich e Henrique Dias vencem Prêmio Empreendedor Social como Inovadores Sociais",
+   "kicker": "Empreendedor Social",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Anitta é indicada ao Grammy; veja lista completa e quem concorre em cada categoria",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Mulheres com 70 anos ou mais no Nordeste puxam aumento no número de votantes no 2º turno",
+   "kicker": "Eleições 2026",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Economistas reduzem previsão da inflação e do PIB neste ano e elevam a Selic para 2027",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Ancelotti admite seleção abaixo e rebate críticas de Romário: 'Fala muito'",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "ONS alerta Aneel e Inmetro por risco de conflito de regras sobre painéis solares",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Papa se despede do Peru e encerra viagem de 12 dias pela América do Sul",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Beyoncé se torna a primeira artista da história indicada cem vezes ao Grammy",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Inmet emite alerta de tempestade e ventos para 19 estados e o DF",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Sem ajuste adicional, dívida pública subirá e só voltará ao patamar atual em 2036",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Veja quando saem o gabarito oficial e o resultado do Enem",
+   "kicker": "Estudantes",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "EUA bloqueiam acesso indireto da China a chips americanos de IA; medida cita Brasil",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "211 passageiros foram multados por confusão em voos em 2 meses",
+   "kicker": "Tumulto em aviões",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "As tarifas destroem o comércio global e matam a inovação, diz Nobel de Economia",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "MAURO FERREIRA: vitória no Grammy Latino dá força a Anitta",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Léo Santana é vaiado após público gritar nome de Lula em show na Bahia",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Homem envia videogame com explosivos a concorrente e é preso na Grande São Paulo",
+   "kicker": "São Paulo",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Gabaritos, análise da prova e mais; saiba tudo sobre o 2º dia do Enem",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Carlo Ancelotti é direto e rebate críticas de Romário",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Maiores data centers dos Estados Unidos já emitem tanto carbono quanto países inteiros",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "PM usa blindados e retroescavadeiras em operação na Maré contra o TCP",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Comerciante paga mais de R$ 100 em 4,7 kg de tomates no TO",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Enem 2026: veja quando sai o gabarito oficial e o resultado das provas",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Criminalizar o sionismo é inconstitucional",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Disputa no Senado: Moraes rejeita pedido de Bolsonaro para receber Marinho e Tereza Cristina",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Trump diz que não se importaria se executivo voltasse a dirigir companhia",
+   "kicker": "Nvidia",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Cotada na Esplanada e no STF, Simone Tebet recebe sondagens",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Papa Leão XIV é atingido no rosto por terço durante despedida do Peru; veja",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Ronaldo LemosBrasil não tem plano B",
+   "kicker": "ciberataque",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "GTA 6 chega esta semana: TecMundo terá lives diárias até a Black Friday",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "CR7 e Cristianinho: relembre pais e filhos que fizeram história no futebol mundial",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Como opera a indústria de exércitos de mercenários e quanto eles ganham",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Gilmar diz que trocas de delegados ocorrem todo dia e endossa fala de Lula para atacar Lava Jato",
+   "kicker": "Polícia Federal",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Gabarito extraoficial do Enem 2026: confira as respostas das provas do 1º e do 2º dia",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Restrição gera custo político e risco de sanções ao Brasil",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Terras-raras, espionagem e chips: os temas que vão marcar cúpula entre Trump e Xi",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "PM do Bope leva tiro na cabeça e é salvo por capacete durante ação em PE",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "O nó das polícias municipais",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "FBI recebe roteador e equipamentos suspeitos de terem causado falha no controle aéreo dos EUA",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Canadá anuncia aporte de US$ 400 mi em fundo de proteção de florestas",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "O inquérito das fake news no Supremo nunca foi necessário",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Enem: 2º dia aborda temas como carga tributária, apps de relacionamento e preservação do pirarucu",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-16",
+   "group": "sample"
+  },
+  {
+   "headline": "Incerteza fiscal e cenário global: entenda o que levou o dólar ao maior patamar em 19 meses",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar chega a bater R$ 5,81 com expectativa de votação do 'plano Moretti'; Bolsa apresenta alta",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar salta e fecha em R$ 5,77 com temor fiscal; bolsa cai e juros sobem",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar fecha em R$ 5,77, maior valor desde abril de 2025, em meio a incertezas sobre ajuste fiscal",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar não dará trégua até ajuste fiscal consistente",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Insatisfação com ajuste faz dólar ter maior valor desde junho de 2025; bolsa cai após tombo do Banco do Brasil",
+   "kicker": "Contas públicas",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Insatisfação com ajuste fiscal faz dólar ter o maior valor em 1 ano e meio",
+   "kicker": "Mercado financeiro 📈",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar se aproxima de R$ 5,80 em meio a cenário externo negativo e incerteza sobre ajuste fiscal",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar vai a R$ 5,65, maior valor desde junho de 2025, e Bolsa cai com insatisfação com 'plano Moretti'",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar vai a R$ 5,79 com temor fiscal; Ibovespa perde 2% e juros saltam",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar dispara com insatisfação por ajuste fiscal e chega a R$ 5,79, maior valor desde abril de 2025",
+   "kicker": "Economia",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Com ajuste fiscal no radar, dólar fecha em R$ 5,78",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar atinge R$ 5,78, e Bolsa cai com política fiscal no radar",
+   "kicker": "moeda americana",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar ronda estabilidade ante real com votação do pacote de ajuste fiscal no radar",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Após proposta de ajuste fiscal, dólar fecha em queda e Ibovespa sobe",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Ibovespa e dólar sobem com pauta fiscal em foco",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar sobe ante real e atinge R$5,70 de olho em política fiscal e exterior",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Ruído fiscal no governo eleva incerteza e acelera deterioração do câmbio",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Após dólar disparar e bolsa cair, Alckmin diz que não há razão para mercado oscilar após pacote fiscal",
+   "kicker": "Economia",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar sobe e fecha a R$ 5,78 com ajuste fiscal no radar; Ibovespa encerra em alta",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar vai a R$ 5,65, maior valor desde junho de 2025, e Bolsa cai com insatisfação com plano fiscal",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar dispara e chega a R$5,65 em meio a insatisfação com pacote fiscal",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar atinge R$ 5,79, e Bolsa cai com política fiscal no radar",
+   "kicker": "moeda americana",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar dispara e fecha em R$ 5,77 em meio a dúvidas sobre pacote fiscal",
+   "kicker": "Economia",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar fecha em R$ 5,77 em meio a dúvidas sobre ajuste; Ibovespa cai",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar supera R$ 5,75, e Bolsa cai com política fiscal no radar",
+   "kicker": "moeda americana",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Após bater R$ 5,81, dólar passa a cair com ajuste fiscal no foco; Bolsa sobe",
+   "kicker": "Mercado financeiro 📈",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar vai a R$ 5,65, maior valor desde junho do ano passado, com insatisfação com plano fiscal; Bolsa cai",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar dispara com insatisfação por ajuste fiscal e chega a R$ 5,78, maior valor desde abril de 2025",
+   "kicker": "Economia",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar fecha em R$ 5,77, maior valor desde abril de 2025, com incerteza sobre ajuste fiscal",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar supera R$ 5,75, e Bolsa recua com política fiscal de Lula no radar",
+   "kicker": "moeda americana",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Moeda volta a subir, com ajuste fiscal no foco; Bolsa avança",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar fecha em R$ 5,78 com impasse sobre ajuste fiscal no Senado",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar dispara e vai a R$ 5,80 na expectativa de ajuste fiscal",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar recua com o plano de ajuste fiscal do 4º mandato de Lula no radar; Bolsa sobe",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Ibovespa avança e dólar recua com expectativa de ajuste fiscal; Petrobras desaba 3%",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar cai com  'plano Moretti' no radar; Bolsa avança com temporada de balanços",
+   "kicker": "Estado das Contas",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Insatisfação com ajuste fiscal faz dólar ter maior valor em 1 ano e meio",
+   "kicker": "Mercado financeiro 📈",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar vai a R$ 5,65, no maior valor em 17 meses, com frustração sobre ajuste fiscal do governo",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar sobe em meio à desconfiança do ajuste fiscal; Ibovespa avança",
+   "kicker": "Economia",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar fecha em R$ 5,77 em meio a dúvidas sobre pacote fiscal; Ibovespa cai",
+   "kicker": "Economia",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar chega a R$ 5,76 com insatisfação por ajuste fiscal; Ibovespa cai",
+   "kicker": "Economia",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar dispara e chega a R$ 5,77 com insatisfação por ajuste fiscal; Ibovespa cai",
+   "kicker": "Mercado financeiro",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar opera em alta e bate R$ 5,81 com balanço da Nvidia e ajuste fiscal no foco",
+   "kicker": "Mercado financeiro 📈",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar fecha em R$ 5,78 com impasse fiscal no Senado e indefinição sobre equipe econômica",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar sobe e fecha a R$ 5,78 com ajuste fiscal no radar; Ibovespa avança",
+   "kicker": "Economia",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar cai a R$ 5,56 com espera de ajuste; Bolsa sobe",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar fecha a R$ 5,78, e Bolsa perde força com incertezas sobre ajuste fiscal e queda em NY",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Ibovespa avança e dólar recua com expectativa de ajuste fiscal; Petrobras perde força",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar dispara e supera R$ 5,75; Bolsa cai e juros saltam com temor fiscal",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar abre em queda um dia após disparar com pauta fiscal no Brasil",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar alcança R$ 5,81 na máxima; Bolsa sobe 1% com política fiscal em foco",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar recua com plano de ajuste fiscal do 4º mandato no radar; Bolsa sobe",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar cai com plano fiscal no radar; Bolsa avança com temporada de balanços",
+   "kicker": "Estado das Contas",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar opera a R$ 5,65 de olho em ajuste fiscal de até R$ 60 bilhões",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar abre em queda, a R$ 5,64, após aprovação do ajuste fiscal no Senado",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar fecha em queda ante real com correção e plano fiscal do governo no foco",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar abre em queda com pauta fiscal no radar do mercado",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar recua ante real com correção e de olho em plano fiscal do governo",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Alckmin defende ajuste fiscal e diz que não há razão para alta do dólar",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Ibovespa fecha em queda pressionado por BB, com balanços e fiscal no radar",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Ibovespa fecha em alta, mas reduz fôlego com receios sobre fiscal e equipe de Lula",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Câmbio: Dólar recua com anúncio de pacote fiscal de R$ 60 bilhões",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Bolsa sobe 0,42% com expectativa de ajuste fiscal. Dólar fecha a R$ 5,56",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar supera R$ 5,70, e Bolsa recua com a política fiscal de Lula no radar",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Incertezas sobre a política fiscal abalam o mercado; EUA restringem chips de IA ao Brasil",
+   "kicker": "Resumão diário do JN",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Ibovespa e dólar sobem com pacote fiscal e dados do Brasil e EUA no radar",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar opera a R$ 5,63 após aprovação do ajuste fiscal no Senado",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Juros futuros têm leve alta após pacote fiscal e varejo acima do esperado",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Câmbio: Dólar sobe com incerteza fiscal e fecha a R$ 5,78",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar opera a R$ 5,65 após aprovação do ajuste fiscal no Senado",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar opera estável ante real com votação do pacote de ajuste fiscal no radar",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar abre perto da estabilidade com aprovação de ajuste fiscal no radar",
+   "kicker": "Governo Lula",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Ibovespa: Bolsa brasileira sobe com ajuste fiscal e alívio no exterior",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar recua apesar de ajuste considerado insuficiente",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Câmbio: Dólar dispara com risco fiscal e fecha a R$ 5,78",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar abre a R$ 5,57 de olho em ajuste fiscal de até R$ 60 bilhões",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Ibovespa: Bolsa avança, mas fiscal limita recuperação",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar opera a R$ 5,60 de olho em ajuste fiscal de até R$ 60 bilhões",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  },
+  {
+   "headline": "Dólar supera R$ 5,70 e Ibovespa cai com pauta fiscal em foco",
+   "kicker": "",
+   "opinion": false,
+   "date": "2026-11-14",
+   "group": "market"
+  }
+ ]
+}

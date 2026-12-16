@@ -1,0 +1,6 @@
+playwright==1.63.0
+awslambdaric==4.1.0
+requests>=2.32,<3
+boto3>=1.40,<2
+selectolax>=0.3.21,<1
+pyarrow>=17,<22

@@ -1,0 +1,6 @@
+# The site is public on pulsodacapa.com.br (25 Nov). The pages.dev addresses serve the
+# same files, so they stay out of search results; the canonical link points to the domain.
+https://pulsodacapa.pages.dev/*
+  X-Robots-Tag: noindex
+https://:deployment.pulsodacapa.pages.dev/*
+  X-Robots-Tag: noindex

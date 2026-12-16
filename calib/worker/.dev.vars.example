@@ -1,0 +1,5 @@
+# The site runs on Cloudflare Pages; its local secrets live in calib/pages/.dev.vars.
+# These values are kept for the legacy Worker and the shared API handler.
+# In production, set both with: npx wrangler secret put NAME
+ADMIN_TOKEN=change-me
+IP_SALT=change-me
