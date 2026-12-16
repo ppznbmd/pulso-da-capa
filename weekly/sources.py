@@ -19,7 +19,9 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BUCKET = os.environ.get("BUCKET", "pulso-da-capa-data-ACCOUNT_ID")
+from tools.bucket import data_bucket  # noqa: E402
+
+BUCKET = data_bucket()
 REGION = os.environ.get("AWS_REGION", "sa-east-1")
 
 

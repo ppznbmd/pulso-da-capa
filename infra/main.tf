@@ -4,8 +4,9 @@ terraform {
   required_providers {
     aws = { source = "hashicorp/aws", version = "~> 6.0" }
   }
+  # The state bucket's name comes from infra/backend.hcl (git-ignored):
+  #   terraform init -backend-config=backend.hcl   (see backend.hcl.example)
   backend "s3" {
-    bucket       = "pulso-da-capa-tfstate-ACCOUNT_ID"
     key          = "main/terraform.tfstate"
     region       = "sa-east-1"
     use_lockfile = true

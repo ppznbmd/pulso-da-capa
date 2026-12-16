@@ -17,10 +17,10 @@ class SinkUploadTest(unittest.TestCase):
         path.write_bytes(b"x")
         sink = Sink(root, upload=True)
         sink.written = [(path, "copies/week=2026-10-19/v=1/copies.parquet")]
-        with mock.patch("boto3.client") as client:
+        with mock.patch("boto3.client") as client, mock.patch("weekly.sources.BUCKET", "pulso-da-capa-data-test"):
             sink.flush_to_bucket()
         args = client.return_value.upload_file.call_args
-        self.assertEqual(args.args[1], "pulso-da-capa-data-ACCOUNT_ID")
+        self.assertEqual(args.args[1], "pulso-da-capa-data-test")
         self.assertEqual(args.args[2], "gold/copies/week=2026-10-19/v=1/copies.parquet")
 
     def test_without_upload_nothing_leaves_the_disk(self):

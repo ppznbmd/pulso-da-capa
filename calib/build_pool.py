@@ -43,7 +43,13 @@ import build
 ROOT = build.ROOT
 ENV_FILE = ROOT / "calib/.env"
 DEFAULT_URL = "https://pulso-leitura.pages.dev"
-BUCKET = os.environ.get("BUCKET", "pulso-da-capa-data-ACCOUNT_ID")
+import sys  # noqa: E402
+
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from tools.bucket import data_bucket  # noqa: E402
+
+BUCKET = data_bucket()
 LABELS_PREFIX = "silver/labels/model=deepseek-flash/"
 DEFAULT_CODEBOOK = "pulso-da-capa-5"
 # Items per POST; D1 runs them in batches of 100 statements.

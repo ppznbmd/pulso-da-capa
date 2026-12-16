@@ -44,7 +44,9 @@ from slots.common import check_layout, parse, rule_version  # noqa: E402
 CACHE = ROOT / "cache"
 OUT = Path(os.environ.get("SLOTS_OUT", ROOT / "out"))
 PORTALS_FILE = ROOT / "config" / "portals.json"
-BUCKET = "pulso-da-capa-data-ACCOUNT_ID"
+from tools.bucket import data_bucket  # noqa: E402
+
+BUCKET = data_bucket()
 REGION = "sa-east-1"
 
 # Collection grid: first copy kept, and the hour the cadence changed from 20

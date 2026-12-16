@@ -8,13 +8,18 @@ screenshots: one every 3 hours, per device.
 """
 
 import argparse
+import sys
+from pathlib import Path
 import datetime as dt
 import json
 from concurrent.futures import ThreadPoolExecutor
 
 import boto3
 
-BUCKET = "pulso-da-capa-data-ACCOUNT_ID"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools.bucket import data_bucket  # noqa: E402
+
+BUCKET = data_bucket()
 REGION = "sa-east-1"
 COLLECTION_START = dt.datetime(2026, 10, 19, 19, 0, tzinfo=dt.timezone.utc)
 HOURLY_FROM = dt.datetime(2026, 10, 20, 3, 0, tzinfo=dt.timezone.utc)

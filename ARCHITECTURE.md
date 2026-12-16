@@ -191,5 +191,13 @@ uv run --with "playwright,selectolax,requests" python tools/review.py g1
 python3 -m http.server 8778 --directory site
 ```
 
-The bucket name in the code ends in `ACCOUNT_ID`: set the `BUCKET` environment
-variable, or replace it, to run against your own account.
+The account's names stay out of the repository. Before running anything
+against AWS, create three git-ignored files from their examples:
+
+| File | From | Holds |
+|---|---|---|
+| `config/local.json` | `config/local.example.json` | the data bucket's name (or set `BUCKET`) |
+| `infra/backend.hcl` | `infra/backend.hcl.example` | the Terraform state bucket |
+| `infra/terraform.tfvars` | `infra/terraform.tfvars.example` | the alert e-mail and the collection switch |
+
+Then `cd infra && terraform init -backend-config=backend.hcl`.

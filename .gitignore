@@ -20,3 +20,11 @@ calib/.screens/
 calib/pages/.dev.vars
 calib/pages/.wrangler/
 calib/pages/node_modules/
+
+# Local settings that name the AWS account or this machine
+config/local.json
+infra/backend.hcl
+infra/terraform.tfvars
+.claude/launch.json
+.claude/settings.local.json
+.codex/hooks.json

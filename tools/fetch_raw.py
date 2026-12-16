@@ -18,7 +18,10 @@ from pathlib import Path
 
 import boto3
 
-BUCKET = "pulso-da-capa-data-ACCOUNT_ID"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools.bucket import data_bucket  # noqa: E402
+
+BUCKET = data_bucket()
 REGION = "sa-east-1"
 PREFIXES = ("raw", "rendered", "shots")
 CACHE = Path(__file__).resolve().parent.parent / "cache"
