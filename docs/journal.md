@@ -219,3 +219,11 @@ addresses, so search engines index the domain alone.
 - Visits are counted with Cloudflare Web Analytics, a cookie-less beacon. The
   edge counters were mostly crawlers and scanners (one made 2,451 requests in
   a day), so they say nothing about readers.
+- **The event judge stays on Jev 1.14** (17 Dec). Jev 1.16 came out on 16 Dec
+  with a guaranteed 24-month life. Replaying the 2,280 stored pairs of 12 days
+  on it (US$ 0.05, one run): same choice on 83%, and it fixes both known
+  errors (the Datafolha facts in the Real Time poll, 0.80 → 0.01; AtlasIntel,
+  0.70 → 0.33), but it adds new joins (debate strategy with "STF aguarda
+  virada", 0.88; public-accounts promises with election day, which went from 5
+  to 13 facts). Those sit above any cut-off, so moving needs criteria rewritten
+  for 1.16 and a new hand check, to be done when 1.14 gets a retirement notice.
