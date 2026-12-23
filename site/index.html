@@ -748,6 +748,7 @@ footer.page p { margin: 0; }
           eh: IDS.map((id) => s.eh[id] || 0),
           trails: IDS.map((id) => s.trails[id] || zeros()),
         })),
+        facts: doc.facts ? doc.facts.map((f) => ({ ...f, themeLabel: themeLabel(f.theme) })) : null,
         // The day blocks are the week's numbers cut at the day and the hour.
         days: (doc.days || []).map((d) => ({
           date: d.date, weekday: d.weekday, partial: d.partial, reason: d.partial_reason,
@@ -1000,9 +1001,11 @@ footer.page p { margin: 0; }
         <div class="hv">${hrs(s.tot)} h</div></li>`;
     }).join("");
   }
+  // One row per fact since the week of 21 Dec; the weeks frozen before it carry no
+  // facts and keep one row per link, as they were published.
   function drawStories() {
-    const st = W[week].stories;
-    $("stories").innerHTML = storyItems(storiesAll ? st : st.slice(0, 5));
+    const facts = W[week].facts, st = facts || W[week].stories, lim = storiesAll ? st.length : 5;
+    $("stories").innerHTML = facts ? factRows(facts, lim, true) : storyItems(st.slice(0, lim));
     const b = $("storiesMore"); b.hidden = st.length <= 5; b.textContent = storiesAll ? "Só as cinco primeiras" : `Todas as ${st.length} notícias`;
   }
 
@@ -1059,7 +1062,7 @@ footer.page p { margin: 0; }
 
   // The day's list grouped by fact (8 Nov): one row per fact, each portal's
   // headline as it ran behind a click. A fact of one headline is that headline.
-  function factRows(facts, lim) {
+  function factRows(facts, lim, linked) {
     const toneWords = [["neg", "negativa"], ["neu", "neutra"], ["pos", "positiva"]];
     return facts.filter((f) => f.hours > 0).slice(0, lim).map((f, i) => {
       const firm = f.tone.neg + f.tone.neu + f.tone.pos;
@@ -1073,13 +1076,15 @@ footer.page p { margin: 0; }
         mix = ` style="--mix:linear-gradient(${parts.map(([k]) => { const a = at; at += f.tone[k] / firm * 100; return `var(--${k}) ${a.toFixed(1)}% ${at.toFixed(1)}%`; }).join(", ")})"`;
       }
       const one = f.headlines.length === 1 ? f.headlines[0] : null;
-      const names = [...new Set(f.headlines.map((h) => h.name))];
+      const who = linked
+        ? f.portals.filter((p) => p.hours > 0).map((p) => `<a href="#portal=${esc(p.id)}">${esc(p.name)}</a>`).join(", ")
+        : [...new Set(f.headlines.map((h) => h.name))].map(esc).join(", ");
       const title = one ? headline({ url: one.url, t: one.t }) : esc(f.t);
       const how = one ? "" : `<details class="how"><summary>Como cada portal noticiou (${f.headlines.length})</summary><ul>${f.headlines.map((h) => {
         const k = toneOf(h.tone);
         return `<li data-tone="${k}"><span class="pn">${esc(h.name)}</span><span class="ph">${headline({ url: h.url, t: h.t })}<span class="sr"> (${TONE[k]})</span></span><span class="pv">${hrs(h.hours)} h</span></li>`;
       }).join("")}</ul></details>`;
-      return `<li data-tone="${key}"${mix}><span class="rk">${i + 1}</span><div><div class="hd">${title}</div><div class="tn"><b>${esc(word)}</b><span>${esc(f.themeLabel || "")}</span><span>${names.map(esc).join(", ")}</span></div>${how}</div><div class="hv">${hrs(f.hours)} h</div></li>`;
+      return `<li data-tone="${key}"${mix}><span class="rk">${i + 1}</span><div><div class="hd">${title}</div><div class="tn"><b>${esc(word)}</b><span>${esc(f.themeLabel || "")}</span><span>${who}</span></div>${how}</div><div class="hv">${hrs(f.hours)} h</div></li>`;
     }).join("");
   }
 

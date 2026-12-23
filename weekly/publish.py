@@ -195,7 +195,25 @@ def validate(data: dict) -> list[str]:
     for row in data["portals"]:
         if row["neg_share"] is not None and not 0 <= row["neg_share"] <= 1:
             problems.append(f"{row['id']}: neg_share {row['neg_share']} outside 0..1")
+    problems += fact_problems("week", data, set(portal_ids))
     problems += validate_days(data)
+    return problems
+
+
+def fact_problems(where: str, block: dict, portal_ids: set[str]) -> list[str]:
+    """The facts of a day or of the week reorganise its hours, they never add any."""
+    problems = []
+    facts = block.get("facts") or []
+    total = block["totals"]["gov_weighted_hours"]
+    listed = sum(fact["hours"] for fact in facts)
+    # Each fact is rounded on its own, so the slack grows with the list.
+    if listed > total + max(0.5, 0.05 * len(facts) + 0.1):
+        problems.append(f"{where}: facts add to {listed:.1f}, more than its {total}")
+    for fact in facts:
+        if abs(sum(h["hours"] for h in fact["headlines"]) - fact["hours"]) > max(0.3, 0.05 * len(fact["headlines"]) + 0.1):
+            problems.append(f"{where}: the headlines of {fact['t']!r} do not add to the fact")
+        if {h["portal"] for h in fact["headlines"]} - portal_ids:
+            problems.append(f"{where}: {fact['t']!r} carries a portal outside the week")
     return problems
 
 
@@ -256,15 +274,7 @@ def validate_days(data: dict) -> list[str]:
         for row in day["portals"]:
             if row["id"] not in portal_ids:
                 problems.append(f"day {name}: portal {row['id']} is not in the week's portals")
-        listed = sum(fact["hours"] for fact in day.get("facts") or [])
-        if listed > day["totals"]["gov_weighted_hours"] + 0.5:
-            problems.append(f"day {name}: facts add to {listed:.1f}, more than the day's "
-                            f"{day['totals']['gov_weighted_hours']}")
-        for fact in day.get("facts") or []:
-            if abs(sum(h["hours"] for h in fact["headlines"]) - fact["hours"]) > 0.3:
-                problems.append(f"day {name}: the headlines of {fact['t']!r} do not add to the fact")
-            if {h["portal"] for h in fact["headlines"]} - portal_ids:
-                problems.append(f"day {name}: {fact['t']!r} carries a portal outside the week")
+        problems += fact_problems(f"day {name}", day, portal_ids)
         for story in day["stories"]:
             heaviest = max(story["eh"].values(), default=0)
             if heaviest > HOURS_PER_DAY + 0.1:
