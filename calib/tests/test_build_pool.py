@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import sys
 from pathlib import Path
 
@@ -155,8 +156,52 @@ def test_refresh_writes_only_new_and_changed_items():
     assert again["changed"] == 0 and len(panel.posts) == 1
 
 
+def test_refresh_adds_only_the_days_the_panel_draws():
+    old = row("Receita Federal abre consulta ao lote residual de restituição", date="2026-12-01")
+    days = [row("Governo anuncia novo programa de crédito para pequenas empresas", date="2026-12-21"),
+            row("Ministério da Saúde amplia vacinação contra a gripe em todo o país", date="2026-12-22")]
+    panel = FakePanel([])
+    result = build_pool.refresh([old, *days], panel, {}, log=lambda *_: None)
+    assert set(panel.items) == {build.dedup_key(r) for r in days}
+    assert result["dates"] == ["2026-12-21", "2026-12-22"]
+
+
 def test_refresh_dry_run_writes_nothing():
     panel = FakePanel([])
     result = build_pool.refresh([row("Lula sanciona lei que amplia a faixa de isenção do IR")],
                                 panel, {}, dry_run=True, log=lambda *_: None)
     assert result["changed"] == 1 and panel.posts == []
+
+
+class FakeS3:
+    """A bucket with one label file per key."""
+
+    def __init__(self, files: dict[str, bytes]) -> None:
+        self.files = files
+
+    def get_paginator(self, _name: str) -> "FakeS3":
+        return self
+
+    def paginate(self, Bucket: str, Prefix: str):
+        yield {"Contents": [{"Key": key} for key in self.files if key.startswith(Prefix)]}
+
+    def get_object(self, Bucket: str, Key: str) -> dict:
+        return {"Body": io.BytesIO(self.files[Key])}
+
+
+def label_file(codebook: str, date: str) -> tuple[str, bytes]:
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    out = io.BytesIO()
+    pq.write_table(pa.Table.from_pylist([{"codebook_version": codebook, "date": date}]), out)
+    return f"{build_pool.LABELS_PREFIX}codebook={codebook}/date={date}/labels.parquet", out.getvalue()
+
+
+def test_bucket_labels_ignores_a_codebook_under_test() -> None:
+    s3 = FakeS3(dict([label_file(build_pool.CODEBOOK, "2026-12-21"),
+                      label_file(build_pool.CODEBOOK, "2026-12-22"),
+                      label_file("pulso-da-capa-99", "2026-11-18")]))
+    rows = build_pool.bucket_labels(s3, bucket="test")
+    assert [r["date"] for r in rows] == ["2026-12-21", "2026-12-22"]
+    assert {r["codebook_version"] for r in rows} == {build_pool.CODEBOOK}

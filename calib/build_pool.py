@@ -33,7 +33,6 @@ import difflib
 import io
 import json
 import os
-import re
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -47,11 +46,13 @@ import sys  # noqa: E402
 
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+from articles.labeler import CODEBOOK  # noqa: E402
 from tools.bucket import data_bucket  # noqa: E402
 
 BUCKET = data_bucket()
 LABELS_PREFIX = "silver/labels/model=deepseek-flash/"
-DEFAULT_CODEBOOK = "pulso-da-capa-5"
+# The panel draws from its two most recent dates (RECENT_DATES in worker/src/index.js).
+DRAW_DAYS = 2
 # Items per POST; D1 runs them in batches of 100 statements.
 PUSH_CHUNK = 500
 # The codebook of a label written before pool items carried their own codebook.
@@ -69,7 +70,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--labels", default=build.DEFAULT_LABELS,
                         help="glob for local labels parquet files")
     parser.add_argument("--bucket", action="store_true",
-                        help="read the labels of the newest codebook from the data bucket")
+                        help="read the labels of the production codebook from the data bucket")
     parser.add_argument("--url", help="panel URL (default: CALIB_URL or the live URL)")
     parser.add_argument("--dry-run", action="store_true",
                         help="print the counts and write nothing")
@@ -119,7 +120,8 @@ def best_match(headline: str, heads: list[dict]) -> dict | None:
 
 
 def merge_pool(clusters: list[dict], existing: dict[str, dict], portal_names: dict[str, str],
-               codebook: str) -> tuple[list[dict], collections.Counter]:
+               codebook: str, add_dates: set[str] | None = None,
+               ) -> tuple[list[dict], collections.Counter]:
     """Merge the current label clusters into the pool, one drawable item per story.
 
     Nothing is removed: an item leaves the draw (`active: false`, with the reason
@@ -130,7 +132,8 @@ def merge_pool(clusters: list[dict], existing: dict[str, dict], portal_names: di
       a duplicate) or a variant of the story came back with another tone.
     - A new cluster is a new item only when it is not the same story as one
       already in the draw. When it is, it joins that item; if the two tones
-      differ, the story leaves the draw.
+      differ, the story leaves the draw. With `add_dates`, a new item of any
+      other date is left out: the panel would never draw it.
     - A pool item whose own headline is no longer eligible joins the story it
       reports, if one is in the draw, and that item lists it in `same_story` so
       whoever rated it is not asked the story again. Otherwise it leaves the draw
@@ -173,6 +176,8 @@ def merge_pool(clusters: list[dict], existing: dict[str, dict], portal_names: di
             counts["merged"] += 1
             if match["classifier"] != item["classifier"]:
                 match["conflict"] = True
+            continue
+        if add_dates is not None and item["date"] not in add_dates:
             continue
         heads.append(activate({**item, "codebook": codebook}))
         counts["added"] += 1
@@ -218,21 +223,25 @@ def eligible(rows: list[dict]) -> list[dict]:
     ]
 
 
-def bucket_labels(s3=None, bucket: str = BUCKET) -> list[dict]:
-    """Every label row of the newest codebook in `silver/labels/`."""
-    import boto3
+def bucket_labels(s3=None, bucket: str = BUCKET, codebook: str = CODEBOOK) -> list[dict]:
+    """Every label row of the production codebook in `silver/labels/`.
+
+    The codebook is the labeler's own, never the highest number in the bucket: a
+    codebook under test writes its labels beside the ones in production.
+    """
     import pyarrow.parquet as pq
 
-    s3 = s3 or boto3.client("s3")
+    if s3 is None:
+        import boto3
+        s3 = boto3.client("s3")
+    prefix = f"{LABELS_PREFIX}codebook={codebook}/"
     keys = [obj["Key"]
-            for page in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=LABELS_PREFIX)
+            for page in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefix)
             for obj in page.get("Contents", []) if obj["Key"].endswith("/labels.parquet")]
-    found = {m.group(1) for key in keys if (m := re.search(r"codebook=(pulso-da-capa-(\d+))/", key))}
-    if not found:
-        raise RuntimeError(f"no label files under s3://{bucket}/{LABELS_PREFIX}")
-    codebook = max(found, key=lambda name: int(name.rsplit("-", 1)[1]))
+    if not keys:
+        raise RuntimeError(f"no label files under s3://{bucket}/{prefix}")
     rows: list[dict] = []
-    for key in sorted(k for k in keys if f"codebook={codebook}/" in k):
+    for key in sorted(keys):
         body = s3.get_object(Bucket=bucket, Key=key)["Body"].read()
         rows.extend(pq.read_table(io.BytesIO(body)).to_pylist())
     return rows
@@ -273,10 +282,12 @@ def refresh(rows: list[dict], panel: Panel | None, portal_names: dict[str, str],
     after the write (the panel's own answer, not a local estimate).
     """
     rows = eligible(rows)
-    codebook = (rows[0].get("codebook_version") if rows else None) or DEFAULT_CODEBOOK
+    codebook = (rows[0].get("codebook_version") if rows else None) or CODEBOOK
     current = panel.get() if panel else {"items": []}
     existing = {item["id"]: item for item in current.get("items", [])}
-    merged, counts = merge_pool(build.cluster_rows(rows), existing, portal_names, codebook)
+    # The panel reads the whole pool on every request, so days it missed are not added.
+    add_dates = set(sorted({row["date"] for row in rows})[-DRAW_DAYS:])
+    merged, counts = merge_pool(build.cluster_rows(rows), existing, portal_names, codebook, add_dates)
     changed = [item for item in merged if existing.get(item["id"]) != item]
 
     active = [item for item in merged if item["active"]]

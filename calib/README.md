@@ -100,9 +100,10 @@ summary and export; `publicItem()` strips it before the API response.
   Worker use the same database, the same admin token and the same IP salt.
 - **The pool is in D1**, refreshed every morning by the daily Lambda
   (`tools/lambda_run.py`, after the page deploy): it lists
-  `silver/labels/model=deepseek-flash/`, takes the newest codebook, merges its
-  labels into the pool with `build_pool.refresh()` and posts the items that
-  changed to `POST /api/admin/pool` with the admin token from Parameter Store
+  `silver/labels/model=deepseek-flash/`, takes the codebook in production
+  (`CODEBOOK` in `articles/labeler.py`), merges its labels into the pool with
+  `build_pool.refresh()`, adding new items only for the two most recent days,
+  and posts the items that changed to `POST /api/admin/pool` with the admin token from Parameter Store
   `/pulso-da-capa/leitura` (`{"admin_token": ..., "url": ...}`). A failure there
   fails the run (and its alarm) after the page is out.
 - **`worker/src/pool.generated.js`** is the frozen seed of 19–21 Oct; nothing

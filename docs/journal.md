@@ -243,3 +243,9 @@ addresses, so search engines index the domain alone.
   judging pairs across days was left out until the floor proves too low.
 - Both start with the week of 21 Dec; the weeks frozen before it stay as they
   were published.
+- **The calibration panel reads the production codebook** (23 Dec). It took the
+  highest number in the bucket, so the two test days of codebook 6 held it on
+  17 and 18 Nov for five weeks. It now takes the labeler's own codebook. New
+  items come only from the two days it draws from: adding every missed day
+  would have grown the pool from 2,990 to about 5,200 headlines, all read on
+  each request.
