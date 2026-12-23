@@ -25,6 +25,13 @@ the ads stay out: the menu and the login links are what leaked into the list
 when this portal used the generic rule ("Leia as regras de uso", "Cadastre-se",
 "PRODUTOS" as slots 1 and 2).
 
+A link holds more than the headline: a kicker ("EXCLUSIVO", a columnist's name),
+the title and, on the hero, a standfirst, plus a hidden "Seção" for screen
+readers. Version 2 read the whole link as one string and glued them
+("EXCLUSIVOLula convida..."). The title is now the headline and the kicker goes
+to its own field; the standfirst and the hidden text are dropped, as on the other
+portals, where only the headline and the kicker are read.
+
 Two limits to keep in mind. A card that carries only a video player and no link
 (for example "Veja os gols da 31ª rodada") has no URL to join on, so it is not a
 row. And the shared cap of 10 secondary rows per copy can cut a bullet that is
@@ -38,7 +45,7 @@ from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
 from .common import Slot, anchor_ordinal, canonical_url
 
-RULE_VERSION = "2"
+RULE_VERSION = "3"
 SOURCE = "raw"
 RULE_SUMMARY = (
     "Section by section: hero (main), then the three grid columns interleaved by "
@@ -50,6 +57,9 @@ BASE = "https://www.uol.com.br/"
 SECTIONS = "section.orderSections__section"
 COLUMNS = ("One", "Two", "Three")
 SKIP_CLASSES = ("cardProducts", "advertisementArea", "cardAd")
+# The columnist cards title their headline without the shared `title__element`.
+TITLE_SELECTOR = ".title__element, [class$='__title'], [class*='__title ']"
+KICKER_SELECTOR = ".kicker"
 
 
 def _text(node) -> str | None:
@@ -64,6 +74,19 @@ def _blocked(node) -> bool:
         if any(cls.startswith(token) for token in SKIP_CLASSES):
             return True
     return False
+
+
+def _headline(a) -> tuple[str | None, str | None]:
+    """The link's headline and kicker, each from its own element.
+
+    A link with no title element keeps its whole text, so a new card template
+    still gives a row.
+    """
+    kicker = _text(a.css_first(KICKER_SELECTOR))
+    title = _text(a.css_first(TITLE_SELECTOR))
+    if title is None:
+        return _text(a), None
+    return title, kicker
 
 
 def _link(article):
@@ -85,15 +108,14 @@ def _link(article):
             continue
         if len(text) > best_len:
             best, best_len = a, len(text)
-    if best is None:
-        return None, None
-    return best, _text(best)
+    return best
 
 
 def _story(article, tree, block: str, kind: str = "main") -> Slot | None:
-    a, headline = _link(article)
+    a = _link(article)
     if a is None:
         return None
+    headline, kicker = _headline(a)
     url = canonical_url(a.attributes.get("href") or "", BASE)
     if not url:
         return None
@@ -101,7 +123,7 @@ def _story(article, tree, block: str, kind: str = "main") -> Slot | None:
         slot=0,
         url=url,
         headline=headline,
-        kicker=None,
+        kicker=kicker,
         block=block,
         kind=kind,
         extra={"anchor_index": anchor_ordinal(tree, BASE, a)},
@@ -125,15 +147,15 @@ def _bullets(article, tree, block: str) -> list[Slot]:
     for aside in _related_asides(article):
         for a in aside.css("a[href]"):
             url = canonical_url(a.attributes.get("href") or "", BASE)
-            headline = _text(a)
-            if not url or not headline or len(headline) < 15:
+            if not url or len(_text(a) or "") < 15:
                 continue
+            headline, kicker = _headline(a)
             rows.append(
                 Slot(
                     slot=0,
                     url=url,
                     headline=headline,
-                    kicker=None,
+                    kicker=kicker,
                     block=block,
                     kind="secondary",
                     extra={"anchor_index": anchor_ordinal(tree, BASE, a)},
