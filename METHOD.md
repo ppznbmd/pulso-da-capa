@@ -60,6 +60,10 @@ A row is one of:
 | Editorial | An opinion row signed by the paper |
 | Column | An opinion row signed by a columnist |
 
+A row keeps the headline and, apart from it, the kicker (the word or name printed
+above it). A standfirst, the line of text under a big headline, is not kept: only
+some portals print one, and the label reads the same two pieces everywhere.
+
 Side columns ordered by audience ("Mais lidas"), weather, podcasts, games and
 sponsored items are stored with their block name but never counted. A story
 that appears twice on one page counts once, at the appearance that weighs
@@ -199,6 +203,14 @@ debate, a vote, an agreement) published the same day, but keeps consequences
 and new developments apart. Each joined fact gets a sentence written by us;
 its hours are always counted from the copies of its headlines, so a fact adds
 up with its day.
+
+The week's list of most exposed stories uses the same facts, followed from one
+day to the next through the links that stayed on the homepages. Two days' facts
+are one when the links they share carried at least a third of the hours of either
+one. Two facts judged apart on the same day stay apart, and a fact that joined
+another does not bring others with it. The sentence is the one of the day with
+the most hours. No model is asked in this step, so a fact whose portals all
+changed links overnight can still appear twice.
 
 Matching is a floor. The page says where a fact was found, never where it was
 absent.

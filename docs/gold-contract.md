@@ -221,6 +221,15 @@ One frozen file the page reads. Field names follow `mock/index.html` where the m
     "portals": {"g1": {"headline": "…", "kicker": "…", "first": "…", "last": "…", "max_rank": 1},
                 "folha": {"headline": "…", "kicker": null, "first": "…", "last": "…", "max_rank": 3}}
   }],
+  "facts": [{                                // the week's list by fact; absent in weeks frozen before 21 Dec
+    "id": "2026-12-21-e01",                  // the id of its largest day fact, null for a headline in no fact
+    "t": "Lula acerta com MDB três ministérios", "own": true,   // own = our sentence, else the headline itself
+    "theme": "congress and politics", "hours": 82.3, "days": ["2026-12-21", "2026-12-22"],
+    "tone": {"neg": 0.0, "neu": 79.3, "pos": 3.0}, "inconclusive_hours": 0.0,
+    "portals": [{"id": "oglobo", "name": "O Globo", "hours": 17.0}],
+    "headlines": [{"portal": "oglobo", "name": "O Globo", "url": "https://…", "t": "…", "kicker": null,
+                   "tone": "neu", "theme": "congress and politics", "hours": 17.0}]
+  }],
   "days": [{
     "date": "2026-10-20", "weekday": 1,        // 0 = Monday, from the date
     "partial": false, "partial_reason": null,  // true when the day has no full grid or is still running
@@ -258,6 +267,7 @@ Rules for the JSON:
 - **Names.** In the JSON and in gold the numbers keep their field names (`weighted_hours`, `pulse_weighted_hours`, `gov_weighted_hours`); the site calls them **horas-destaque**, and the share is the **fatia da capa** (`space`, `neg_share`). Plain time is `plain_hours`, `tot_plain`, shown as **horas-simples** (the names were decided 22 Oct; the weighted number was called hora de capa until then).
 - **Order of magnitude after the counted page (21 Oct):** capacity is 7,2–8,4 horas-destaque per portal per copy, so a full portal-week is about 1,210–1,410 and `pulse_weighted_hours` for the nine is about **11,500**; use that when checking a run. Before the counted page it was about 13,900. A single story is capped at 24 horas-destaque in a day and 168 in a week.
 - `stories` is sorted by `tot` and cut at 40, plus every story above 1% of the week's government hours; `portals` and `themes` are never cut.
+- `facts` reorganises the same hours by fact and never adds any: each copy is in one fact, the list is sorted by `hours` and cut at 40, and each fact's headlines add up to it. It joins the days' facts through shared links (`figures.week_facts`). The page lists `facts` when the week has them and `stories`, one row per link, when it does not; the portal pages always use `stories`.
 - `eh` carries a value for all portals in the series (0 when absent), so the page can draw an empty cell without guessing.
 - `tone` is null when the label is missing or unagreed; the story then counts in `gov_weighted_hours` and in `inconclusive_hours`, never in the tone split.
 - `mixed` is folded into `neu` in every tone bucket and in every average; there is no `mixed` key in the JSON (decided 21 Oct, 6.1). The four-value label remains in `gold/copies/` for audit.
