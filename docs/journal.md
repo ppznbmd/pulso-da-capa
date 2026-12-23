@@ -227,3 +227,19 @@ addresses, so search engines index the domain alone.
   virada", 0.88; public-accounts promises with election day, which went from 5
   to 13 facts). Those sit above any cut-off, so moving needs criteria rewritten
   for 1.16 and a new hand check, to be done when 1.14 gets a retirement notice.
+- **UOL's headline is read apart from what surrounds it** (23 Dec, slot rule 3).
+  The rule took the whole link as one string and glued the kicker and the
+  standfirst to the title ("EXCLUSIVOLula convida...", "...equipe na
+  FazendaExpectativa é que..."). In ten published weeks only UOL had it, on about
+  70 of 536 headlines. The kicker now has its own field and the standfirst is
+  dropped, as on the other portals. On two real pages no position, weight or link
+  changed.
+- **The week's list groups by fact** (23 Dec). It still had one row per link while
+  the day tab already had facts, so the MDB's ministries of 21 Dec took five of
+  the first nine places. The days' facts are now joined through shared links: that
+  fact became one row of 82.3 h on eight portals. The cut of a third of the hours
+  was read on the ten published weeks: against a half it adds 12 joins, most of
+  them one vote or package seen on two days, two or three of them loose. A model
+  judging pairs across days was left out until the floor proves too low.
+- Both start with the week of 21 Dec; the weeks frozen before it stay as they
+  were published.

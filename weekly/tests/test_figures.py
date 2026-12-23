@@ -519,6 +519,81 @@ class DayFactsTest(unittest.TestCase):
         self.assertTrue(any("facts add to" in p for p in P.validate_days(data)))
 
 
+class WeekFactsTest(unittest.TestCase):
+    """The week's list by fact: the day's facts followed through their links (23 Dec)."""
+
+    MON, TUE, WED = "2026-10-19", "2026-10-20", "2026-10-21"
+
+    def row(self, day, portal, slug, hours, **extra):
+        stamp = dt.datetime.fromisoformat(day).replace(hour=12, tzinfo=UTC)
+        url = slug if slug.startswith("https://") else f"https://{portal}.com/{slug}"
+        return copy_row(portal=portal, url=url, hours=hours, stamp=stamp, government=True,
+                        tone=extra.pop("tone", "neutral"), theme="congress and politics", **extra)
+
+    def fact(self, fid, sentence, *members):
+        return {"id": fid, "fact": sentence,
+                "members": [{"portal": p, "url": f"https://{p}.com/{slug}"} for p, slug in members]}
+
+    def facts(self, copies, groups):
+        return F.week_facts(F.government(copies), groups, PORTALS)
+
+    def test_one_fact_on_two_days_and_three_portals_is_one_row(self):
+        # The MDB ministries of 21-22 Dec: three rows, one per link, in the old list.
+        copies = [self.row(self.MON, "g1", "mdb", 9), self.row(self.MON, "uol", "mdb", 8),
+                  self.row(self.TUE, "g1", "mdb", 8), self.row(self.TUE, "terra", "mdb", 3, tone="bad"),
+                  self.row(self.TUE, "uol", "mpox", 5)]
+        groups = {
+            self.MON: {"facts": [self.fact("m1", "Lula dá três ministérios ao MDB", ("g1", "mdb"), ("uol", "mdb"))]},
+            self.TUE: {"facts": [self.fact("t1", "MDB confirma ministros", ("g1", "mdb"), ("terra", "mdb")),
+                                 self.fact("t2", "Mpox dobra", ("uol", "mpox"))]}}
+        first, second = self.facts(copies, groups)
+        self.assertEqual((first["t"], first["hours"], first["days"]),
+                         ("Lula dá três ministérios ao MDB", 28.0, [self.MON, self.TUE]))
+        self.assertEqual([(h["portal"], h["hours"]) for h in first["headlines"]],
+                         [("g1", 17.0), ("uol", 8.0), ("terra", 3.0)])
+        self.assertEqual(first["tone"], {"neg": 3.0, "neu": 25.0, "pos": 0.0})
+        self.assertEqual((second["t"], second["own"]), ("Manchete", False))
+
+    def test_a_small_shared_link_does_not_join_two_facts(self):
+        copies = [self.row(self.MON, "g1", "a", 9), self.row(self.MON, "uol", "live", 2),
+                  self.row(self.TUE, "terra", "b", 9), self.row(self.TUE, "uol", "live", 2)]
+        groups = {self.MON: {"facts": [self.fact("m1", "A", ("g1", "a"), ("uol", "live"))]},
+                  self.TUE: {"facts": [self.fact("t1", "B", ("terra", "b"), ("uol", "live"))]}}
+        self.assertEqual([f["hours"] for f in self.facts(copies, groups)], [11.0, 11.0])
+
+    def test_two_facts_of_one_day_stay_apart(self):
+        # Both continue Monday's links, but Tuesday's judge read them as two facts.
+        copies = [self.row(self.MON, "g1", "a", 6), self.row(self.MON, "uol", "b", 6),
+                  self.row(self.TUE, "g1", "a", 5), self.row(self.TUE, "uol", "b", 4)]
+        groups = {self.MON: {"facts": [self.fact("m1", "M", ("g1", "a"), ("uol", "b"))]},
+                  self.TUE: {"facts": [self.fact("t1", "T1", ("g1", "a")), self.fact("t2", "T2", ("uol", "b"))]}}
+        facts = self.facts(copies, groups)
+        self.assertEqual([f["hours"] for f in facts], [17.0, 4.0])
+        self.assertEqual(sum(f["hours"] for f in facts), 21.0)  # nothing counted twice
+
+    def test_a_chain_of_links_does_not_become_one_fact(self):
+        copies = [self.row(self.MON, "g1", "a", 10), self.row(self.TUE, "g1", "a", 4),
+                  self.row(self.TUE, "uol", "b", 4), self.row(self.WED, "uol", "b", 3)]
+        groups = {self.TUE: {"facts": [self.fact("t1", "T", ("g1", "a"), ("uol", "b"))]}}
+        self.assertEqual([f["days"] for f in self.facts(copies, groups)], [[self.MON, self.TUE], [self.WED]])
+
+    def test_one_link_on_two_homepages_is_one_row_without_groups(self):
+        link = "https://folha.com/x"
+        copies = [self.row(self.MON, "uol", link, 7), self.row(self.MON, "g1", link, 7)]
+        facts = self.facts(copies, None)
+        self.assertEqual([(f["hours"], len(f["headlines"])) for f in facts], [(14.0, 2)])
+
+    def test_the_week_carries_its_facts_and_the_publish_checks_them(self):
+        copies = [self.row(self.TUE, "g1", "a", 6), self.row(self.TUE, "uol", "b", 5)]
+        coverage = [coverage_row(portal=pid, day=day) for pid in ("g1", "uol", "terra")
+                    for day in F.week_days(WEEK)]
+        data = F.build(copies, coverage, PORTALS, {"hash": "x"}, "m", "c", WEEK, today="2026-10-22")
+        self.assertEqual([f["hours"] for f in data["facts"]], [6.0, 5.0])
+        self.assertFalse([p for p in P.validate(data) if "fact" in p])
+        data["facts"][0]["hours"] += 20
+        self.assertTrue(any(p.startswith("week: facts add to") for p in P.validate(data)))
+
+
 class OpenWeekTest(unittest.TestCase):
     """A week still running is one file, overwritten daily, never a correction."""
 

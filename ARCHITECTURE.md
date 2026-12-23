@@ -71,7 +71,8 @@ run.
 2. Matches stories across portals for each closed day not matched yet
    (`weekly/story_match.py`, at most one new day per run), then calls the
    event judge (`weekly/event_match.py`).
-3. Computes the figures (`weekly/figures.py`) and publishes the week
+3. Computes the figures (`weekly/figures.py`), following each day's facts across
+   the week through their shared links, and publishes the week
    (`weekly/publish.py`): `open.json` for the week in progress, a frozen
    `v<n>.json` once it closes.
 4. Deploys the site through the Cloudflare Pages API (`tools/cloudflare.py`)

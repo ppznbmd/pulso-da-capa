@@ -38,6 +38,12 @@ DAY_STORY_SHARE_FLOOR = 0.02
 DAY_NEW_STORY_FLOOR = 2.0
 DAY_STORY_CAP = 40
 DAY_FACT_LIMIT = 15
+WEEK_FACT_LIMIT = 40
+# Two days' facts are one fact of the week when the links they share carried at
+# least this share of the hours of either one. Read on the ten weeks published by
+# 23 Dec: at 1/2 the same vote or package came out twice when most portals had
+# changed links overnight; below 1/3 almost nothing else joins.
+WEEK_LINK_SHARE = 1 / 3
 
 # When a portal may be ranked (review decision 4, 22 Oct): a minimum base, an
 # interval, and the plain-hours share always beside the weighted one.
@@ -580,7 +586,19 @@ def day_facts(gov_rows: list[dict], groups: dict | None, portals: list[dict],
     for row in gov_rows:
         by_key[(row["portal"], row["url"])].append(row)
     names = {portal["id"]: portal["name"] for portal in portals}
+    out = [_fact_entry(fact_id, sentence, [row for key in keys for row in by_key[key]], names)
+           for fact_id, sentence, keys in _day_entries(by_key, groups, election)]
+    out.sort(key=lambda entry: (-entry["hours"], entry["t"]))
+    return out[:limit]
 
+
+def _day_entries(by_key: dict[tuple, list[dict]], groups: dict | None,
+                 election: str | None = None) -> list[tuple[str | None, str | None, set[tuple]]]:
+    """A day's (portal, url) keys split into facts: (fact id, our sentence, keys).
+
+    Every key with hours is in exactly one entry; a headline in no fact is an entry
+    of its own, with no id and no sentence.
+    """
     def hours_of(keys) -> float:
         return sum(row["weighted_hours"] for key in keys for row in by_key.get(key, []))
 
@@ -609,44 +627,123 @@ def day_facts(gov_rows: list[dict], groups: dict | None, portals: list[dict],
     for key in sorted(set(by_key) - taken):
         if hours_of({key}) > 0:
             entries.append((None, None, {key}))
+    return entries
 
-    out = []
-    for fact_id, sentence, keys in entries:
-        rows = [row for key in keys for row in by_key[key]]
-        headlines = []
-        for portal, url in keys:
-            part = sorted(by_key[(portal, url)], key=lambda row: row["stamp"])
-            text, kicker, _ = longest_carried(part)
-            best = max(part, key=lambda row: (row["weighted_hours"], -row["stamp"].timestamp()))
-            headlines.append({
-                "portal": portal, "name": names.get(portal, portal), "url": url, "t": text,
-                "kicker": kicker, "tone": tone_bucket(best["label_tone"]),
-                "theme": best["label_theme"],
-                "hours": round_hours(sum(row["weighted_hours"] for row in part)),
-            })
-        headlines.sort(key=lambda h: (-h["hours"], h["name"], h["url"]))
-        own = bool(sentence) and len(headlines) > 1
-        per_portal: dict[str, float] = defaultdict(float)
-        for row in rows:
-            per_portal[row["portal"]] += row["weighted_hours"]
-        hours = sum(row["weighted_hours"] for row in rows)
-        split = tone_split(rows)
-        by_theme: dict[str, float] = defaultdict(float)
-        for row in rows:
-            if row["label_theme"]:
-                by_theme[row["label_theme"]] += row["weighted_hours"]
-        out.append({
-            "id": fact_id,
-            "t": sentence if own else headlines[0]["t"],
-            "own": own,
-            "theme": max(sorted(by_theme), key=lambda key: by_theme[key]) if by_theme else None,
-            "hours": round_hours(hours),
-            "tone": {key: round_hours(value) for key, value in split.items()},
-            "inconclusive_hours": round_hours(hours - sum(split.values())),
-            "portals": [{"id": portal, "name": names.get(portal, portal), "hours": round_hours(value)}
-                        for portal, value in sorted(per_portal.items(), key=lambda item: (-item[1], item[0]))],
-            "headlines": headlines,
+
+def _fact_entry(fact_id: str | None, sentence: str | None, rows: list[dict], names: dict[str, str]) -> dict:
+    """One fact as the page lists it: its hours, tone and every portal's headline."""
+    by_key: dict[tuple, list[dict]] = defaultdict(list)
+    for row in rows:
+        by_key[(row["portal"], row["url"])].append(row)
+    headlines = []
+    for (portal, url), part in by_key.items():
+        part = sorted(part, key=lambda row: row["stamp"])
+        text, kicker, _ = longest_carried(part)
+        best = max(part, key=lambda row: (row["weighted_hours"], -row["stamp"].timestamp()))
+        headlines.append({
+            "portal": portal, "name": names.get(portal, portal), "url": url, "t": text,
+            "kicker": kicker, "tone": tone_bucket(best["label_tone"]),
+            "theme": best["label_theme"],
+            "hours": round_hours(sum(row["weighted_hours"] for row in part)),
         })
+    headlines.sort(key=lambda h: (-h["hours"], h["name"], h["url"]))
+    own = bool(sentence) and len(headlines) > 1
+    per_portal: dict[str, float] = defaultdict(float)
+    by_theme: dict[str, float] = defaultdict(float)
+    for row in rows:
+        per_portal[row["portal"]] += row["weighted_hours"]
+        if row["label_theme"]:
+            by_theme[row["label_theme"]] += row["weighted_hours"]
+    hours = sum(row["weighted_hours"] for row in rows)
+    split = tone_split(rows)
+    return {
+        "id": fact_id,
+        "t": sentence if own else headlines[0]["t"],
+        "own": own,
+        "theme": max(sorted(by_theme), key=lambda key: by_theme[key]) if by_theme else None,
+        "hours": round_hours(hours),
+        "tone": {key: round_hours(value) for key, value in split.items()},
+        "inconclusive_hours": round_hours(hours - sum(split.values())),
+        "portals": [{"id": portal, "name": names.get(portal, portal), "hours": round_hours(value)}
+                    for portal, value in sorted(per_portal.items(), key=lambda item: (-item[1], item[0]))],
+        "headlines": headlines,
+    }
+
+
+def week_facts(gov_rows: list[dict], groups_by_day: dict[str, dict] | None, portals: list[dict],
+               election_days: dict[str, str] | None = None, limit: int = WEEK_FACT_LIMIT) -> list[dict]:
+    """The week's headlines grouped by fact, the largest first (decided 23 Dec).
+
+    Each day's facts are already judged (`day_facts`); here the same fact is only
+    followed from one day to the next, through the links that stayed on the
+    homepages. No model is asked:
+
+    1. In order of hours, a free day fact takes, from each other day, the free fact
+       it shares links with, when those links carried at least `WEEK_LINK_SHARE` of
+       the hours of either one. One fact per day at most: two facts of the same day
+       were judged apart, and the week does not overrule that. A fact that joined
+       does not pull others in, so a long subject cannot chain into one fact.
+    2. The sentence is the one of the day with the most hours.
+
+    The link is the URL alone, so a story UOL links from Folha is the same link on
+    both. Each copy counts in one fact only, so the list never adds more hours than
+    the week has. A fact whose portals all changed links overnight stays split: a
+    floor, like the matching itself.
+    """
+    names = {portal["id"]: portal["name"] for portal in portals}
+    by_day: dict[str, dict[tuple, list[dict]]] = defaultdict(lambda: defaultdict(list))
+    for row in gov_rows:
+        by_day[brasilia_day(row["stamp"])][(row["portal"], row["url"])].append(row)
+
+    entries: list[dict] = []
+    for day in sorted(by_day):
+        by_key = by_day[day]
+        alone: dict[str, dict] = {}  # one link on two homepages the same day is one entry
+        for fact_id, sentence, keys in _day_entries(by_key, (groups_by_day or {}).get(day),
+                                                    (election_days or {}).get(day)):
+            rows = [row for key in sorted(keys) for row in by_key[key]]
+            links = {url for _, url in keys}
+            url = next(iter(links)) if len(links) == 1 else None
+            if url in alone:
+                entry = alone[url]
+                entry["rows"] += rows
+                entry["id"], entry["sentence"] = entry["id"] or fact_id, entry["sentence"] or sentence
+                continue
+            entry = {"day": day, "id": fact_id, "sentence": sentence, "rows": rows}
+            entries.append(entry)
+            if url is not None:
+                alone[url] = entry
+    for entry in entries:
+        entry["urls"] = defaultdict(float)
+        for row in entry["rows"]:
+            entry["urls"][row["url"]] += row["weighted_hours"]
+        entry["hours"] = sum(entry["urls"].values())
+    entries.sort(key=lambda e: (-e["hours"], e["day"], min(e["urls"])))
+
+    def shared(a: dict, b: dict) -> float:
+        common = a["urls"].keys() & b["urls"].keys()
+        return max(sum(e["urls"][url] for url in common) / e["hours"] for e in (a, b))
+
+    taken: set[int] = set()
+    out = []
+    for n, lead in enumerate(entries):
+        if n in taken:
+            continue
+        taken.add(n)
+        best: dict[str, tuple[float, int]] = {}
+        for m in range(n + 1, len(entries)):
+            other = entries[m]
+            if m in taken or other["day"] == lead["day"]:
+                continue
+            share = shared(lead, other)
+            if share >= WEEK_LINK_SHARE and share > best.get(other["day"], (0.0, 0))[0]:
+                best[other["day"]] = (share, m)
+        taken.update(m for _, m in best.values())
+        members = [lead] + [entries[m] for _, m in sorted(best.values(), key=lambda item: item[1])]
+        sentence = next((e["sentence"] for e in members if e["sentence"]), None)
+        fact_id = next((e["id"] for e in members if e["id"]), None)
+        fact = _fact_entry(fact_id, sentence, [row for e in members for row in e["rows"]], names)
+        out.append({**fact, "days": sorted(e["day"] for e in members)})
     out.sort(key=lambda entry: (-entry["hours"], entry["t"]))
     return out[:limit]
 
@@ -807,6 +904,7 @@ def build(copies: list[dict], coverage: list[dict], portals: list[dict], weights
         "themes": grouped(gov, "label_theme", THEME_LABELS, list(THEME_LABELS)),
         "ministries": grouped(gov, "label_ministry", {}, []),
         "stories": story_rows(copies, totals_row, in_series, week),
+        "facts": week_facts(gov, groups_by_day, portals, election_days),
         "days": day_rows(copies, coverage, portals, week, today=today, groups_by_day=groups_by_day,
                          election_days=election_days),
         "polls": [],
