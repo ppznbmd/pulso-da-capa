@@ -279,8 +279,6 @@ h3.small { font: 600 .75rem/1.4 var(--font-sans); letter-spacing: .06em; text-tr
   .portals .hrs { grid-column: 1 / -1; grid-row: 3; }
 }
 /* like the week's key: the full row on a desktop, so no line ends on a single word */
-.rank-note { margin: 18px 0 0; max-width: 110ch; text-wrap: pretty; }
-.rank-note p { margin: 0 0 6px; }
 
 /* stories: tone as a rule at the left and a word, portals as text */
 .stories { margin: 26px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
@@ -551,7 +549,6 @@ footer.page p { margin: 0; }
       <div id="p-list">
         <section class="s" aria-label="Portais lado a lado">
           <nav class="span" id="span" aria-label="Período"></nav>
-          <div class="rank-note" id="ranknote"></div>
           <p class="order">Da maior para a menor parcela negativa</p>
           <ul class="portals" id="portals"></ul>
           <div class="legend"><span class="neg"><i></i>Negativa para o governo</span><span class="neu"><i></i>Neutra</span><span class="pos"><i></i>Positiva para o governo</span></div>
@@ -640,7 +637,7 @@ footer.page p { margin: 0; }
         <h2>Fatia da capa e parcela negativa</h2>
         <div class="twoup" id="how6"></div>
         <p>Os dois números não são partes de um mesmo todo. A <b>fatia da capa</b> compara o governo com todos os assuntos. A <b>parcela negativa</b> olha só dentro das horas do governo.</p>
-        <p>A comparação entre portais usa a média das semanas fechadas desde 19 de outubro, com pelo menos oito. Um portal é apontado como mais ou menos negativo quando sua parcela negativa fica a pelo menos 5 pontos da mediana dos outros e a diferença é grande demais para ser acaso.</p>
+        <p>A comparação entre portais usa a média das semanas fechadas desde 19 de outubro, com pelo menos oito. Um portal só se distingue dos outros quando sua parcela negativa fica a pelo menos 5 pontos da mediana deles e a diferença é grande demais para ser acaso.</p>
       </div></section>
       <section class="step"><div class="n"></div><div class="body">
         <h2>O que este número não diz</h2>
@@ -804,9 +801,11 @@ footer.page p { margin: 0; }
   let SINCE = null;
   function readStanding(doc) {
     if (!doc || !(doc.portals || []).length) return null;
-    const start = iso(doc.from), side = (s) => doc.portals.filter((r) => r.standing === s).map((r) => esc(r.name));
-    return { rows: doc.portals, start, end: iso(doc.to), weeks: doc.weeks,
-      label: `Desde ${start.toLocaleDateString("pt-BR", { month: "long" })}`, above: side("above"), below: side("below") };
+    const start = iso(doc.from), end = iso(doc.to), year = start.getFullYear();
+    // The year shows up once the period, or today, leaves the year it began in.
+    const dates = year === end.getFullYear() ? `${fmtD(start)} a ${fmtD(end)}` : `${fmtD(start)} ${year} a ${fmtD(end)} ${end.getFullYear()}`;
+    const label = year === new Date().getFullYear() ? `Desde ${start.toLocaleDateString("pt-BR", { month: "long" })}` : `Desde ${MONTHS[start.getMonth()]} ${year}`;
+    return { rows: doc.portals, dates, label, apart: doc.portals.filter((r) => r.standing).map((r) => esc(r.name)) };
   }
   const listOf = (names) => names.join(", ").replace(/, ([^,]*)$/, " e $1");
 
@@ -1199,22 +1198,18 @@ footer.page p { margin: 0; }
   // ---------- portais ----------
   function drawPortalsList() {
     const w = W[week], all = since && SINCE;
-    $("p-head").innerHTML = `<p class="meta">${all ? `${fmtD(SINCE.start)} a ${fmtD(SINCE.end)}` : `Semana ${w.num} · ${fmtD(w.start)} a ${fmtD(w.end)}${w.provisional ? " · em andamento" : w.partial ? " · parcial" : ""}`}</p><h1 id="p-h" tabindex="-1">Portais lado a lado</h1>`;
+    $("p-head").innerHTML = `<p class="meta">${all ? SINCE.dates : `Semana ${w.num} · ${fmtD(w.start)} a ${fmtD(w.end)}${w.provisional ? " · em andamento" : w.partial ? " · parcial" : ""}`}</p><h1 id="p-h" tabindex="-1">Portais lado a lado</h1>`;
     $("span").hidden = !SINCE;
     $("span").innerHTML = SINCE ? `<a href="#portais"${all ? "" : ' aria-current="true"'}>Semana</a><a href="#portais=desde"${all ? ' aria-current="true"' : ""}>${SINCE.label}</a>` : "";
     $("portals").classList.toggle("since", !!all);
-    $("rank-why").innerHTML = `${SINCE ? `${SINCE.label}: média das ${SINCE.weeks} semanas fechadas. Um portal só é apontado como mais ou menos negativo quando a diferença para os outros se mantém ao longo das semanas e é grande demais para ser acaso. ` : ""}Uma diferença entre portais não prova viés. Detalhes no passo 6 da página <a href="#como-funciona">Como funciona</a>.`;
+    const apart = SINCE ? SINCE.apart : [];
+    $("rank-why").innerHTML = `${SINCE ? `“${SINCE.label}” é a média das semanas fechadas. ${apart.length ? `${listOf(apart)} ${apart.length > 1 ? "se distinguem" : "se distingue"} dos outros; entre os demais, a ordem pode ser acaso. ` : "A ordem entre os portais pode ser acaso. "}` : ""}Uma diferença entre portais não prova viés. Detalhes em <a href="#como-funciona">Como funciona</a>.`;
     if (all) {
-      const { above, below, rows } = SINCE, has = (n) => (n.length > 1 ? "têm" : "tem");
-      const said = above.length ? `${listOf(above)} ${has(above)} parcela negativa maior que a dos outros portais${below.length ? `; ${listOf(below)}, menor` : ""}.`
-        : below.length ? `${listOf(below)} ${has(below)} parcela negativa menor que a dos outros portais.` : "";
-      $("ranknote").innerHTML = `<p>${said ? `${said} Entre os demais, sem diferença clara.` : "Sem diferença clara entre os portais."}</p>`;
-      $("portals").innerHTML = rows.map((p) => `<li><div class="nm"><a href="#portal=${esc(p.id)}">${esc(p.name)}<span class="go" aria-hidden="true">→</span></a></div>
+      $("portals").innerHTML = SINCE.rows.map((p) => `<li><div class="nm"><a href="#portal=${esc(p.id)}">${esc(p.name)}<span class="go" aria-hidden="true">→</span></a></div>
         ${bar(p.neg, p.neu, p.pos, `${p.name}: ${pct(p.neg)} negativa, ${pct(p.neu)} neutra, ${pct(p.pos)} positiva`)}
         <div class="share">${pct(p.neg)}<small>negativa</small></div></li>`).join("");
       return;
     }
-    $("ranknote").innerHTML = "";
     const ps = w.portals.filter((p) => p.inSeries && totOf(p) > 0).sort((a, b) => share(b) - share(a) || b.gov - a.gov);
     $("portals").innerHTML = ps.map((p) => `<li><div class="nm"><a href="#portal=${esc(p.id)}">${esc(p.name)}<span class="go" aria-hidden="true">→</span></a><small>${p.days ?? "—"} ${p.days === 1 ? "dia" : "dias"} · ${p.stories ?? "—"} notícias do governo</small></div>
       ${bar(p.neg, p.neu, p.pos, toneLabel(p.name, p))}
@@ -1240,7 +1235,7 @@ footer.page p { margin: 0; }
           <div><dt>Horas-destaque do governo</dt><dd class="big">${hrs(p.gov)}<small>${p.plain === null ? "" : `${hrs(p.plain)} horas simples`}</small></dd></div>
           <div><dt>Parcela negativa</dt><dd>${pct(s)}<small>${p.plainShare === null ? "" : `${pct(p.plainShare)} sem os pesos de posição`}</small></dd></div>
           <div><dt>Mediana dos outros portais</dt><dd>${peers === null ? "—" : pct(peers)}${peers === null ? "" : `<small>${Math.abs(Math.round((s - peers) * 100))} pontos ${s >= peers ? "acima" : "abaixo"}</small>`}</dd></div>
-          ${st0 ? `<div><dt>Parcela negativa, ${fmtD(SINCE.start)} a ${fmtD(SINCE.end)}</dt><dd>${pct(st0.neg)}<small>${standing}</small></dd></div>` : ""}
+          ${st0 ? `<div><dt>Parcela negativa, ${SINCE.dates}</dt><dd>${pct(st0.neg)}<small>${standing}</small></dd></div>` : ""}
           ${cov ? `<div><dt>Cobertura</dt><dd style="font-weight:400;max-width:34ch">${nf0.format(cov.captured)} de ${nf0.format(cov.captured + cov.gap_hours + (cov.pending || 0))} horas${cov.gap_hours >= 1 ? `; ${nf0.format(cov.gap_hours)} perdidas` : ""}${cov.in_series_from ? `; na série desde ${fmtD(iso(cov.in_series_from))}` : ""}</dd></div>` : ""}
         </dl>`;
     }

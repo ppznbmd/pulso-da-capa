@@ -302,3 +302,7 @@ addresses, so search engines index the domain alone.
   the week or since October, instead of a second block above it. Both go from
   the largest negative share down; the old order, by government hours, was not
   stated and nobody could read it.
+- **The list speaks for itself** (24 Dec). The sentence above the portals'
+  list, naming who stood apart, read a simple table back to the reader. It
+  moved to "Como ler", which says between whom the order may be chance. The
+  view's label gains the year once the year turns.
