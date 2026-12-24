@@ -266,3 +266,7 @@ addresses, so search engines index the domain alone.
   empty in the raw page are the four blocks filled by Cxense, an automatic
   recommendation service: a slot rule has to decide whether they count as the
   newsroom's choice.
+- **Old versions of the raw layer are to be kept** (24 Dec). The lifecycle
+  rule expired every non-current version after 3 days, so a page overwritten by
+  mistake was gone by the fourth. The expiry now covers `silver/` and `gold/`
+  only.

@@ -117,7 +117,8 @@ their Monday. The table schemas and the checks the weekly calculator must
 pass are in [`docs/gold-contract.md`](docs/gold-contract.md).
 
 Raw and rendered pages move to Glacier Instant Retrieval after 30 days;
-non-current object versions expire after three days.
+non-current versions under `silver/` and `gold/` expire after three days, and
+under the other prefixes they are kept.
 
 ## The site
 

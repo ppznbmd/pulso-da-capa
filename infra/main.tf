@@ -80,7 +80,7 @@ resource "aws_s3_bucket_versioning" "data" {
 }
 
 # S3 Lifecycle (27 Oct):
-# - Noncurrent versions (mostly daily open.json rewrites) expire after 3 days.
+# - Noncurrent versions under silver/ and gold/ (mostly daily open.json rewrites) expire after 3 days.
 # - raw/ and rendered/ transition to Glacier Instant Retrieval after 30 days:
 #   keeps all history forever, allows instant reading/reconstruction, cuts storage cost by 83%.
 # - shots/ written prior to direct GLACIER_IR transition to Glacier IR after 1 day.
@@ -94,12 +94,19 @@ resource "aws_s3_bucket_lifecycle_configuration" "data" {
     abort_incomplete_multipart_upload { days_after_initiation = 7 }
   }
 
-  rule {
-    id     = "expire-noncurrent-versions"
-    status = "Enabled"
-    filter {}
-    noncurrent_version_expiration {
-      noncurrent_days = 3
+  # Only what can be rebuilt: an overwritten page under raw/, rendered/, shots/ or
+  # runs/ keeps its earlier version for good.
+  dynamic "rule" {
+    for_each = toset(["silver", "gold"])
+    content {
+      id     = "expire-noncurrent-${rule.value}"
+      status = "Enabled"
+      filter {
+        prefix = "${rule.value}/"
+      }
+      noncurrent_version_expiration {
+        noncurrent_days = 3
+      }
     }
   }
 
