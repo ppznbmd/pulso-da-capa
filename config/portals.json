@@ -12,6 +12,7 @@
     {"id": "oglobo",     "name": "O Globo",    "url": "https://oglobo.globo.com/",     "hosts": ["oglobo.globo.com"], "render": false, "min_links": 100, "series_from": null}
   ],
   "collect_only": [
-    {"id": "gazetadopovo", "name": "Gazeta do Povo", "url": "https://www.gazetadopovo.com.br/", "hosts": ["gazetadopovo.com.br"], "render": true, "render_wait_ms": 3000, "scroll_to_end": true, "min_links": 60, "collect_from": "2026-12-25"}
+    {"id": "gazetadopovo", "name": "Gazeta do Povo", "url": "https://www.gazetadopovo.com.br/", "hosts": ["gazetadopovo.com.br"], "render": true, "render_wait_ms": 3000, "scroll_to_end": true, "min_links": 60, "collect_from": "2026-12-25"},
+    {"id": "jovempan", "name": "Jovem Pan", "url": "https://jovempan.com.br/", "hosts": ["jovempan.com.br"], "render": false, "min_links": 185, "collect_from": "2026-12-26"}
   ]
 }

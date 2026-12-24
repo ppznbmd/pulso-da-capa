@@ -315,3 +315,9 @@ addresses, so search engines index the domain alone.
   Gazeta do Povo is not in the list, so it stays collected outside the series.
   Semrush and Comscore order the portals differently and do not separate g1, O
   Globo and Folha. Band's homepage answered a plain request with 403.
+- **A reader for Jovem Pan is ready** (24 Dec), outside the series like Gazeta
+  do Povo. On one day's test the browser showed no story that the raw page
+  lacked (47 stories, on desktop and phone), so it is not rendered. The site
+  sends the same HTML to both. Of its 211 own links, 164 are menus and 128 of
+  those are radio affiliates, always there: the health floor is 185, because a
+  lower one could pass a page with no news. To be reviewed after the first days.

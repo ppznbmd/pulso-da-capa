@@ -34,7 +34,7 @@ A portal qualifies by one of two public measures, never by its editorial line:
 
 Eight of the nine are in the top ten; Estadão enters as a newspaper. Two
 portals in the top ten, Band News and Jovem Pan News, are not in the series
-yet. The reach comes from a survey, where gaps of up to 2 points are not
+yet: each needs a slot rule first. The reach comes from a survey, where gaps of up to 2 points are not
 significant, so the last places are close. The report does not show every
 outlet, so absence from its list is not proof of a small audience. The list is
 a relevant set of outlets, not the whole Brazilian press.

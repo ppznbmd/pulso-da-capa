@@ -105,7 +105,8 @@ class CheckTest(unittest.TestCase):
 
     def test_collect_only_portals_are_checked(self):
         self.assertIn("gazetadopovo", reader_check.collected())
-        self.assertEqual(len(reader_check.collected()), 10)
+        self.assertIn("jovempan", reader_check.collected())
+        self.assertEqual(len(reader_check.collected()), 11)
 
 
 NOW3 = dt.datetime(2026, 11, 18, 12, 20, tzinfo=dt.timezone.utc)
