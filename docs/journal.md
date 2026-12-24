@@ -266,11 +266,12 @@ addresses, so search engines index the domain alone.
   empty in the raw page are the four blocks filled by Cxense, an automatic
   recommendation service: a slot rule has to decide whether they count as the
   newsroom's choice.
-- **Deploy pipeline written, not applied** (24 Dec). Deploys depend on one
+- **Deploys move to a pipeline** (24 Dec). Deploys depend on one
   laptop. CodePipeline, chosen over GitHub Actions because the logs of a public
   repository are public and a plan shows the account. No human approval, since
   one reader is a weak guard: the plan goes through only if it swaps Lambda
-  images, and the role can change nothing else.
+  images, and the role can change nothing else. The first run failed on Node 20
+  (the panel test needs `node:sqlite`); the second moved all 15 Lambdas.
 - **Old versions of the raw layer are to be kept** (24 Dec). The lifecycle
   rule expired every non-current version after 3 days, so a page overwritten by
   mistake was gone by the fourth. The expiry now covers `silver/` and `gold/`

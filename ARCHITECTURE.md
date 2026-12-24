@@ -169,7 +169,7 @@ cd infra && terraform plan && terraform apply
 `terraform apply` applies the whole plan. To pause collection, disable the
 schedules on their own before touching anything else.
 
-### Deploy pipeline (written, not yet applied)
+### Deploy pipeline
 
 `infra/pipeline/` defines a CodePipeline that does the same from a push to
 `main`: tests, image build and `terraform plan` in CodeBuild, then `apply` of
@@ -185,16 +185,16 @@ this does not rest on the script alone. A failed build emails the alert topic.
 The gate does not judge the code inside the image: that is what the tests are
 for.
 
-To turn it on:
+Its two parameters are created by hand, like the keys:
+`/pulso-da-capa/deploy/alert_email` (`SecureString`) and
+`/pulso-da-capa/deploy/collect` (`String`, `true` or `false`). After changing
+anything in `infra/pipeline/` or in the gate:
+`cd infra/pipeline && terraform init -backend-config=../backend.hcl && terraform apply`.
 
-1. Create two SSM parameters, with the values now in `infra/terraform.tfvars`:
-   `/pulso-da-capa/deploy/alert_email` (`SecureString`) and
-   `/pulso-da-capa/deploy/collect` (`String`, `true` or `false`).
-2. `cd infra/pipeline && terraform init -backend-config=../backend.hcl && terraform apply`
-3. In the console, authorize the `pulso-da-capa` connection (Developer Tools >
-   Settings > Connections), then release a change in the pipeline.
+The `pulso-da-capa` connection to GitHub is authorized once, by hand, in the
+console (Developer Tools > Settings > Connections).
 
-With the pipeline on:
+Since the pipeline applies images on its own:
 
 - To pause collection, set the `collect` parameter too, or the next deploys
   stop at the gate.
