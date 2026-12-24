@@ -1,0 +1,32 @@
+version: 0.2
+env:
+  variables:
+    TERRAFORM_VERSION: "1.16.4"
+  parameter-store:
+    TF_VAR_alert_email: /pulso-da-capa/deploy/alert_email
+    TF_VAR_collect: /pulso-da-capa/deploy/collect
+phases:
+  install:
+    commands:
+      - base=https://releases.hashicorp.com/terraform/$TERRAFORM_VERSION
+      - zip=terraform_${TERRAFORM_VERSION}_linux_amd64.zip
+      - (cd /tmp && curl -sSfO $base/$zip && curl -sSf $base/terraform_${TERRAFORM_VERSION}_SHA256SUMS | grep " $zip$" | sha256sum -c - && unzip -q $zip -d /usr/local/bin)
+  build:
+    commands:
+      - terraform -chdir=infra init -input=false -backend-config="bucket=$STATE_BUCKET" -backend-config="region=$AWS_REGION"
+      - REPO=$(terraform -chdir=infra output -raw ecr_repository)
+      - aws ecr get-login-password | docker login --username AWS --password-stdin "${REPO%%/*}"
+      # --provenance=false: Lambda accepts only a plain image manifest.
+      - docker buildx build --platform linux/amd64 --provenance=false --push --metadata-file /tmp/meta.json -t "$REPO:latest" -f readers/Dockerfile .
+      - DIGEST=$(python3 -c "import json; print(json.load(open('/tmp/meta.json'))['containerimage.digest'])")
+      - terraform -chdir=infra plan -input=false -var "image_digest=$DIGEST" -out=tfplan
+  post_build:
+    commands:
+      - '[ "$CODEBUILD_BUILD_SUCCEEDING" = 1 ] || aws sns publish --topic-arn "$ALERT_TOPIC_ARN" --subject "Pulso da Capa: deploy stopped" --message "Build $CODEBUILD_BUILD_ID failed. See its log."'
+# Only what a saved plan needs: apply runs `init` again for the providers.
+artifacts:
+  files:
+    - infra/*.tf
+    - infra/.terraform.lock.hcl
+    - infra/tfplan
+    - config/portals.json

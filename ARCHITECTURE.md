@@ -169,6 +169,39 @@ cd infra && terraform plan && terraform apply
 `terraform apply` applies the whole plan. To pause collection, disable the
 schedules on their own before touching anything else.
 
+### Deploy pipeline (written, not yet applied)
+
+`infra/pipeline/` defines a CodePipeline that does the same from a push to
+`main`: tests, image build and `terraform plan` in CodeBuild, then `apply` of
+that saved plan with no one reviewing it. Pushes that touch only documents do
+not start it. It is a separate Terraform root, applied by hand, so the pipeline
+never changes itself.
+
+Before the apply, `tools/plan_gate.py` reads the plan and lets through only a
+new image on existing Lambdas. Anything else (a schedule, a role, the bucket, a
+new portal, an environment variable) stops the pipeline, and the change is
+applied by hand. The build role can change nothing but the Lambdas' code, so
+this does not rest on the script alone. A failed build emails the alert topic.
+The gate does not judge the code inside the image: that is what the tests are
+for.
+
+To turn it on:
+
+1. Create two SSM parameters, with the values now in `infra/terraform.tfvars`:
+   `/pulso-da-capa/deploy/alert_email` (`SecureString`) and
+   `/pulso-da-capa/deploy/collect` (`String`, `true` or `false`).
+2. `cd infra/pipeline && terraform init -backend-config=../backend.hcl && terraform apply`
+3. In the console, authorize the `pulso-da-capa` connection (Developer Tools >
+   Settings > Connections), then release a change in the pipeline.
+
+With the pipeline on:
+
+- To pause collection, set the `collect` parameter too, or the next deploys
+  stop at the gate.
+- `infra/image.auto.tfvars` no longer says what is running. An `apply` of
+  `infra/` from a laptop needs `infra/build.sh` first, or it points the Lambdas
+  back to an old image.
+
 ## Cost
 
 Measured in October and November 2026: about US$ 10 a month on DeepSeek

@@ -1,0 +1,15 @@
+version: 0.2
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+      nodejs: 20
+    commands:
+      - pip install --quiet uv
+  build:
+    commands:
+      - uv run --no-project --with "selectolax,pyarrow,pytest,boto3,requests" python -m pytest -q
+      - node --test calib/tests/test_worker.mjs
+  post_build:
+    commands:
+      - '[ "$CODEBUILD_BUILD_SUCCEEDING" = 1 ] || aws sns publish --topic-arn "$ALERT_TOPIC_ARN" --subject "Pulso da Capa: deploy stopped" --message "Build $CODEBUILD_BUILD_ID failed. See its log."'

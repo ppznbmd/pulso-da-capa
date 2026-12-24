@@ -1,0 +1,22 @@
+version: 0.2
+env:
+  variables:
+    TERRAFORM_VERSION: "1.16.4"
+phases:
+  install:
+    commands:
+      - base=https://releases.hashicorp.com/terraform/$TERRAFORM_VERSION
+      - zip=terraform_${TERRAFORM_VERSION}_linux_amd64.zip
+      - (cd /tmp && curl -sSfO $base/$zip && curl -sSf $base/terraform_${TERRAFORM_VERSION}_SHA256SUMS | grep " $zip$" | sha256sum -c - && unzip -q $zip -d /usr/local/bin)
+  build:
+    commands:
+      - terraform -chdir=infra init -input=false -backend-config="bucket=$STATE_BUCKET" -backend-config="region=$AWS_REGION"
+      - echo "$PLAN_GATE" | base64 -d > /tmp/plan_gate.py
+      - terraform -chdir=infra show -json tfplan > /tmp/plan.json
+      # A blocked plan ends the build here, before the apply.
+      - python3 -I /tmp/plan_gate.py /tmp/plan.json
+      # Fails if the state moved since the plan was made: run the pipeline again.
+      - terraform -chdir=infra apply -input=false tfplan
+  post_build:
+    commands:
+      - '[ "$CODEBUILD_BUILD_SUCCEEDING" = 1 ] || aws sns publish --topic-arn "$ALERT_TOPIC_ARN" --subject "Pulso da Capa: deploy stopped" --message "Build $CODEBUILD_BUILD_ID failed. See its log."'

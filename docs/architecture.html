@@ -861,7 +861,7 @@ footer{margin-top:var(--s6);padding-top:var(--s3);border-top:1px solid var(--rul
 <!-- ============================================================ 6 -->
 <p class="aside">Infrastructure as code</p>
 <h2><span class="n">6</span>How a change is deployed</h2>
-<p>Code and infrastructure ship together from the workstation; there is no CI pipeline yet. The image is built and pushed first, its digest is written into a tfvars file, and Terraform points every Lambda at that digest.</p>
+<p>Code and infrastructure ship together from the workstation; a CodePipeline in <code>infra/pipeline/</code> (tests, image and plan, then an apply that <code>tools/plan_gate.py</code> allows only for a new Lambda image) is written and not yet applied. The image is built and pushed first, its digest is written into a tfvars file, and Terraform points every Lambda at that digest.</p>
 
 <figure class="wide">
 <div class="fig-scroll">
@@ -983,6 +983,7 @@ footer{margin-top:var(--s6);padding-top:var(--s3);border-top:1px solid var(--rul
 <table class="log">
 <thead><tr><th>Date</th><th>Change</th></tr></thead>
 <tbody>
+<tr><td>24 Dec 2026</td><td>Deploy pipeline written in <code>infra/pipeline/</code> (CodePipeline, three CodeBuild projects, a GitHub connection, an artifact bucket), not yet applied: what runs today is unchanged. A plan gate replaces human review, and noncurrent versions are to expire only under <code>silver/</code> and <code>gold/</code> (in <code>infra/main.tf</code>, applied the same day).</td></tr>
 <tr><td>24 Dec 2026</td><td>Gazeta do Povo's browser pass waits up to 3 s and scrolls to the end of the page (<code>scroll_to_end</code> in <code>config/portals.json</code>), with a second pass if a heading is still blank. The other portals keep the 12 fixed steps. No new AWS component.</td></tr>
 <tr><td>24 Dec 2026</td><td>Tenth reader, for Gazeta do Povo, collected outside the series: a <code>collect_only</code> list in <code>config/portals.json</code> that the readers, their health checks and Terraform read and the batch jobs do not.</td></tr>
 <tr><td>23 Dec 2026</td><td>The calibration pool refresh reads the codebook in production instead of the highest number in the bucket, and adds new headlines only for the two days the panel draws from. No AWS change.</td></tr>
