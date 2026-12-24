@@ -54,6 +54,11 @@ suggestion: do not work around it, ask.
 
 - The raw layer (`raw/`, `rendered/`, `shots/`, `runs/`) cannot be collected
   again. Never delete, move or overwrite anything there.
+- Code is deployed by pushing to `main` (the pipeline, see
+  `ARCHITECTURE.md`); a push that is not only documents goes to production on
+  its own. `terraform apply` by hand is for infrastructure the pipeline blocks,
+  and keeps the running image. `infra/build.sh` builds the working tree,
+  uncommitted changes included: do not use it to deploy without being asked.
 - `terraform apply` applies the whole plan. Pause collection on its own before
   touching names; show the plan in plain words and apply only after approval.
 - Never invoke a reader by hand with a `scheduled_time` that already has a

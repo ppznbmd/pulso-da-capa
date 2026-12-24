@@ -276,3 +276,7 @@ addresses, so search engines index the domain alone.
   rule expired every non-current version after 3 days, so a page overwritten by
   mistake was gone by the fourth. The expiry now covers `silver/` and `gold/`
   only.
+- **A manual apply keeps the running image** (24 Dec). The digest lived in a
+  versioned file that the pipeline does not update, so applying a schedule
+  change by hand would have put all 15 Lambdas back on an old image. It is now
+  read from AWS when none is given.

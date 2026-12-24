@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Builds the reader image, pushes it to ECR and records its digest in image.auto.tfvars,
-# so the next `terraform apply` points every Lambda at it.
+# Builds the reader image from the working tree and pushes it to ECR. Deploys normally
+# go through the pipeline (push to main); this is for doing one by hand, and prints
+# the command that points every Lambda at the new image.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -17,5 +18,5 @@ docker buildx build --platform linux/amd64 --provenance=false --push \
 
 DIGEST=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['containerimage.digest'])" "$META")
 rm -f "$META"
-echo "image_digest = \"$DIGEST\"" > image.auto.tfvars
 echo "pushed $REPO@$DIGEST"
+echo "to deploy it: cd infra && terraform apply -var image_digest=$DIGEST"

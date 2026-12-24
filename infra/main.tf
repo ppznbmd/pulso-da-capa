@@ -19,7 +19,7 @@ provider "aws" {
 }
 
 variable "image_digest" {
-  description = "Digest of the reader image in ECR (written by build.sh to image.auto.tfvars)."
+  description = "Digest of the image to deploy. Empty keeps the image already running."
   type        = string
   default     = ""
 }
@@ -63,6 +63,19 @@ resource "aws_ecr_lifecycle_policy" "readers" {
       action       = { type = "expire" }
     }]
   })
+}
+
+# The pipeline passes a digest. An apply by hand passes none and must leave the
+# code as it is, so the digest is read from a running function, not from a file
+# that goes stale. The very first apply of an account needs the variable.
+data "aws_lambda_function" "running" {
+  count         = var.image_digest == "" ? 1 : 0
+  function_name = "pulso-da-capa-daily"
+}
+
+locals {
+  image_digest = var.image_digest != "" ? var.image_digest : split("@", data.aws_lambda_function.running[0].image_uri)[1]
+  image_uri    = "${aws_ecr_repository.readers.repository_url}@${local.image_digest}"
 }
 
 # ---------- data ----------
@@ -197,7 +210,7 @@ resource "aws_lambda_function" "reader" {
   function_name = "pulso-da-capa-reader-${each.key}"
   role          = aws_iam_role.reader.arn
   package_type  = "Image"
-  image_uri     = "${aws_ecr_repository.readers.repository_url}@${var.image_digest}"
+  image_uri     = local.image_uri
   architectures = ["x86_64"]
   memory_size   = 3008
   timeout       = 300
@@ -316,7 +329,7 @@ resource "aws_lambda_function" "builder" {
   function_name = "pulso-da-capa-builder"
   role          = aws_iam_role.builder.arn
   package_type  = "Image"
-  image_uri     = "${aws_ecr_repository.readers.repository_url}@${var.image_digest}"
+  image_uri     = local.image_uri
   architectures = ["x86_64"]
   memory_size   = 3008
   timeout       = 900
@@ -440,7 +453,7 @@ resource "aws_lambda_function" "labeler" {
   function_name = "pulso-da-capa-labeler"
   role          = aws_iam_role.labeler.arn
   package_type  = "Image"
-  image_uri     = "${aws_ecr_repository.readers.repository_url}@${var.image_digest}"
+  image_uri     = local.image_uri
   architectures = ["x86_64"]
   memory_size   = 1024
   timeout       = 900
@@ -565,7 +578,7 @@ resource "aws_lambda_function" "daily" {
   function_name = "pulso-da-capa-daily"
   role          = aws_iam_role.daily.arn
   package_type  = "Image"
-  image_uri     = "${aws_ecr_repository.readers.repository_url}@${var.image_digest}"
+  image_uri     = local.image_uri
   architectures = ["x86_64"]
   memory_size   = 3008
   timeout       = 900
@@ -691,7 +704,7 @@ resource "aws_lambda_function" "events" {
   function_name = "pulso-da-capa-events"
   role          = aws_iam_role.events.arn
   package_type  = "Image"
-  image_uri     = "${aws_ecr_repository.readers.repository_url}@${var.image_digest}"
+  image_uri     = local.image_uri
   architectures = ["x86_64"]
   memory_size   = 512
   timeout       = 600
@@ -940,7 +953,7 @@ resource "aws_lambda_function" "reader_check" {
   function_name = "pulso-da-capa-reader-check"
   role          = aws_iam_role.reader_check.arn
   package_type  = "Image"
-  image_uri     = "${aws_ecr_repository.readers.repository_url}@${var.image_digest}"
+  image_uri     = local.image_uri
   architectures = ["x86_64"]
   memory_size   = 256
   timeout       = 120

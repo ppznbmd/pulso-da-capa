@@ -861,12 +861,12 @@ footer{margin-top:var(--s6);padding-top:var(--s3);border-top:1px solid var(--rul
 <!-- ============================================================ 6 -->
 <p class="aside">Infrastructure as code</p>
 <h2><span class="n">6</span>How a change is deployed</h2>
-<p>A push to <code>main</code> starts a CodePipeline (<code>infra/pipeline/</code>): tests, image build and <code>terraform plan</code>, then an apply that <code>tools/plan_gate.py</code> allows only when nothing but the Lambda image changes. Any other infrastructure change is applied by hand from the workstation, as in the figure: the image is built and pushed first, its digest is written into a tfvars file, and Terraform points every Lambda at that digest.</p>
+<p>A push to <code>main</code> starts a CodePipeline (<code>infra/pipeline/</code>): tests, image build and <code>terraform plan</code>, then an apply that <code>tools/plan_gate.py</code> allows only when nothing but the Lambda image changes. Any other infrastructure change is applied by hand from the workstation, as in the figure: Terraform then keeps the running image, read from the daily Lambda. To deploy code by hand, the image is built and pushed first and its digest is passed to the apply.</p>
 
 <figure class="wide">
 <div class="fig-scroll">
 <svg viewBox="0 0 1150 320" role="img" aria-labelledby="f6t">
-  <title id="f6t">Deploy path: build.sh builds and pushes the image to ECR, writes the digest, terraform applies; state lives in an S3 bucket created by bootstrap</title>
+  <title id="f6t">Deploy path: build.sh builds and pushes the image to ECR, terraform applies with its digest or keeps the running one; state lives in an S3 bucket created by bootstrap</title>
 
   <rect class="zone" x="16" y="16" width="460" height="288" rx="4"/>
   <text class="tz" x="30" y="36">WORKSTATION</text>
@@ -880,8 +880,8 @@ footer{margin-top:var(--s6);padding-top:var(--s3);border-top:1px solid var(--rul
   <text class="ts" x="56" y="134">--provenance=false</text>
 
   <rect class="bx" x="40" y="196" width="200" height="66" rx="2"/>
-  <text class="tt" x="56" y="221">image.auto.tfvars</text>
-  <text class="ts" x="56" y="242">image_digest = sha256:…</text>
+  <text class="tt" x="56" y="221">-var image_digest</text>
+  <text class="ts" x="56" y="242">empty: keeps running</text>
 
   <rect class="bx" x="270" y="120" width="186" height="96" rx="2"/>
   <text class="tt" x="286" y="144">terraform</text>
@@ -983,6 +983,7 @@ footer{margin-top:var(--s6);padding-top:var(--s3);border-top:1px solid var(--rul
 <table class="log">
 <thead><tr><th>Date</th><th>Change</th></tr></thead>
 <tbody>
+<tr><td>24 Dec 2026</td><td>A manual <code>terraform apply</code> with no <code>image_digest</code> keeps the running image; <code>infra/image.auto.tfvars</code> is gone. No AWS change.</td></tr>
 <tr><td>24 Dec 2026</td><td>Deploy pipeline written in <code>infra/pipeline/</code> (CodePipeline, three CodeBuild projects, a GitHub connection, an artifact bucket), applied and connected to GitHub the same day; its first run moved the 15 Lambdas to a new image. A plan gate replaces human review, and noncurrent versions are to expire only under <code>silver/</code> and <code>gold/</code> (in <code>infra/main.tf</code>, applied the same day).</td></tr>
 <tr><td>24 Dec 2026</td><td>Gazeta do Povo's browser pass waits up to 3 s and scrolls to the end of the page (<code>scroll_to_end</code> in <code>config/portals.json</code>), with a second pass if a heading is still blank. The other portals keep the 12 fixed steps. No new AWS component.</td></tr>
 <tr><td>24 Dec 2026</td><td>Tenth reader, for Gazeta do Povo, collected outside the series: a <code>collect_only</code> list in <code>config/portals.json</code> that the readers, their health checks and Terraform read and the batch jobs do not.</td></tr>

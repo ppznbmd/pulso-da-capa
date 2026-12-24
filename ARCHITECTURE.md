@@ -159,12 +159,16 @@ read only the parameter it uses. `tools/secret.py` reads them.
 ## Infrastructure as code
 
 Terraform in `infra/` (state bucket and image repository in
-`infra/bootstrap/`). To deploy a code change:
+`infra/bootstrap/`). Code is deployed by the pipeline below. To change
+infrastructure:
 
 ```bash
-infra/build.sh                         # build, push, write the digest to image.auto.tfvars
 cd infra && terraform plan && terraform apply
 ```
+
+With no `image_digest`, this keeps the image that is running (read from the
+daily Lambda). To deploy code by hand, `infra/build.sh` builds the working
+tree, pushes it and prints the `apply` command with the new digest.
 
 `terraform apply` applies the whole plan. To pause collection, disable the
 schedules on their own before touching anything else.
@@ -198,9 +202,6 @@ Since the pipeline applies images on its own:
 
 - To pause collection, set the `collect` parameter too, or the next deploys
   stop at the gate.
-- `infra/image.auto.tfvars` no longer says what is running. An `apply` of
-  `infra/` from a laptop needs `infra/build.sh` first, or it points the Lambdas
-  back to an old image.
 
 ## Cost
 
