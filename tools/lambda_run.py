@@ -39,7 +39,7 @@ import urllib.request
 from pathlib import Path
 
 from tools import cloudflare, daily, reader_check
-from weekly import publish
+from weekly import publish, standing
 
 SITE_SOURCE = Path(os.environ.get("SITE_SOURCE", "/app/site"))
 SITE_DIR = Path(os.environ.get("SITE_DIR", "/tmp/site"))
@@ -161,6 +161,7 @@ def handler(event, context):
         copied = stage_frozen(site / "data", publish.Gold(local=False, upload=False).read_json)
         if copied:
             print(f"  staged from gold: {', '.join(copied)}")
+        standing.write(site / "data")
         files = cloudflare.files_for_site(site)
         result = cloudflare.deploy(files, account_id=account_id, project=PROJECT,
                                    token=token, branch=BRANCH)

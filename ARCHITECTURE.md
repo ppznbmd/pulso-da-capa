@@ -82,9 +82,11 @@ run.
    the week through their shared links, and publishes the week
    (`weekly/publish.py`): `open.json` for the week in progress, a frozen
    `v<n>.json` once it closes.
-4. Deploys the site through the Cloudflare Pages API (`tools/cloudflare.py`)
+4. Compares the portals over the closed weeks (`weekly/standing.py`), from the
+   published week files, into the site's `data/standing.json`.
+5. Deploys the site through the Cloudflare Pages API (`tools/cloudflare.py`)
    and checks that the live site serves what was just deployed.
-5. Checks the readers' run records for the past 24 hours and refreshes the
+6. Checks the readers' run records for the past 24 hours and refreshes the
    calibration panel's pool.
 
 Each step needs the one before it. If matching or the judge fails, nothing is

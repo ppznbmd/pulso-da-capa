@@ -201,12 +201,7 @@ One frozen file the page reads. Field names follow `mock/index.html` where the m
                "gov_weighted_hours": 240.0, "gov_plain_hours": 106.1,
                "neg_share": 0.500, "median_neg_share": 0.47,
                "stories": 36, "days": 6,                 // government URLs with an agreed tone; days with pulse rows
-               "neg_share_plain": 0.47,                  // the same share in horas-simples
-               "neg_share_interval": [0.31, 0.66],       // 95% bootstrap over URLs, fixed seed
-               "rankable": true}],                       // days >= 5 and stories >= 20 (decided 22 Oct)
-  "ranking": {"min_days": 5, "min_stories": 20, "portals": ["g1", "…"],
-              "most_negative": "estadao",                // named only when its interval clears every other one
-              "least_negative": null},
+               "neg_share_plain": 0.47}],                // the same share in horas-simples
   "themes": [{"id": "elections and campaign", "label": "Eleições e campanha",
               "neg": 720.1, "neu": 630.2, "pos": 230.0, "hours": 1580.3}],
   "ministries": [{"id": "Fazenda", "label": "Fazenda", "neg": 130.2, "neu": 62.1, "pos": 17.7, "hours": 210.0}],
@@ -274,6 +269,20 @@ Rules for the JSON:
 - **`days` is the week cut at the day, never a second count** (added 22 Oct). Seven blocks, one per Brasília day; `weekday` is 0 for Monday. Every field is computed from the same `gold/copies` rows as the week, so the day totals add up to the week totals, the hourly arrays add up to the day totals, and the day portal rows add up to the day. `hours.covered[portal]` has 24 values (1 when a copy stood in that hour) so the page can draw a hole instead of a zero. A day story's `trails` has 24 values, not 168, and carries the week's `eh`/`portals` shape plus `new`, true when the story first appeared on that day (first stamp of the URL in the week falls inside it). The day story list keeps the top 15 by `tot`, every story at or above 2% of the day's government hours, and every new story from 2 horas-destaque up, capped at 40; a story that entered the day is worth showing even when it ranks low. `partial` marks a day whose grid is shorter than 24 hours per portal in the series, a day still running, or a day the builder has not reached, with the reason in words; a partial day never draws as a zero.
 - Rounding: one decimal for hours, three for shares, in the generator, not in the page; the hourly arrays carry two decimals.
 
+- Weeks frozen before 25 Dec also carry `ranking` and, per portal, `neg_share_interval` and `rankable`, from the one-week rule that `standing.json` replaced. Nothing reads them.
+
+**`data/standing.json`**, beside `index.json` on the site, compares the portals over the closed weeks (`weekly/standing.py`). It is derived from the published week files on every run, so it has no version and no copy in gold:
+
+```jsonc
+{"from": "2026-10-19", "to": "2026-12-20", "weeks": 9, "min_weeks": 8, "min_gap": 0.05,
+ "portals": [{"id": "estadao", "name": "Estadão", "weeks": 9,
+              "neg": 0.3648, "neu": 0.534, "pos": 0.1012,   // average of the weekly shares, four decimals
+              "others_neg": 0.1587, "gap": 0.2061,         // against the median of the other portals, week by week
+              "standing": "above"}]}                     // "above", "below" or null: no clear difference
+```
+
+`portals` is sorted by `neg` and leaves out a portal with fewer than 8 closed weeks; while it is empty the page hides the "Desde outubro" view.
+
 ### 3.5 Recomputation and versions
 
 - Same inputs and same `weights_hash` must produce the same bytes except `generated_at`. Sort every array explicitly.
@@ -300,6 +309,7 @@ Rules for the JSON:
 - `weekly/coverage.py` — the derived coverage table (needs one `list_objects_v2` per portal, device and day).
 - `weekly/figures.py` — totals, themes, ministries, portals, medians.
 - `weekly/publish.py` — the JSON, `index.json`, `corrections.json`.
+- `weekly/standing.py` — `standing.json`, the portals compared over the closed weeks.
 - `weekly/tests/` — the 6.5-hour example, the partition checks, and a fixture week built by hand under `weekly/tests/fixtures/`.
 
 Reuse `articles/store.py` for reading silver (it already picks the newest rule with rows and handles the local `out/` fallback); do not grow a second reader.

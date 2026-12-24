@@ -95,7 +95,7 @@ class HandlerTest(unittest.TestCase):
         self.assertEqual(out["deployed"], "https://pulsodacapa.pages.dev")
         self.assertEqual(out["weeks"], ["2026-10-19"])
         files = self.deploy.call_args.args[0]
-        self.assertEqual(sorted(files), ["_headers", "data/index.json", "index.html", "robots.txt", "sitemap.xml"])
+        self.assertEqual(sorted(files), ["_headers", "data/index.json", "data/standing.json", "index.html", "robots.txt", "sitemap.xml"])
         self.assertEqual(self.deploy.call_args.kwargs["account_id"], "acc")
 
     def test_a_failed_week_stops_the_deploy_even_when_another_published(self):

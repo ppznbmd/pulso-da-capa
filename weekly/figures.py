@@ -22,7 +22,6 @@ Rules that matter (contract 2 and 3.4):
 from __future__ import annotations
 
 import datetime as dt
-import random
 import statistics
 from collections import defaultdict
 
@@ -45,13 +44,6 @@ WEEK_FACT_LIMIT = 40
 # changed links overnight; below 1/3 almost nothing else joins.
 WEEK_LINK_SHARE = 1 / 3
 
-# When a portal may be ranked (review decision 4, 22 Oct): a minimum base, an
-# interval, and the plain-hours share always beside the weighted one.
-RANK_MIN_DAYS = 5
-RANK_MIN_STORIES = 20
-BOOTSTRAP_DRAWS = 2000
-BOOTSTRAP_SEED = 20261022  # fixed, so the same gold gives the same JSON
-INTERVAL = (0.025, 0.975)
 # Week-over-week comparisons need every portal on (nearly) the whole week: the
 # pooled share weighs each portal by its hours, so a portal with missing days
 # moves the number by composition alone (review decision 5a, 22 Oct).
@@ -185,49 +177,22 @@ def portal_rows(copies: list[dict], coverage: list[dict], portals: list[dict]) -
     return out
 
 
-def story_tones(gov: list[dict]) -> list[tuple[float, float, float, float]]:
-    """Per URL: (labelled horas-destaque, negative horas-destaque, labelled plain hours, negative plain hours).
-
-    The URL is the resampling unit of the interval: the copies of one story on one
-    portal move together, so resampling copy rows would understate the noise.
-    """
-    by_url: dict[str, list[float]] = defaultdict(lambda: [0.0, 0.0, 0.0, 0.0])
+def story_tones(gov: list[dict]) -> list[tuple[float, float]]:
+    """Per URL with an agreed label: (plain hours, negative plain hours)."""
+    by_url: dict[str, list[float]] = defaultdict(lambda: [0.0, 0.0])
     for row in gov:
         bucket = tone_bucket(row["label_tone"])
         if bucket is None:
             continue
         acc = by_url[row["url"]]
-        acc[0] += row["weighted_hours"]
-        acc[2] += row["hours"]
+        acc[0] += row["hours"]
         if bucket == "neg":
-            acc[1] += row["weighted_hours"]
-            acc[3] += row["hours"]
+            acc[1] += row["hours"]
     return [tuple(v) for v in by_url.values()]
 
 
-def neg_interval(stories: list[tuple], draws: int = BOOTSTRAP_DRAWS,
-                 seed: int = BOOTSTRAP_SEED) -> tuple[float, float] | None:
-    """95% bootstrap interval of the negative share, resampling stories (URLs)."""
-    if not stories:
-        return None
-    rng = random.Random(seed)
-    n = len(stories)
-    shares = []
-    for _ in range(draws):
-        sample = [stories[rng.randrange(n)] for _ in range(n)]
-        total = sum(s[0] for s in sample)
-        if total > 0:
-            shares.append(sum(s[1] for s in sample) / total)
-    if not shares:
-        return None
-    shares.sort()
-    lo = shares[int(INTERVAL[0] * (len(shares) - 1))]
-    hi = shares[int(INTERVAL[1] * (len(shares) - 1))]
-    return lo, hi
-
-
-def add_rank_fields(rows: list[dict], copies: list[dict]) -> None:
-    """Base, interval and plain-hours share for every portal row (decision 4, 22 Oct)."""
+def add_base_fields(rows: list[dict], copies: list[dict]) -> None:
+    """Stories, days and the plain-hours share for every portal row."""
     by_portal: dict[str, list[dict]] = defaultdict(list)
     days: dict[str, set] = defaultdict(set)
     for row in copies:
@@ -237,35 +202,10 @@ def add_rank_fields(rows: list[dict], copies: list[dict]) -> None:
                 by_portal[row["portal"]].append(row)
     for row in rows:
         stories = story_tones(by_portal[row["id"]])
-        plain = sum(s[2] for s in stories)
-        interval = neg_interval(stories)
+        plain = sum(s[0] for s in stories)
         row["stories"] = len(stories)
         row["days"] = len(days[row["id"]])
-        row["neg_share_plain"] = round_share(sum(s[3] for s in stories) / plain if plain else None)
-        row["neg_share_interval"] = [round_share(interval[0]), round_share(interval[1])] if interval else None
-        row["rankable"] = (row["days"] >= RANK_MIN_DAYS and row["stories"] >= RANK_MIN_STORIES
-                           and interval is not None)
-
-
-def ranking(rows: list[dict]) -> dict:
-    """Who the page may call the most and the least negative portal, if anyone.
-
-    Only portals with the minimum base take part. The top portal is named only when
-    the low end of its interval is above the high end of every other portal's, and
-    the bottom one likewise; otherwise the page says there is no clear difference.
-    """
-    pool = [row for row in rows if row.get("rankable") and row["neg_share"] is not None]
-    out = {"min_days": RANK_MIN_DAYS, "min_stories": RANK_MIN_STORIES,
-           "portals": [row["id"] for row in pool], "most_negative": None, "least_negative": None}
-    if len(pool) < 2:
-        return out
-    ordered = sorted(pool, key=lambda row: row["neg_share"], reverse=True)
-    top, bottom = ordered[0], ordered[-1]
-    if all(top["neg_share_interval"][0] > other["neg_share_interval"][1] for other in ordered[1:]):
-        out["most_negative"] = top["id"]
-    if all(bottom["neg_share_interval"][1] < other["neg_share_interval"][0] for other in ordered[:-1]):
-        out["least_negative"] = bottom["id"]
-    return out
+        row["neg_share_plain"] = round_share(sum(s[1] for s in stories) / plain if plain else None)
 
 
 def grouped(rows: list[dict], field: str, labels: dict[str, str], order: list[str]) -> list[dict]:
@@ -880,7 +820,7 @@ def build(copies: list[dict], coverage: list[dict], portals: list[dict], weights
                  if any(row["in_series"] for row in coverage if row["portal"] == portal["id"])]
 
     portal_list = portal_rows(copies, coverage, portals)
-    add_rank_fields(portal_list, copies)
+    add_base_fields(portal_list, copies)
 
     rules = {}
     for row in coverage:
@@ -899,7 +839,6 @@ def build(copies: list[dict], coverage: list[dict], portals: list[dict], weights
         "totals": totals_row,
         "coverage": body,
         "portals": portal_list,
-        "ranking": ranking(portal_list),
         "themes": grouped(gov, "label_theme", THEME_LABELS, list(THEME_LABELS)),
         "ministries": grouped(gov, "label_ministry", {}, []),
         "stories": story_rows(copies, totals_row, in_series, week),

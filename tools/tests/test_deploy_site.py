@@ -17,6 +17,7 @@ def make_site(weeks, corrections=True, headers=True) -> Path:
     if headers:
         (root / "_headers").write_text("/*\n  X-Robots-Tag: noindex\n")
     (root / "data" / "index.json").write_text(json.dumps({"weeks": weeks}))
+    (root / "data" / "standing.json").write_text("{}")
     if corrections:
         (root / "data" / "corrections.json").write_text("[]")
     for week in weeks:
@@ -61,7 +62,7 @@ class StageTest(unittest.TestCase):
         self.assertFalse((staged / "data" / "2026-10-19" / "v1.json").exists())
         self.assertEqual(sorted(p.name for p in staged.rglob("*") if p.is_file()),
                          ["_headers", "corrections.json", "index.html", "index.json",
-                          "robots.txt", "sitemap.xml", "v2.json"])
+                          "robots.txt", "sitemap.xml", "standing.json", "v2.json"])
 
 
 if __name__ == "__main__":

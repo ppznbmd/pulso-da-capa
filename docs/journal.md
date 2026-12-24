@@ -290,3 +290,15 @@ addresses, so search engines index the domain alone.
   comma ("82 , 3 h"), so they stay only where values are whole. The glossary
   keeps the four places on the homepage, since the steps already define the
   rest. An open week reads "em andamento" on every page.
+- **Portals are compared over the closed weeks** (24 Dec). The one-week rule
+  asked a portal's interval to clear all eight others and named nobody in nine
+  weeks, while Estadão and Folha sat above the median of the others in 9 of 9.
+  Averaged over the weeks, four stand apart: Estadão +21 points, Folha +8, g1
+  -7, R7 -10. The same four come out without the position weights; g1 is the
+  weakest and drops out without the first, partial week. Shuffling the portals'
+  names within each week, the test names someone in about 3% of the draws. The rule was
+  chosen after looking at these weeks, so the ones ahead are its real test.
+- **A switch, not a block** (24 Dec). The Portais tab shows the same list for
+  the week or since October, instead of a second block above it. Both go from
+  the largest negative share down; the old order, by government hours, was not
+  stated and nobody could read it.

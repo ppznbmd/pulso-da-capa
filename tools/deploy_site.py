@@ -3,7 +3,7 @@
     uv run python tools/deploy_site.py [--dry-run]
 
 Builds a clean staging folder with what the page actually reads — `index.html`,
-`robots.txt`, `_headers`, `sitemap.xml` and `data/` with the index, the corrections log and, for
+`robots.txt`, `_headers`, `sitemap.xml` and `data/` with the index, the corrections log, the comparison of portals and, for
 every week, only the current version — and deploys that with `wrangler pages`.
 The local `site/data/` can keep old versions; they are never uploaded, so a
 correction does not leave four JSONs of the same week at the edge.
@@ -37,6 +37,7 @@ def files_to_publish(site: Path = SITE) -> list[Path]:
     corrections = data / "corrections.json"
     if corrections.exists():
         files.append(corrections)
+    files.append(data / "standing.json")
     for entry in index["weeks"]:
         # A week still running is one file that is rebuilt every day; a closed
         # week is a numbered version that never changes.

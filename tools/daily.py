@@ -17,7 +17,8 @@ What one run does, in order:
 4. on the first run after a week ends, freezes that week as `v1.json` — the week
    is done when the builder has built its last day and the labeler has labeled
    it, which on a Monday morning is already true;
-5. deploys `site/` to Cloudflare Pages unless `--no-deploy`.
+5. compares the portals over the closed weeks (`weekly/standing.py`);
+6. deploys `site/` to Cloudflare Pages unless `--no-deploy`.
 
 Run it after the labeler (04:10 UTC), so the day before is built and labeled.
 A missed run of this job is harmless: every run rebuilds the whole week from
@@ -38,7 +39,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from weekly import event_match, exposure, publish, story_match  # noqa: E402
+from weekly import event_match, exposure, publish, standing, story_match  # noqa: E402
 
 SITE = ROOT / "site" / "data"
 FIRST_WEEK = "2026-10-19"
@@ -215,6 +216,10 @@ def main(argv: list[str] | None = None) -> int:
 
     today = dt.date.fromisoformat(args.today) if args.today else dt.datetime.now(BRASILIA).date()
     _, failures = refresh(today, args.local, Path(args.site))
+    try:
+        standing.write(Path(args.site))
+    except FileNotFoundError as error:  # a workstation may not hold every published week
+        print(f"  standing.json not written: {error}")
 
     if args.no_deploy:
         print("  deploy skipped (--no-deploy)")

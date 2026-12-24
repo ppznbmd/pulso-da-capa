@@ -108,8 +108,8 @@ class PortalTest(unittest.TestCase):
         self.assertEqual(uol["median_neg_share"], 0.25)  # median of 0.5 and 0.0
 
 
-class RankingTest(unittest.TestCase):
-    """Decision 4 (22 Oct): base, interval, plain hours beside weighted ones."""
+class BaseTest(unittest.TestCase):
+    """Stories, days and plain hours beside the weighted ones."""
 
     def rows(self, portal, bad, neutral, days=5, weight=1.0):
         out = []
@@ -127,33 +127,8 @@ class RankingTest(unittest.TestCase):
         coverage = [coverage_row(pid) for pid in ids]
         portals = [{"id": pid, "name": pid, "series_from": None} for pid in ids]
         rows = F.portal_rows(copies, coverage, portals)
-        F.add_rank_fields(rows, copies)
+        F.add_base_fields(rows, copies)
         return rows
-
-    def test_a_clear_gap_names_the_most_and_the_least_negative(self):
-        copies = self.rows("a", 24, 1) + self.rows("b", 12, 13) + self.rows("c", 0, 25)
-        rows = self.portal_list(copies, ["a", "b", "c"])
-        got = F.ranking(rows)
-        self.assertEqual(got["most_negative"], "a")
-        self.assertEqual(got["least_negative"], "c")
-        a = rows[0]
-        self.assertEqual((a["stories"], a["days"], a["rankable"]), (25, 5, True))
-        self.assertLess(a["neg_share_interval"][0], a["neg_share"])
-        self.assertGreater(a["neg_share_interval"][1], a["neg_share"])
-
-    def test_overlapping_intervals_name_nobody(self):
-        copies = self.rows("a", 7, 18) + self.rows("b", 6, 19) + self.rows("c", 5, 20)
-        got = F.ranking(self.portal_list(copies, ["a", "b", "c"]))
-        self.assertIsNone(got["most_negative"])
-        self.assertIsNone(got["least_negative"])
-
-    def test_a_thin_base_keeps_a_portal_out(self):
-        copies = self.rows("a", 20, 5, days=3) + self.rows("b", 5, 20) + self.rows("c", 1, 24)
-        rows = self.portal_list(copies, ["a", "b", "c"])
-        self.assertFalse(rows[0]["rankable"])  # three days
-        got = F.ranking(rows)
-        self.assertNotIn("a", got["portals"])
-        self.assertNotEqual(got["most_negative"], "a")
 
     def test_the_plain_share_ignores_the_weights(self):
         copies = (self.rows("a", 10, 0, weight=1.0) + self.rows("a", 0, 10, weight=0.1)
@@ -165,10 +140,7 @@ class RankingTest(unittest.TestCase):
         row = self.portal_list(copies, ["a"])[0]
         self.assertEqual(row["neg_share"], round(10 / 11, 3))
         self.assertEqual(row["neg_share_plain"], 0.5)
-
-    def test_the_interval_is_the_same_on_every_run(self):
-        stories = [(1.0, 1.0, 1.0, 1.0)] * 5 + [(1.0, 0.0, 1.0, 0.0)] * 15
-        self.assertEqual(F.neg_interval(stories), F.neg_interval(stories))
+        self.assertEqual((row["stories"], row["days"]), (20, 5))
 
 
 class ComparableTest(unittest.TestCase):

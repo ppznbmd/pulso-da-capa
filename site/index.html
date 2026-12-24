@@ -271,7 +271,6 @@ h3.small { font: 600 .75rem/1.4 var(--font-sans); letter-spacing: .06em; text-tr
 .portals .share { text-align: right; font: 600 1.375rem/1 var(--font-sans); font-variant-numeric: tabular-nums; }
 .portals .share small { display: block; font: 400 .75rem/1.3 var(--font-sans); color: var(--muted); margin-top: 3px; }
 .portals .hrs { font-size: .875rem; color: var(--muted); line-height: 1.4; }
-.portals .thin { display: inline-block; margin-left: 6px; font: 500 .6875rem var(--font-sans); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--neu-edge); padding: 1px 5px; vertical-align: 2px; }
 @media (max-width: 62rem) {
   .portals li, .portals.since li { grid-template-columns: minmax(0, 1fr) auto; }
   .span { display: flex; } .span a { flex: 1; text-align: center; }
@@ -641,7 +640,7 @@ footer.page p { margin: 0; }
         <h2>Fatia da capa e parcela negativa</h2>
         <div class="twoup" id="how6"></div>
         <p>Os dois números não são partes de um mesmo todo. A <b>fatia da capa</b> compara o governo com todos os assuntos. A <b>parcela negativa</b> olha só dentro das horas do governo.</p>
-        <p>A comparação entre portais usa a média das semanas fechadas, desde 19 de outubro. Um portal é apontado como mais ou menos negativo quando sua parcela negativa fica a pelo menos 5 pontos da mediana dos outros e a diferença é grande demais para ser acaso.</p>
+        <p>A comparação entre portais usa a média das semanas fechadas desde 19 de outubro, com pelo menos oito. Um portal é apontado como mais ou menos negativo quando sua parcela negativa fica a pelo menos 5 pontos da mediana dos outros e a diferença é grande demais para ser acaso.</p>
       </div></section>
       <section class="step"><div class="n"></div><div class="body">
         <h2>O que este número não diz</h2>
@@ -715,6 +714,7 @@ footer.page p { margin: 0; }
   async function load() {
     const index = await fetchJson("data/index.json", { cache: "no-store" });
     const weeks = [...(index.weeks || [])].sort((a, b) => a.week.localeCompare(b.week));
+    const standing = fetchJson("data/standing.json", { cache: "no-store" }).catch(() => null);
     // All weeks in parallel. A closed week is an immutable version, so the browser
     // may cache it; the open week is rebuilt every day.
     const results = await Promise.allSettled(weeks.map((entry) => entry.open
@@ -737,10 +737,10 @@ footer.page p { margin: 0; }
               space: p.space, negShare: p.neg_share, gov: p.gov_weighted_hours,
               plain: p.gov_plain_hours, inconclusive: p.inconclusive_hours, inSeries: true,
               plainShare: p.neg_share_plain ?? null,
-              stories: p.stories ?? null, days: p.days ?? null, rankable: !!p.rankable }
+              stories: p.stories ?? null, days: p.days ?? null }
           : { id, name: names.get(id), neg: 0, neu: 0, pos: 0, space: null, negShare: null,
               gov: 0, plain: 0, inconclusive: 0, inSeries: false,
-              plainShare: null, stories: null, days: null, rankable: false };
+              plainShare: null, stories: null, days: null };
       });
       const themeLabel = (key) => ((doc.themes || []).find((t) => t.id === key) || {}).label || key;
       return {
@@ -748,7 +748,7 @@ footer.page p { margin: 0; }
         partial: doc.week.partial, reason: doc.week.partial_reason,
         provisional: !!doc.provisional, generated: doc.generated_at || null,
         codebook: (doc.inputs || {}).codebook || null,
-        space: doc.totals.space, totals: doc.totals, ranking: doc.ranking || null, coverage: doc.coverage || {},
+        space: doc.totals.space, totals: doc.totals, coverage: doc.coverage || {},
         themes: (doc.themes || []).map((t) => ({ label: t.label, neg: t.neg, neu: t.neu, pos: t.pos, hours: t.hours })),
         ministries: doc.ministries || [],
         portals,
@@ -785,7 +785,7 @@ footer.page p { margin: 0; }
       };
     });
     NW = W.length;
-    SINCE = buildSince();
+    SINCE = readStanding(await standing);
   }
 
   const totOf = (p) => p.neg + p.neu + p.pos;
@@ -799,30 +799,14 @@ footer.page p { margin: 0; }
   // pooled share weighs portals by their hours, so a missing day moves it.
   const comparable = (w) => w > 0 && !!(W[w].coverage && W[w].coverage.comparable) && !!(W[w - 1].coverage && W[w - 1].coverage.comparable);
 
-  // Portals over every closed week. A portal is set apart when its negative share,
-  // averaged over the weeks, is at least 5 points from the median of the others and
-  // the gap clears a t test at 5% split over the nine portals.
-  const SINCE_MIN_WEEKS = 8, SINCE_MIN_GAP = .05, SINCE_Z = 2.7729; // z for .05 / 9, two-sided
-  const tCrit = (df) => { const z = SINCE_Z; return z + (z ** 3 + z) / (4 * df) + (5 * z ** 5 + 16 * z ** 3 + 3 * z) / (96 * df ** 2) + (3 * z ** 7 + 19 * z ** 5 + 17 * z ** 3 - 15 * z) / (384 * df ** 3); };
-  const mean = (v) => v.reduce((a, x) => a + x, 0) / v.length;
+  // Portals over every closed week, from data/standing.json (weekly/standing.py).
+  // Null hides the switch: too few weeks, or the file did not load.
   let SINCE = null;
-  function buildSince() {
-    const closed = W.filter((w) => !w.provisional);
-    if (FAILED || closed.length < SINCE_MIN_WEEKS) return null;
-    const has = (p) => p.inSeries && totOf(p) > 0;
-    const rows = IDS.map((id, i) => {
-      const ws = closed.filter((w) => has(w.portals[i]));
-      if (ws.length < SINCE_MIN_WEEKS) return null;
-      const part = (k) => mean(ws.map((w) => w.portals[i][k] / totOf(w.portals[i])));
-      const others = ws.map((w) => median(w.portals.filter((q, j) => j !== i && has(q)).map(share)));
-      const gaps = ws.map((w, k) => share(w.portals[i]) - others[k]), gap = mean(gaps);
-      const se = Math.sqrt(gaps.reduce((a, g) => a + (g - gap) ** 2, 0) / (gaps.length - 1) / gaps.length);
-      const clear = Math.abs(gap) >= SINCE_MIN_GAP && Math.abs(gap) > tCrit(gaps.length - 1) * se;
-      return { id, name: OUT[i], neg: part("neg"), neu: part("neu"), pos: part("pos"), others: mean(others), side: clear ? Math.sign(gap) : 0 };
-    }).filter(Boolean).sort((a, b) => b.neg - a.neg);
-    const start = closed[0].start, end = closed[closed.length - 1].end;
-    return { rows, start, end, weeks: closed.length, label: `Desde ${start.toLocaleDateString("pt-BR", { month: "long" })}`,
-      above: rows.filter((r) => r.side > 0).map((r) => esc(r.name)), below: rows.filter((r) => r.side < 0).map((r) => esc(r.name)) };
+  function readStanding(doc) {
+    if (!doc || !(doc.portals || []).length) return null;
+    const start = iso(doc.from), side = (s) => doc.portals.filter((r) => r.standing === s).map((r) => esc(r.name));
+    return { rows: doc.portals, start, end: iso(doc.to), weeks: doc.weeks,
+      label: `Desde ${start.toLocaleDateString("pt-BR", { month: "long" })}`, above: side("above"), below: side("below") };
   }
   const listOf = (names) => names.join(", ").replace(/, ([^,]*)$/, " e $1");
 
@@ -1245,7 +1229,7 @@ footer.page p { margin: 0; }
     const f = totOf(p), s = share(p);
     const peers = median(w.portals.filter((q, i) => i !== outlet && q.inSeries && totOf(q) > 0).map(share));
     const st0 = SINCE && SINCE.rows.find((r) => r.id === p.id);
-    const standing = st0 && `${pct(st0.others)} na mediana dos outros${st0.side ? "" : "; sem diferença clara"}`;
+    const standing = st0 && `${pct(st0.others_neg)} na mediana dos outros${st0.standing ? "" : "; sem diferença clara"}`;
     const cov = ((w.coverage || {}).portals || []).find((c) => c.id === p.id);
     $("o-facts").hidden = false;
     if (!p.inSeries || !(f > 0)) {

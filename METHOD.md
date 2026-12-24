@@ -184,10 +184,19 @@ A week is compared with the previous one only when every portal has at least
 not possible. A portal is compared with the **median of the other portals**,
 not with a pool that includes itself.
 
-A portal is called the most (or least) negative only when it has at least 5
-days and 20 government stories with an agreed label in the week, and the 95%
-interval of its negative share, from resampling its stories, clears every
-other portal's. Otherwise the page says there is no clear difference.
+**Portals are told apart over the closed weeks, never on one week.** Each week,
+a portal's negative share is set against the median of the other portals', and
+the gaps are averaged over every closed week since 19 October, each week
+counting the same. A portal is named as having a larger or smaller negative
+share only with at least 8 weeks, an average gap of at least 5 points, and a
+two-sided t test over the weeks that rejects "no gap" at 5% split over the
+portals compared (Bonferroni). For the rest the page says there is no clear
+difference. The test treats the weeks as independent, which a story running
+across weeks bends.
+
+Both lists of portals, the week's and the one since October, go from the
+largest negative share to the smallest and always show the whole split. The
+order within one week describes that week and is not a finding.
 
 ## Stories across portals
 
