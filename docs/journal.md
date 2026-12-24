@@ -306,3 +306,12 @@ addresses, so search engines index the domain alone.
   list, naming who stood apart, read a simple table back to the reader. It
   moved to "Como ler", which says between whom the order may be chance. The
   view's label gains the year once the year turns.
+- **Portals qualify by a public ranking** (24 Dec). "Largest by audience" named
+  no source. The rule is now the ten largest in weekly online reach in the
+  Reuters Digital News Report 2026, plus the three newspapers with the most
+  digital subscriptions. The nine all qualify, Estadão (not in the report's
+  online list) as a newspaper. Band News (12%) and Jovem Pan News (10%)
+  qualify and are not collected yet; BBC News, at 9%, is just below the cut.
+  Gazeta do Povo is not in the list, so it stays collected outside the series.
+  Semrush and Comscore order the portals differently and do not separate g1, O
+  Globo and Folha. Band's homepage answered a plain request with 403.

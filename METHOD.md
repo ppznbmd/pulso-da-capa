@@ -19,11 +19,25 @@ against the others.
 
 ## Portals
 
-g1, UOL, CNN Brasil, Metrópoles, R7, Terra, Folha, Estadão and O Globo: the
-largest Brazilian news portals by audience, plus the three largest national
-newspapers. Aggregators that republish other outlets (MSN, Yahoo) are left out
-because their homepage is not one newsroom's choice, and so are opinion niche
-sites. The list is a relevant set of outlets, not the whole Brazilian press.
+g1, UOL, CNN Brasil, Metrópoles, R7, Terra, Folha, Estadão and O Globo.
+
+A portal qualifies by one of two public measures, never by its editorial line:
+
+- it is among the ten news portals with the largest weekly online reach in
+  Brazil in the Reuters Institute's Digital News Report (2026 edition). Before
+  counting to ten, these are taken out: aggregators that republish other
+  outlets (Yahoo, MSN), because their homepage is not one newsroom's choice;
+  Globo.com, the front door of a group whose news portals are listed on their
+  own; and generic entries such as "other regional or local newspaper";
+- or it is one of the three national newspapers with the most digital
+  subscriptions: Folha, Estadão and O Globo.
+
+Eight of the nine are in the top ten; Estadão enters as a newspaper. Two
+portals in the top ten, Band News and Jovem Pan News, are not in the series
+yet. The reach comes from a survey, where gaps of up to 2 points are not
+significant, so the last places are close. The report does not show every
+outlet, so absence from its list is not proof of a small audience. The list is
+a relevant set of outlets, not the whole Brazilian press.
 
 A portal whose extraction only became reliable later enters the series on that
 date (`series_from` in `config/portals.json`): g1 on 20 Oct 2026 and Terra on
