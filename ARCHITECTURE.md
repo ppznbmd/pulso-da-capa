@@ -42,7 +42,8 @@ hour the run keeps a 2,500 px desktop screenshot, stored straight in Glacier
 Instant Retrieval. Each run writes a record to `runs/` with status, size,
 link count and health.
 
-Portals under `collect_only` in `config/portals.json` (Gazeta do Povo) are
+Portals under `collect_only` in `config/portals.json` (Gazeta do Povo and
+Jovem Pan, whose raw page is complete without a browser) are
 collected and health-checked like the others, but the slot builder, the
 labeler and the weekly calculator do not read that list, so they never enter
 the numbers or the site.

@@ -84,6 +84,7 @@ class ScrollTest(unittest.TestCase):
 class CollectOnlyTest(unittest.TestCase):
     def test_reader_finds_a_portal_outside_the_series(self):
         self.assertTrue(reader.load_portal("gazetadopovo")["render"])
+        self.assertFalse(reader.load_portal("jovempan")["render"])
         self.assertEqual(reader.load_portal("g1")["name"], "g1")
 
     def test_it_stays_out_of_the_batch_jobs(self):
@@ -95,6 +96,7 @@ class CollectOnlyTest(unittest.TestCase):
         for ids in (store.portals(), build.portal_ids("all"), [p["id"] for p in exposure.load_portals()]):
             self.assertEqual(len(ids), 9)
             self.assertNotIn("gazetadopovo", ids)
+            self.assertNotIn("jovempan", ids)
 
 
 if __name__ == "__main__":
