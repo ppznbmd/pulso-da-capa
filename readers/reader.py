@@ -94,7 +94,8 @@ def render_wait_ms(portal):
 
 
 def load_portal(portal_id):
-    for p in json.load(open(PORTALS_FILE))["portals"]:
+    config = json.load(open(PORTALS_FILE))
+    for p in config["portals"] + config.get("collect_only", []):
         if p["id"] == portal_id:
             return p
     raise ValueError(f"unknown portal {portal_id}")

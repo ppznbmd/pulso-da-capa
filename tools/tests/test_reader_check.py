@@ -95,6 +95,17 @@ class CheckTest(unittest.TestCase):
         records[("g1", stamps[2])] = False
         self.assertEqual(len(self.run_check(records)), 1)
 
+    def test_hours_before_collection_began_are_not_missing(self):
+        stamps = reader_check.window(NOW)
+        health = {s: None for s in stamps}
+        judged = reader_check.skip_before(health, "2026-11-18")
+        self.assertIs(judged[stamps[0]], True)      # 17 Nov: the portal did not exist yet
+        self.assertIsNone(judged[stamps[-1]])       # 18 Nov: a missing run still counts
+        self.assertEqual(reader_check.skip_before(health, None), health)
+
+    def test_collect_only_portals_are_checked(self):
+        self.assertIn("gazetadopovo", reader_check.collected())
+        self.assertEqual(len(reader_check.collected()), 10)
 
 
 NOW3 = dt.datetime(2026, 11, 18, 12, 20, tzinfo=dt.timezone.utc)

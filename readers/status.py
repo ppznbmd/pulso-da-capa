@@ -84,7 +84,8 @@ def main(argv=None):
     since = now - dt.timedelta(hours=args.hours)
     days = sorted({(since + dt.timedelta(days=i)).date().isoformat()
                    for i in range((now - since).days + 2)})
-    portals = json.load(open(__file__.rsplit("/", 2)[0] + "/config/portals.json"))["portals"]
+    config = json.load(open(__file__.rsplit("/", 2)[0] + "/config/portals.json"))
+    portals = config["portals"] + config.get("collect_only", [])
     if args.portal:
         wanted = {p.strip() for p in args.portal.split(",") if p.strip()}
         unknown = wanted - {p["id"] for p in portals}

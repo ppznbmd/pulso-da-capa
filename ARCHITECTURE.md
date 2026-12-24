@@ -35,10 +35,15 @@ by `infra/build.sh`; an environment variable picks the handler and the portal.
 
 Each run fetches the desktop and phone homepage over plain HTTP and stores
 them gzipped, exactly as received. Portals that build the page with JavaScript
-(g1, Terra, Metrópoles) are also rendered in headless Chromium. Every third
+(g1, Terra, Metrópoles, Gazeta do Povo) are also rendered in headless Chromium. Every third
 hour the run keeps a 2,500 px desktop screenshot, stored straight in Glacier
 Instant Retrieval. Each run writes a record to `runs/` with status, size,
 link count and health.
+
+Portals under `collect_only` in `config/portals.json` (Gazeta do Povo) are
+collected and health-checked like the others, but the slot builder, the
+labeler and the weekly calculator do not read that list, so they never enter
+the numbers or the site.
 
 The raw layer is the only irreplaceable data: a parser can be fixed and run
 again over stored pages, a missed page is lost. Nothing ever deletes or

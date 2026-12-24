@@ -283,7 +283,7 @@ footer{margin-top:var(--s6);padding-top:var(--s3);border-top:1px solid var(--rul
 <!-- ============================================================ 2 -->
 <p class="aside">M0 · running since 19 Oct</p>
 <h2><span class="n">2</span>What runs today: the collection</h2>
-<p>One schedule and one Lambda function per portal. Every hour, each function reads the desktop and phone homepages, compresses and saves the raw HTML, and writes a run record with link counts and health indicators. Three portals whose homepages are dynamically constructed by JavaScript (g1, Metrópoles, and Terra) also capture the browser-rendered DOM. If a portal's WAF (such as CNN's WordPress VIP Hashcash challenge) serves a 403 or blocks the direct HTTP client, the reader retries with standard browser navigation headers and seamlessly falls back to headless Chromium to solve the challenge, saving the captured DOM as the raw copy to preserve the hourly grid. The function raises when a version fails its health check (falling below <code>min_links</code>), which leaves the other eight portals unaffected and marks the run record <code>ok: false</code>. The readers have no alarm of their own since 18 Nov: the daily refresh reads the last day of run records and fails when a portal had two bad hours (failed or missing) in any three, which raises its error alarm and the composite email the next morning. A small function, <code>pulso-da-capa-reader-check</code>, applies the same rule every three hours and mails the alert topic directly when a portal starts failing or recovers, so a broken portal is known within three to five hours without paying for an alarm.</p>
+<p>One schedule and one Lambda function per portal. Every hour, each function reads the desktop and phone homepages, compresses and saves the raw HTML, and writes a run record with link counts and health indicators. Four portals whose homepages are built by JavaScript (g1, Metrópoles, Terra and Gazeta do Povo) also capture the browser-rendered DOM. If a portal's WAF (such as CNN's WordPress VIP Hashcash challenge) serves a 403 or blocks the direct HTTP client, the reader retries with standard browser navigation headers and seamlessly falls back to headless Chromium to solve the challenge, saving the captured DOM as the raw copy to preserve the hourly grid. The function raises when a version fails its health check (falling below <code>min_links</code>), which leaves the other portals unaffected and marks the run record <code>ok: false</code>. The readers have no alarm of their own since 18 Nov: the daily refresh reads the last day of run records and fails when a portal had two bad hours (failed or missing) in any three, which raises its error alarm and the composite email the next morning. A small function, <code>pulso-da-capa-reader-check</code>, applies the same rule every three hours and mails the alert topic directly when a portal starts failing or recovers, so a broken portal is known within three to five hours without paying for an alarm. Gazeta do Povo is in the <code>collect_only</code> list of <code>config/portals.json</code>: it is collected and checked, but no later stage reads it.</p>
 
 <figure class="wide">
 <div class="fig-scroll">
@@ -378,7 +378,7 @@ footer{margin-top:var(--s6);padding-top:var(--s3);border-top:1px solid var(--rul
   <path class="ln" d="M1055,437 H1110"/>
 </svg>
 </div>
-<figcaption><b>Figure 2.</b> The collection as deployed. Every resource here is in <code>infra/main.tf</code>; the portal list comes from <code>config/portals.json</code>, so the nine copies of each resource are one Terraform <code>for_each</code>.</figcaption>
+<figcaption><b>Figure 2.</b> The collection as deployed. Every resource here is in <code>infra/main.tf</code>; the portal list comes from <code>config/portals.json</code>, so the ten copies of each resource (nine portals in the series, one collected only) are one Terraform <code>for_each</code>.</figcaption>
 </figure>
 
 <p>A few choices in this picture are deliberate and worth keeping:</p>
@@ -616,7 +616,7 @@ footer{margin-top:var(--s6);padding-top:var(--s3);border-top:1px solid var(--rul
 <thead><tr><th>Layer</th><th>Path in the data bucket</th><th>One row (or file) is</th><th>Key</th><th>Written by</th></tr></thead>
 <tbody>
 <tr><td>Raw</td><td><code>raw/{portal}/{device}/{date}/{HHMM}Z.html.gz</code></td><td>one homepage copy, as received via HTTP (or via Chromium WAF fallback) · hourly, all 9 portals, desktop & phone</td><td>portal, device, stamp</td><td>1 · readers</td></tr>
-<tr><td></td><td><code>rendered/{portal}/{device}/{date}/{HHMM}Z.html.gz</code></td><td>the browser-rendered DOM after client-side JavaScript execution · hourly, only dynamic portals (g1, Metrópoles, Terra), desktop & phone</td><td>portal, device, stamp</td><td>1 · readers</td></tr>
+<tr><td></td><td><code>rendered/{portal}/{device}/{date}/{HHMM}Z.html.gz</code></td><td>the browser-rendered DOM after client-side JavaScript execution · hourly, only dynamic portals (g1, Metrópoles, Terra, Gazeta do Povo), desktop & phone</td><td>portal, device, stamp</td><td>1 · readers</td></tr>
 <tr><td></td><td><code>shots/{portal}/{device}/{date}/{HHMM}Z.jpg</code></td><td>visual screenshot (JPEG) for layout audit and "capa no momento" · every 3 hours (00, 03, 06… UTC), all 9 portals, desktop only (capped at 2,500px, GLACIER_IR)</td><td>portal, device, stamp</td><td>1 · readers</td></tr>
 <tr><td></td><td><code>runs/{portal}/{date}/{HHMM}Z.json</code></td><td>one run telemetry record: HTTP status, response time, bytes, link count vs min_links, WAF recovery, health pass/fail</td><td>portal, stamp</td><td>1 · readers</td></tr>
 <tr><td>Silver</td><td><code>silver/slots/portal=/device=/rule=/date=/</code></td><td>one slot of one copy: position, URL, headline, kicker, block, kind, main_rank, band</td><td>portal, device, stamp, slot</td><td>2 · slot builder</td></tr>
@@ -841,7 +841,7 @@ footer{margin-top:var(--s6);padding-top:var(--s3);border-top:1px solid var(--rul
   <path class="ln live" d="M300,296 H900"/><text class="tl" x="545" y="288">put raw/…/phone/…html.gz</text>
 
   <rect class="frame" x="240" y="318" width="740" height="112" rx="2"/>
-  <text class="tag" x="252" y="336">PORTALS WITH render: true (G1, METRÓPOLES, TERRA)</text>
+  <text class="tag" x="252" y="336">PORTALS WITH render: true (G1, METRÓPOLES, TERRA, GAZETA DO POVO)</text>
   <path class="ln" d="M300,360 H720"/><text class="tl" x="315" y="352">render, scroll through</text>
   <path class="ln both" d="M720,382 H520"/><text class="tl" x="560" y="376">load page</text>
   <path class="ln" d="M300,412 H900"/><text class="tl" x="545" y="404">put rendered/…html.gz</text>
@@ -963,7 +963,7 @@ footer{margin-top:var(--s6);padding-top:var(--s3);border-top:1px solid var(--rul
 <table>
 <thead><tr><th>To do this</th><th>Touch</th><th>Watch</th></tr></thead>
 <tbody>
-<tr><td>Add or drop a portal</td><td>one entry in <code>config/portals.json</code>, rebuild the image, apply</td><td>Terraform adds or removes that portal's Lambda, schedule and log group; the daily check reads its id from the same file. Dropping one never deletes its stored data.</td></tr>
+<tr><td>Add or drop a portal</td><td>one entry in <code>config/portals.json</code> (<code>collect_only</code> to collect it outside the series), rebuild the image, apply</td><td>Terraform adds or removes that portal's Lambda, schedule and log group; the daily check reads its id from the same file. Dropping one never deletes its stored data.</td></tr>
 <tr><td>Change the interval</td><td><code>schedule_expression</code> in <code>infra/main.tf</code></td><td>The alarm periods, the reader's stamp grid and the exposure rule assume it. Keep them in sync.</td></tr>
 <tr><td>Change how a homepage is read</td><td><code>readers/reader.py</code>, image rebuild</td><td>Raw page must stay first in the run.</td></tr>
 <tr><td>Change a slot rule or the codebook</td><td>stage 2 or 3 code, bump its version</td><td>No AWS change; rerun over stored files and keep the old outputs.</td></tr>
@@ -983,6 +983,7 @@ footer{margin-top:var(--s6);padding-top:var(--s3);border-top:1px solid var(--rul
 <table class="log">
 <thead><tr><th>Date</th><th>Change</th></tr></thead>
 <tbody>
+<tr><td>24 Dec 2026</td><td>Tenth reader, for Gazeta do Povo, collected outside the series: a <code>collect_only</code> list in <code>config/portals.json</code> that the readers, their health checks and Terraform read and the batch jobs do not.</td></tr>
 <tr><td>23 Dec 2026</td><td>The calibration pool refresh reads the codebook in production instead of the highest number in the bucket, and adds new headlines only for the two days the panel draws from. No AWS change.</td></tr>
 <tr><td>23 Dec 2026</td><td>The week's list of most exposed stories is grouped by fact: the week JSON gains a <code>facts</code> block, built by <code>weekly/figures.py</code> from the day facts already in <code>gold/story_groups/</code> and <code>gold/story_events/</code>, joined across days by the links they share. No new component, call or data path. UOL's slot rule goes to version 3, which writes its rows under <code>rule=3</code>.</td></tr>
 <tr><td>11 Dec 2026</td><td>Visits are measured with Cloudflare Web Analytics: a cookie-less beacon (<code>static.cloudflareinsights.com</code>) at the end of <code>site/index.html</code>, drawn in figure 4. It counts only browsers that run the page; the zone's edge counts are mostly crawlers. The Pages project's own Web Analytics switch does nothing for deployments made through the Pages API. No new AWS component: the page ships inside the reader image, which was rebuilt (new <code>image_digest</code>). Figure 4's panel label now names the domain instead of <code>pages.dev</code>.</td></tr>

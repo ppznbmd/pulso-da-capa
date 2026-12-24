@@ -28,5 +28,21 @@ class RenderWaitTest(unittest.TestCase):
         self.assertEqual(reader.render_wait_ms(portals["folha"]), 10_000)
 
 
+class CollectOnlyTest(unittest.TestCase):
+    def test_reader_finds_a_portal_outside_the_series(self):
+        self.assertTrue(reader.load_portal("gazetadopovo")["render"])
+        self.assertEqual(reader.load_portal("g1")["name"], "g1")
+
+    def test_it_stays_out_of_the_batch_jobs(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+        from articles import store
+        from slots import build
+        from weekly import exposure
+
+        for ids in (store.portals(), build.portal_ids("all"), [p["id"] for p in exposure.load_portals()]):
+            self.assertEqual(len(ids), 9)
+            self.assertNotIn("gazetadopovo", ids)
+
+
 if __name__ == "__main__":
     unittest.main()

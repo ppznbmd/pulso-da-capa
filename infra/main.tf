@@ -37,7 +37,9 @@ variable "alert_email" {
 data "aws_caller_identity" "me" {}
 
 locals {
-  portals = { for p in jsondecode(file("${path.module}/../config/portals.json")).portals : p.id => p }
+  portals_config = jsondecode(file("${path.module}/../config/portals.json"))
+  # collect_only portals get a reader like the others; the batch jobs do not read that list.
+  portals = { for p in concat(local.portals_config.portals, local.portals_config.collect_only) : p.id => p.name }
 }
 
 # ---------- image ----------

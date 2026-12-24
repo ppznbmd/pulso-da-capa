@@ -93,13 +93,27 @@ def describe(portal: str, stamps: list[dt.datetime], health: dict, flagged: list
     return f"reader {portal}: {', '.join(parts)} of {len(judged)} hours ({span}; runs/{portal}/)"
 
 
+def collected() -> dict[str, str | None]:
+    """Every portal with a reader, in the series or not, and the day its health starts to count."""
+    config = json.loads(CONFIG.read_text(encoding="utf-8"))
+    return {p["id"]: p.get("collect_from") for p in config["portals"] + config.get("collect_only", [])}
+
+
+def skip_before(health: dict[dt.datetime, bool | None], collect_from: str | None) -> dict:
+    """Hours before a portal's collection began are not missing runs."""
+    if not collect_from:
+        return health
+    return {s: True if s.date().isoformat() < collect_from else ok for s, ok in health.items()}
+
+
 def _setup(s3, bucket, portals):
     if s3 is None:
         import boto3
         s3 = boto3.client("s3", region_name=os.environ.get("AWS_REGION", "sa-east-1"))
     bucket = bucket or os.environ["BUCKET"]
-    portals = portals or [p["id"] for p in json.loads(CONFIG.read_text(encoding="utf-8"))["portals"]]
-    return s3, bucket, portals
+    starts = collected()
+    portals = portals or list(starts)
+    return s3, bucket, {portal: starts.get(portal) for portal in portals}
 
 
 def check(now: dt.datetime | None = None, s3=None, bucket: str | None = None,
@@ -109,8 +123,8 @@ def check(now: dt.datetime | None = None, s3=None, bucket: str | None = None,
     s3, bucket, portals = _setup(s3, bucket, portals)
     stamps = window(now)
     problems = []
-    for portal in portals:
-        health = read_health(s3, bucket, portal, stamps)
+    for portal, collect_from in portals.items():
+        health = skip_before(read_health(s3, bucket, portal, stamps), collect_from)
         flagged = bad_hours(stamps, health)
         judged = stamps[BAD_IN_THREE:]
         good = sum(health.get(s) is True for s in judged)
@@ -141,8 +155,8 @@ def changes(now: dt.datetime | None = None, s3=None, bucket: str | None = None,
     previous = stamps[:BAD_IN_THREE + STEP_HOURS]
     current = stamps[STEP_HOURS:]
     out = {"failing": [], "recovered": [], "ok": []}
-    for portal in portals:
-        health = read_health(s3, bucket, portal, stamps)
+    for portal, collect_from in portals.items():
+        health = skip_before(read_health(s3, bucket, portal, stamps), collect_from)
         now_bad = bad_hours(current, health)
         before_bad = bad_hours(previous, health)
         if now_bad and not before_bad:

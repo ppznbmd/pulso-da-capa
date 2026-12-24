@@ -249,3 +249,11 @@ addresses, so search engines index the domain alone.
   items come only from the two days it draws from: adding every missed day
   would have grown the pool from 2,990 to about 5,200 headlines, all read on
   each request.
+- **Gazeta do Povo is collected outside the series** (24 Dec). The nine portals
+  have no outlet with a declared conservative line. It goes in a separate
+  `collect_only` list that only the readers and their health checks read: the
+  pulse is a sum over portals, so a tenth one would raise it by itself. The raw
+  page came with 19 of 121 headings empty and 119 own links against 219 in the
+  browser, so it is rendered; waiting 5 s for the network filled no more.
+  Entering the series needs a slot rule and a written criterion, since the
+  current one is audience.
