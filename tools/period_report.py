@@ -5,9 +5,8 @@
         --recompute 2026-11-18 --recompute 2026-11-08 --codebook pulso-da-capa-5 \
         --groups-root out/period/gold-local
 
-Written 19 Nov 2026 for an external weekly report whose period does not match
-the pipeline's Monday-Sunday weeks. It reads what the pipeline already wrote
-and calls no model:
+For periods that do not match the pipeline's Monday-Sunday weeks. It reads what
+the pipeline already wrote and calls no model:
 
 - `gold/copies/` and `gold/exposure/.../coverage.parquet` of every week that covers
   the period, keeping only the Brasília days inside it;
@@ -483,7 +482,7 @@ def main(argv: list[str] | None = None) -> int:
     period = load_period(reader, args.start, args.end, portals)
     previous = load_period(reader, args.cmp_start, args.cmp_end, portals)
 
-    out = Path(args.out) if args.out else ROOT / "out" / "manchetometro" / f"{args.start}_{args.end}"
+    out = Path(args.out) if args.out else ROOT / "out" / "period" / f"{args.start}_{args.end}"
     out.mkdir(parents=True, exist_ok=True)
     data = {"generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "asof": args.asof, "recompute": args.recompute, "codebook_recompute": args.codebook, "read": reader.used, "period": period, "previous": previous}
