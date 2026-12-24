@@ -276,7 +276,17 @@ addresses, so search engines index the domain alone.
   rule expired every non-current version after 3 days, so a page overwritten by
   mistake was gone by the fourth. The expiry now covers `silver/` and `gold/`
   only.
+- **The page waits for its numbers** (24 Dec). Titles were drawn before the data
+  and then pushed down: a layout shift of 0.63 on a phone and 0.33 on a desktop,
+  one load each, where 0.1 is the usual limit. The content now shows once the
+  data is in. A portal's whole row opens its page, a fact's row says how many
+  portals ran it (the names are behind the click), and on wide screens the
+  explanations run in columns instead of leaving the right half empty.
 - **A manual apply keeps the running image** (24 Dec). The digest lived in a
   versioned file that the pipeline does not update, so applying a schedule
   change by hand would have put all 15 Lambdas back on an old image. It is now
   read from AWS when none is given.
+- **Site text and marks trimmed** (24 Dec). Tabular figures widened the decimal
+  comma ("82 , 3 h"), so they stay only where values are whole. The glossary
+  keeps the four places on the homepage, since the steps already define the
+  rest. An open week reads "em andamento" on every page.

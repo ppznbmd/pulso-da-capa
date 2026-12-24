@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap">
 <style>
-/* Layout: a news page, not a monitor. Four views (Semana, Dia, Portais, Como funciona). Panels carry nouns, numbers and adjectives; verbs are kept for the pages that explain. One wide serif line answers the week; sections are ruled, not boxed. Light first, dark follows the system. Red means "negativa para o governo" and nothing else. Direction proposed in mock/week.html and approved 22 Oct. */
+/* Layout: a news page, not a monitor. Four views (Semana, Dia, Portais, Como funciona). Panels carry nouns, numbers and adjectives; verbs are kept for the pages that explain. One wide serif line answers the week; sections are ruled, not boxed. Light first, dark follows the system. Red means "negativa para o governo" and nothing else. */
 :root {
   --paper: #f8f8f5;
   --ink: #141816;
@@ -94,6 +94,14 @@ nav.tabs a:hover { color: var(--ink); }
 }
 
 .loaderr { padding-block: 24px; color: var(--muted); }
+/* until the numbers arrive the page keeps its place unseen, so no title jumps when they do;
+   the word shows only on a slow connection */
+.loading main, .loading footer.page, .loading .weeknav { visibility: hidden; }
+.loading .wrap { position: relative; }
+.loading .wrap::after { content: "Carregando…"; position: absolute; top: 140px; left: 0; color: var(--muted); opacity: 0; animation: slow 0s 1s forwards; }
+@keyframes slow { to { opacity: 1; } }
+
+@media (min-width: 40.01rem) { .lead .wkdates { display: none; } }
 
 /* the lead: the one dominant element */
 .lead { padding-block: clamp(32px, 6vw, 72px) clamp(24px, 4vw, 40px); }
@@ -110,7 +118,7 @@ nav.tabs a:hover { color: var(--ink); }
 .facts { margin: 0; border-top: 1px solid var(--ink); }
 .facts div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--rule); }
 .facts dt { font-size: .875rem; color: var(--muted); }
-.facts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.facts dd { margin: 0; font-weight: 600; text-align: right; }
 .facts dd small { display: block; font: 400 .75rem/1.3 var(--font-sans); color: var(--muted); }
 .facts dd.big { font-size: 1.5rem; line-height: 1.1; }
 .facts dd i { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border: 1px solid var(--neu-edge); background: var(--neu); }
@@ -137,31 +145,43 @@ nav.tabs a:hover { color: var(--ink); }
 details.why { margin-top: 16px; max-width: 72ch; font-size: .9375rem; color: var(--muted); }
 details.why > summary { cursor: pointer; width: fit-content; padding-block: 8px; text-decoration: underline; text-underline-offset: 3px; }
 details.why > p, details.why > div { margin: 8px 0 0; text-wrap: pretty; }
+details.why .txt p { margin: 0 0 8px; text-wrap: pretty; }
 details.why b { color: var(--ink); font-weight: 600; }
 
 /* "Entenda o Pulso": compact quick start on the lead */
-.lead-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 18px; margin-bottom: 2px; }
+/* the meta line floats, so the summary sits beside it open or closed and only the text goes below */
+.lead-head { display: flow-root; margin-bottom: 2px; font-size: .75rem; line-height: 1.4; }
+.lead-head .meta { float: left; margin-right: 18px; }
 details.primer { margin: 0; }
 details.primer summary {
-  cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 4px;
+  cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 4px; vertical-align: top;
   font: 500 .75rem/1.4 var(--font-sans); letter-spacing: .06em; text-transform: uppercase;
-  color: var(--muted); text-decoration: underline; text-underline-offset: 3px;
-  user-select: none; width: fit-content;
+  color: var(--muted); user-select: none; width: fit-content;
 }
+details.primer summary > span:first-child { text-decoration: underline; text-underline-offset: 3px; }
 details.primer summary::-webkit-details-marker { display: none; }
 details.primer summary:hover { color: var(--ink); }
-details.primer summary .arr { display: inline-block; font-size: .75rem; text-decoration: none; transition: transform .15s ease; }
+details.primer summary .arr { display: inline-block; font-size: .75rem; transition: transform .15s ease; }
 details.primer[open] summary .arr { transform: rotate(180deg); }
-details.primer[open] { width: 100%; margin-top: 8px; }
 
-.primer-body { margin: 10px 0 clamp(16px, 3vw, 28px); max-width: 64ch; }
+.primer-body { clear: both; padding-top: 12px; margin: 0 0 clamp(16px, 3vw, 28px); max-width: 64ch; font-size: 1rem; }
 .primer-body p { margin: 0 0 10px; font-size: .9375rem; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
 .primer-body p:last-child { margin-bottom: 0; }
 .primer-body b, .primer-body a { color: var(--ink); }
 .primer-body a { text-underline-offset: 3px; }
+/* wide screens: explanations fill the row in columns, so the lines stay short enough to read */
+@media (min-width: 62rem) {
+  .primer-body { max-width: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px clamp(28px, 4vw, 56px); }
+  .primer-body p { margin: 0; }
+  .primer-body p:last-child { grid-column: 1 / -1; }
+  details.why { max-width: none; }
+  details.why > .txt { columns: 2; column-gap: clamp(28px, 4vw, 56px); }
+  details.why > .txt p:not(:only-child) { break-inside: avoid; }
+}
 
 @media (max-width: 40rem) {
   .lead { padding-top: 24px; }
+  .lead-head .meta { margin: 0 0 8px; }
   .tonebar { margin-top: 22px; }
 }
 
@@ -191,11 +211,11 @@ a.day:hover .lab b { text-decoration: underline; text-underline-offset: 3px; }
 .day .hole { width: 100%; height: 28px; border: 1px dashed var(--neu-edge); background: repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 6px); }
 .day .lab { font-size: .875rem; line-height: 1.3; }
 .day .lab b { display: inline-block; font-weight: 600; text-transform: capitalize; }
-.day .lab span { display: block; color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.day .lab span { display: block; color: var(--muted); font-size: .8125rem; }
 .day .lab .tag { font-size: .75rem; letter-spacing: .02em; }
 .day .lab .w { display: inline; font-size: inherit; color: inherit; }
 @media (max-width: 34rem) { .day .lab .w, .day .lab .dn { display: none; } .day .lab { font-size: .8125rem; } }
-.day-tip { position: absolute; z-index: 10; pointer-events: none; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); padding: 8px 10px; font: 500 .8125rem/1.5 var(--font-sans); white-space: nowrap; font-variant-numeric: tabular-nums; border-radius: 2px; }
+.day-tip { position: absolute; z-index: 10; pointer-events: none; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); padding: 8px 10px; font: 500 .8125rem/1.5 var(--font-sans); white-space: nowrap; border-radius: 2px; }
 .day-tip b { font-weight: 700; }
 .day-tip .dth { border-bottom: 1px solid var(--rule); padding-bottom: 4px; margin-bottom: 4px; }
 .day-tip .dth small { font-weight: 400; color: var(--muted); }
@@ -219,12 +239,12 @@ a.day:hover .lab b { text-decoration: underline; text-underline-offset: 3px; }
 .rows li { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 4.2rem; gap: 4px 14px; align-items: center; padding-block: 9px; border-bottom: 1px solid var(--rule); }
 .rows .nm { font-weight: 500; font-size: .9375rem; line-height: 1.25; }
 .rows .bar { height: 14px; border-color: transparent; background: transparent; }
-.rows .hr { text-align: right; font-variant-numeric: tabular-nums; font-size: .9375rem; }
+.rows .hr { text-align: right; font-size: .9375rem; }
 .rows .hr small { color: var(--muted); }
 @media (max-width: 34rem) { .rows li { grid-template-columns: minmax(0, 1fr) 4.2rem; } .rows .bar { grid-column: 1 / -1; grid-row: 2; } }
 .minis { margin: 0; padding: 0; list-style: none; }
 .minis li { display: flex; justify-content: space-between; gap: 14px; padding-block: 8px; border-bottom: 1px solid var(--rule); font-size: .9375rem; }
-.minis .hr { font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; }
+.minis .hr { color: var(--muted); text-align: right; }
 h3.small { font: 600 .75rem/1.4 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
 .more { margin-top: 12px; background: none; border: 0; padding: 12px 0; font-size: .9375rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
@@ -233,13 +253,19 @@ h3.small { font: 600 .75rem/1.4 var(--font-sans); letter-spacing: .06em; text-tr
 .rank-note + .portals { margin-top: 22px; }
 .portals li { display: grid; grid-template-columns: 12.5rem minmax(0, 1fr) 6rem 12rem; gap: 6px 22px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--rule); }
 .portals .nm { font-weight: 600; }
-.portals .nm a { text-decoration: none; }
-.portals .nm a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.portals .nm a, .dplist tbody th a { text-decoration: none; }
+/* the link covers its whole row; the arrow says so where there is no hover */
+.portals li, .dplist tbody tr { position: relative; }
+.portals .nm a::after, .dplist tbody th a::after { content: ""; position: absolute; inset: 0; }
+/* inline-block keeps the link's underline off the arrow */
+.portals .go, .dplist .go { display: inline-block; margin-left: 6px; font-weight: 400; color: var(--muted); }
+.portals li:hover .nm a, .dplist tbody tr:hover th a { text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .portals li:hover, .dplist tbody tr:has(a):hover { background: color-mix(in srgb, var(--ink) 5%, transparent); } }
 .portals .nm small { display: block; font-weight: 400; color: var(--muted); font-size: .8125rem; }
 .portals .bar { height: 16px; }
 .portals .share { text-align: right; font: 600 1.375rem/1 var(--font-sans); font-variant-numeric: tabular-nums; }
 .portals .share small { display: block; font: 400 .75rem/1.3 var(--font-sans); color: var(--muted); margin-top: 3px; }
-.portals .hrs { font-size: .875rem; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.4; }
+.portals .hrs { font-size: .875rem; color: var(--muted); line-height: 1.4; }
 .portals .thin { display: inline-block; margin-left: 6px; font: 500 .6875rem var(--font-sans); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--neu-edge); padding: 1px 5px; vertical-align: 2px; }
 @media (max-width: 62rem) {
   .portals li { grid-template-columns: minmax(0, 1fr) auto; }
@@ -263,7 +289,7 @@ h3.small { font: 600 .75rem/1.4 var(--font-sans); letter-spacing: .06em; text-tr
 .stories li[data-tone="none"] .tn::before { background: repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 4px); }
 .stories .tn b { color: var(--ink); font-weight: 600; }
 .stories .tn a { text-underline-offset: 3px; }
-.stories .hv { text-align: right; font: 600 1.375rem/1 var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stories .hv { text-align: right; font: 600 1.375rem/1 var(--font-sans); white-space: nowrap; }
 .stories .hv small { display: block; font: 400 .75rem/1.3 var(--font-sans); color: var(--muted); margin-top: 3px; }
 /* a fact's split tone: the rule stacks the hours of each tone */
 .stories li[data-tone="mix"] .tn::before { background: var(--mix); border: 0; }
@@ -278,7 +304,7 @@ h3.small { font: 600 .75rem/1.4 var(--font-sans); letter-spacing: .06em; text-tr
 .stories .how li[data-tone="none"]::before { background: repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 4px); }
 .stories .how .pn { color: var(--muted); }
 .stories .how .ph { font: 500 .9375rem/1.35 var(--font-serif); color: var(--ink); text-wrap: pretty; }
-.stories .how .pv { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stories .how .pv { color: var(--muted); white-space: nowrap; }
 @media (max-width: 34rem) { .stories .how li { grid-template-columns: minmax(0, 1fr) auto; } .stories .how .ph { grid-column: 1 / -1; grid-row: 2; } }
 @media (max-width: 34rem) { .stories li { grid-template-columns: 1.6rem minmax(0, 1fr); } .stories .hv { grid-column: 2; text-align: left; margin-top: 6px; } .stories .hv small { display: inline; margin-left: 6px; } }
 
@@ -287,7 +313,7 @@ h3.small { font: 600 .75rem/1.4 var(--font-sans); letter-spacing: .06em; text-tr
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .chart .ax { font: 500 11px var(--font-sans); fill: var(--muted); }
 .chart .lab { font: 600 12px var(--font-sans); fill: var(--ink); }
-.tip { position: absolute; z-index: 5; pointer-events: none; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); padding: 8px 10px; font: 500 .8125rem/1.5 var(--font-sans); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tip { position: absolute; z-index: 5; pointer-events: none; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); padding: 8px 10px; font: 500 .8125rem/1.5 var(--font-sans); white-space: nowrap; }
 .tip b { font-weight: 700; }
 .tip .r { display: flex; justify-content: space-between; gap: 14px; }
 .tip .r.hl { font-weight: 700; }
@@ -296,7 +322,7 @@ h3.small { font: 600 .75rem/1.4 var(--font-sans); letter-spacing: .06em; text-tr
 details.tbl { margin-top: 14px; font-size: .875rem; }
 details.tbl summary { cursor: pointer; color: var(--muted); text-underline-offset: 3px; text-decoration: underline; width: fit-content; padding-block: 6px; }
 details.tbl .scroll { overflow-x: auto; margin-top: 8px; }
-details.tbl table { border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 22rem; }
+details.tbl table { border-collapse: collapse; min-width: 22rem; }
 details.tbl th, details.tbl td { text-align: right; padding: 6px 14px 6px 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
 details.tbl th:first-child, details.tbl td:first-child { text-align: left; }
 details.tbl th { font: 500 .75rem/1.4 var(--font-sans); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-bottom-color: var(--ink); }
@@ -310,7 +336,6 @@ details.tbl td button { background: none; border: 0; padding: 4px 0; text-decora
 .dplist th, .dplist td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); font-weight: 400; }
 .dplist thead th { font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-bottom-color: var(--ink); }
 .dplist tbody th { font-weight: 600; }
-.dplist tbody th a { text-decoration: none; }
 .dplist tbody th small { font-weight: 400; color: var(--muted); }
 .dplist .num, .dplist thead th + th { text-align: right; font-variant-numeric: tabular-nums; }
 .dplist td.up { font-weight: 600; }
@@ -340,7 +365,7 @@ details.tbl td button { background: none; border: 0; padding: 4px 0; text-decora
 .olist .tn b::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; background: var(--neu); border: 1px solid var(--neu-edge); }
 .olist li[data-tone="neg"] .tn b::before, .olist li[data-tone="pos"] .tn b::before { background: var(--tc); border-color: var(--tc); }
 .olist li[data-tone="none"] .tn b::before { background: repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 4px); }
-.olist .hv { text-align: right; font: 600 1.375rem/1 var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.olist .hv { text-align: right; font: 600 1.375rem/1 var(--font-sans); white-space: nowrap; }
 .olist .trailbox { grid-column: 1 / -1; }
 .trail { display: grid; grid-template-columns: repeat(168, minmax(0, 1fr)); height: 18px; border: 1px solid var(--neu-edge); background: var(--paper); }
 .trail i { display: block; height: 100%; }
@@ -355,8 +380,8 @@ details.tbl td button { background: none; border: 0; padding: 4px 0; text-decora
 .how .intro { padding-block: clamp(32px, 6vw, 72px) 0; }
 .how h1 { font: 600 clamp(2.15rem, 1.3rem + 4vw, 4rem)/1.06 var(--font-serif); letter-spacing: -.02em; margin: 10px 0 0; max-width: 16ch; text-wrap: balance; }
 .how .lede { font: 400 clamp(1.15rem, .95rem + 1vw, 1.55rem)/1.4 var(--font-serif); max-width: 40ch; margin: 20px 0 0; }
-.step { display: grid; grid-template-columns: minmax(3.5rem, 8rem) minmax(0, 68ch); gap: 0 clamp(16px, 3vw, 40px); margin-top: clamp(36px, 5vw, 60px); padding-top: 14px; border-top: 1.5px solid var(--ink); }
-.step .n { font: 600 clamp(2.4rem, 2rem + 2vw, 4rem)/1 var(--font-serif); color: var(--muted); font-variant-numeric: lining-nums; }
+.step { display: grid; grid-template-columns: 2rem minmax(0, 68ch); gap: 0 clamp(16px, 3vw, 40px); margin-top: clamp(36px, 5vw, 60px); padding-top: 14px; border-top: 1.5px solid var(--ink); }
+.step .n { font: 600 clamp(1.4rem, 1.1rem + 1.1vw, 1.9rem)/1.15 var(--font-serif); color: var(--muted); font-variant-numeric: lining-nums; }
 .step h2 { font: 600 clamp(1.4rem, 1.1rem + 1.1vw, 1.9rem)/1.15 var(--font-serif); margin: 0 0 12px; text-wrap: balance; }
 .step p { margin: 0 0 14px; }
 .step .body { min-width: 0; }
@@ -366,20 +391,20 @@ details.tbl td button { background: none; border: 0; padding: 4px 0; text-decora
 .ex li:last-child { border-bottom: 0; }
 .ex li q { font: 600 1.0625rem/1.3 var(--font-serif); quotes: none; display: block; margin-bottom: 2px; }
 .ex li span { color: var(--muted); }
-.wt { width: 100%; border-collapse: collapse; margin: 6px 0 14px; font-variant-numeric: tabular-nums; }
+.wt { width: 100%; border-collapse: collapse; margin: 6px 0 14px; }
 .wt td, .wt th { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--rule); font-size: .9375rem; vertical-align: top; }
 .wt th { font: 500 .75rem/1.4 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom-color: var(--ink); }
 .wt td:last-child, .wt th:last-child { text-align: right; padding-right: 0; }
 .wt td:last-child { font-weight: 600; }
 .twoup { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 18px 28px; margin: 16px 0; }
-.twoup div strong { display: block; font: 600 2rem/1.1 var(--font-sans); font-variant-numeric: tabular-nums; }
+.twoup div strong { display: block; font: 600 2rem/1.1 var(--font-sans); }
 .twoup div span { font-size: .9375rem; color: var(--muted); }
 dl.gloss { margin: 18px 0 0; }
 dl.gloss div { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr); gap: 4px 20px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
 dl.gloss dt { font-weight: 600; } dl.gloss dd { margin: 0; color: var(--muted); font-size: .9375rem; }
 @media (max-width: 40rem) {
   .step { grid-template-columns: minmax(0, 1fr); }
-  .step .n { font-size: 2rem; margin-bottom: 4px; }
+  .step .n { margin-bottom: 4px; }
   dl.gloss div { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -388,13 +413,13 @@ dl.gloss dt { font-weight: 600; } dl.gloss dd { margin: 0; color: var(--muted); 
 .claims li { margin-bottom: 10px; text-wrap: pretty; }
 .claims li::marker { color: var(--muted); }
 
-footer.page { margin-top: clamp(40px, 6vw, 72px); padding-block: 22px 56px; border-top: 1px solid var(--rule); font-size: .875rem; color: var(--muted); display: grid; gap: 8px; max-width: 80ch; }
+footer.page { margin-top: clamp(40px, 6vw, 72px); padding-block: 22px 56px; border-top: 1px solid var(--rule); font-size: .875rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; }
 footer.page p { margin: 0; }
 
-/* the invite to rate headlines on the calibration panel (added 23 Oct) */
+/* the invite to rate headlines on the calibration panel */
 .invite {
   position: fixed; z-index: 20; right: 16px; bottom: 16px; width: min(360px, calc(100vw - 32px));
-  background: var(--paper); border: 1px solid var(--rule); border-top: 3px solid var(--brand);
+  background: var(--paper); border: 1px solid var(--rule);
   box-shadow: 0 8px 28px rgba(0, 0, 0, .14); padding: 16px 18px 16px;
 }
 .invite h2 { font: 700 1rem/1.3 var(--font-sans); margin: 0 28px 6px 0; }
@@ -418,6 +443,7 @@ footer.page p { margin: 0; }
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121614'/%3E%3Crect x='5' y='5' width='22' height='8' rx='1.5' fill='%23fff'/%3E%3Cpolyline points='4,22 11,22 14,15 18,28 21,22 28,22' fill='none' stroke='%23ffcc2e' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
 <body>
+<script>document.documentElement.classList.add("loading");</script>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <div class="wrap">
   <header class="top">
@@ -435,8 +461,6 @@ footer.page p { margin: 0; }
     </div>
   </header>
 
-  <!-- The status bar (week number, "Corrigida em", coverage details) was removed on 9 Nov:
-       the update time sits in the lead's meta line instead. -->
   <p class="loaderr" id="loaderr" role="alert" hidden></p>
 
   <main id="conteudo">
@@ -449,10 +473,8 @@ footer.page p { margin: 0; }
           <p class="meta" id="lead-meta"></p>
           <details class="primer" id="primer">
             <summary><span>Entenda o Pulso</span><span class="arr" aria-hidden="true">▾</span></summary>
-            <!-- Plain prose since 9 Nov: the boxed three-step card read as a template. -->
             <div class="primer-body">
               <p>A cada hora, o Pulso da Capa guarda a capa de nove portais de notícias e mede quanto tempo e em que altura da página o governo federal apareceu em cada uma.</p>
-              <!-- Pedro's own wording (9 Nov). -->
               <p><b>Hora-destaque</b> é a métrica criada pelo Pulso para medir o tempo de exposição e a atenção dada a uma manchete pelos portais de notícia. Conta quanto tempo uma manchete ficou publicada na capa do portal e leva em consideração a posição em que essa manchete esteve. Uma manchete principal em um site tem duas vezes o peso de uma manchete que fica mais abaixo.</p>
               <p>A cor diz se o fato relatado na manchete é ruim (<span class="tn-neg">negativa</span>), bom (<span class="tn-pos">positiva</span>) ou sem efeito direto (neutra) para o governo. Só a manchete e a linha de apoio são lidas.</p>
               <p>Pesos de cada posição e regras de classificação em <a href="#como-funciona">Como funciona</a>.</p>
@@ -464,8 +486,6 @@ footer.page p { margin: 0; }
         <p class="lead-note" id="lead-note"></p>
       </section>
 
-      <!-- Week page cut to three blocks after an early reader's comments (9 Nov): the
-           day-by-day strip moved to the Dia tab, the weekly series and the slice bar left. -->
       <section class="s" aria-labelledby="not-h">
         <h2 id="not-h">Notícias mais expostas</h2>
         <ol class="stories" id="stories"></ol>
@@ -473,7 +493,7 @@ footer.page p { margin: 0; }
       </section>
 
       <section class="s" aria-labelledby="drv-h">
-        <h2 id="drv-h">O que puxou a semana</h2>
+        <h2 id="drv-h">Temas da semana</h2>
         <p class="dek" id="drv-dek"></p>
         <div class="cols" id="drv-cols">
           <div><ul class="rows" id="themes"></ul></div>
@@ -488,11 +508,9 @@ footer.page p { margin: 0; }
       <section class="pagehead">
         <p class="meta" id="d-meta"></p>
         <h1 id="d-h" tabindex="-1"></h1>
-        <!-- The week's day-by-day strip, moved here from the week page (9 Nov); it is the day picker. -->
+        <!-- The week's day-by-day strip is the day picker. -->
         <nav class="days" id="days" aria-label="Dias da semana"></nav>
       </section>
-      <!-- Day page cut on 9 Nov, as the week page was: one summary line, the day's headlines,
-           the portals one line each, the hour-by-hour charts behind a click. -->
       <div id="d-body">
         <section class="s" id="d-sum" aria-label="Resumo do dia"></section>
         <section class="s" aria-labelledby="dn-h">
@@ -514,7 +532,9 @@ footer.page p { margin: 0; }
             <div id="dhoursTable"></div>
           </details>
           <details class="why"><summary>Como ler</summary>
+            <div class="txt">
             <p>Manchetes do dia: as notícias do governo que mais somaram horas-destaque, da maior para a menor. Quando vários portais deram o mesmo fato, ele aparece uma vez, com a soma das horas e a manchete de cada portal ao clicar. Fatia da capa: a parte da capa de cada portal ocupada pelo governo no dia. Um dia não é tendência; o rumo se lê na semana.</p>
+            </div>
           </details>
         </section>
       </div>
@@ -529,8 +549,10 @@ footer.page p { margin: 0; }
           <ul class="portals" id="portals"></ul>
           <div class="legend"><span class="neg"><i></i>Negativa para o governo</span><span class="neu"><i></i>Neutra</span><span class="pos"><i></i>Positiva para o governo</span></div>
           <details class="why"><summary>Como ler</summary>
+            <div class="txt">
             <p>A barra é a divisão das horas-destaque do governo em cada portal, de 0 a 100%. O número é a parcela negativa para o governo.</p>
             <p id="rank-why"></p>
+            </div>
           </details>
         </section>
       </div>
@@ -538,12 +560,11 @@ footer.page p { margin: 0; }
         <section class="s" id="o-facts" aria-label="Números do portal"></section>
         <section class="s" id="o-charts" aria-labelledby="oc-h" hidden>
           <h2 id="oc-h">Semana a semana</h2>
-          <p class="dek" id="o-cmpexpl"></p>
           <div class="ocontrols"><label>Comparar com <select id="cmp"></select></label></div>
           <h3 class="small" style="margin-top:26px">Horas-destaque por semana</h3>
           <div class="chart slim" id="ostack"></div>
           <div class="legend"><span class="neg"><i></i>Negativa para o governo</span><span class="neu"><i></i>Neutra</span><span class="pos"><i></i>Positiva para o governo</span></div>
-          <h3 class="small" style="margin-top:30px">Parcela negativa contra a comparação</h3>
+          <h3 class="small" style="margin-top:30px">Parcela negativa por semana</h3>
           <div class="chart slim" id="oshare"></div>
           <div class="legend" id="o-shareleg"></div>
           <div id="oTable"></div>
@@ -553,7 +574,9 @@ footer.page p { margin: 0; }
           <div class="legend tierkey"><span><i class="t3"></i>Manchete principal e destaques (1º ao 3º)</span><span><i class="t2"></i>Chamadas (4º ao 10º)</span><span><i class="t1"></i>Links secundários e opinião</span></div>
           <ul class="olist" id="olist"></ul>
           <details class="why"><summary>Como ler</summary>
+            <div class="txt">
             <p>A faixa abaixo de cada notícia é a semana, de segunda a domingo, uma marca por hora: mostra quando a notícia esteve na capa e em que altura. Quanto mais escura, mais alto na página. A cor é a avaliação da notícia para o governo: vermelho negativa, azul positiva, cinza neutra ou inconclusiva.</p>
+            </div>
           </details>
         </section>
       </div>
@@ -562,7 +585,6 @@ footer.page p { margin: 0; }
     <!-- COMO FUNCIONA -->
     <div id="v-como-funciona" data-view-id="como-funciona" class="how" hidden>
       <section class="intro">
-        <p class="meta">Método</p>
         <h1 id="how-h" tabindex="-1">Como funciona</h1>
         <p class="lede">O Pulso da Capa mede quanto tempo o governo federal fica na capa dos portais de notícias, e em que altura da página. A medida é a hora-destaque.</p>
       </section>
@@ -576,7 +598,7 @@ footer.page p { margin: 0; }
       <section class="step"><div class="n">1</div><div class="body">
         <h2>O Pulso da Capa guarda a capa de cada portal, hora a hora</h2>
         <p id="how1"></p>
-        <p>Quando uma cópia falha, a hora vira buraco declarado: aparece hachurada, nunca como zero. A semana vai de segunda a domingo, no horário de Brasília, e sai toda segunda-feira. Correções em semanas passadas ficam registradas e geram uma versão nova.</p>
+        <p>Quando uma cópia falha, a hora aparece hachurada e fica fora da conta. A semana vai de segunda a domingo, no horário de Brasília, e sai toda segunda-feira. Correções em semanas passadas ficam registradas e geram uma versão nova.</p>
       </div></section>
       <section class="step"><div class="n">2</div><div class="body">
         <h2>Só uma parte da capa entra na conta</h2>
@@ -593,26 +615,25 @@ footer.page p { margin: 0; }
           <tr><td>Link secundário (até 5 por capa)</td><td>0,2</td></tr>
           <tr><td>Coluna (até 2 linhas de opinião por capa, com o editorial)</td><td>0,1</td></tr>
         </tbody></table>
-        <p id="how3"></p>
-        <p>A <b>hora simples</b> conta toda hora igual, sem peso. Aparece ao lado da hora-destaque para mostrar quanto a posição pesou. Os pesos são uma proposta, a conferir com dados de rolagem.</p>
+        <p>A <b>hora simples</b> conta toda hora igual, sem peso. Os pesos são uma escolha do Pulso, não uma medição de quanto cada lugar é lido. Por isso a hora simples aparece ao lado da hora-destaque.</p>
       </div></section>
       <section class="step"><div class="n">4</div><div class="body">
         <h2>Um modelo de linguagem separa as notícias do governo</h2>
         <p>O modelo lê só a manchete como ela aparece na capa, com a linha de apoio. O texto da matéria não é aberto, e o nome do portal não é mostrado a ele.</p>
-        <p>Conta como notícia do governo o que tem o governo federal como sujeito do fato principal: presidente, vice, ministros, ministérios e a família do presidente. A campanha de Lula conta como governo, porque é o mesmo sujeito. A campanha do adversário não conta, e um revés do adversário, sozinho, também não.</p>
+        <p>Conta como notícia do governo o que tem o governo federal como sujeito do fato principal: presidente, vice, ministros, ministérios e a família do presidente. Um revés da oposição, sozinho, não conta. Na eleição de 2026, a campanha de Lula contou como governo, porque o candidato era o presidente; a do adversário, não.</p>
       </div></section>
       <section class="step"><div class="n">5</div><div class="body">
         <h2>Cada notícia recebe uma avaliação para o governo</h2>
         <div class="ex" id="how5ex"></div>
         <p><b>Negativa</b> relata algo ruim para o governo: derrota, escândalo, investigação, indicador ruim. <b>Positiva</b> relata algo bom: entrega, decisão favorável, pesquisa em alta. <b>Neutra</b> não aponta para nenhum lado: agenda, serviço, pedido sem decisão, pesquisa sem movimento.</p>
-        <p>Promessa, anúncio e oferta do governo ou da campanha de Lula contam pela direção para onde apontam. Ataque ao adversário, propaganda e reclamação são neutros. Editorial ou coluna com posição clara carrega a avaliação nos dois sentidos. Quando a notícia mistura os dois lados, vale neutra.</p>
+        <p>Promessa, anúncio e oferta do governo contam como positivos ou negativos conforme o efeito que teriam para o governo. Ataque à oposição, propaganda e reclamação são neutros. Editorial ou coluna com posição clara carrega a avaliação nos dois sentidos. Quando a notícia mistura os dois lados, vale neutra.</p>
         <p id="how5two"></p>
       </div></section>
       <section class="step"><div class="n">6</div><div class="body">
-        <h2>Dois percentuais, dois denominadores</h2>
+        <h2>Fatia da capa e parcela negativa</h2>
         <div class="twoup" id="how6"></div>
         <p>Os dois números não são partes de um mesmo todo. A <b>fatia da capa</b> compara o governo com todos os assuntos. A <b>parcela negativa</b> olha só dentro das horas do governo.</p>
-        <p>Na comparação entre portais, cada um precisa de 5 dias e 20 notícias do governo para entrar. Só é apontado como o mais ou o menos negativo o portal cuja diferença para os outros é grande demais para ser acaso das notícias daquela semana. Para medir isso, sorteamos de novo, muitas vezes, as notícias de cada portal e vemos até onde a parcela negativa varia. Se a faixa de um portal não encosta na de nenhum outro, a diferença conta. Sem isso, o texto é "sem diferença clara".</p>
+        <p>Na comparação entre portais, só entra quem tem pelo menos 5 dias e 20 notícias do governo na semana. Um portal só é apontado como o mais ou o menos negativo quando a diferença para todos os outros é grande demais para ser acaso.<span id="how6never"></span></p>
       </div></section>
       <section class="step"><div class="n"></div><div class="body">
         <h2>O que este número não diz</h2>
@@ -620,23 +641,16 @@ footer.page p { margin: 0; }
           <li>Quanto as pessoas leram. Tempo e posição na capa medem a escolha de quem monta a página; o Pulso não tem dados de audiência.</li>
           <li>Se a reportagem é verdadeira, justa ou bem feita. A avaliação olha só o efeito do fato para o governo.</li>
           <li>Por que dois portais diferem. A posição na capa pode vir de escolha editorial, de dados de audiência ou de algoritmo, e a diferença sozinha não prova viés.</li>
-          <li>Para onde a cobertura vai a partir de um dia isolado, que uma única notícia pode carregar. A direção aparece na semana.</li>
+          <li>Para onde a cobertura vai a partir de um dia isolado, em que uma única notícia pode pesar demais. A direção aparece na semana.</li>
         </ul>
       </div></section>
       <section class="step"><div class="n"></div><div class="body">
         <h2>Vocabulário</h2>
         <dl class="gloss">
-          <div><dt>Hora-destaque</dt><dd>Hora na capa vezes o peso do lugar.</dd></div>
-          <div><dt>Hora simples</dt><dd>Hora na capa, sem peso.</dd></div>
-          <div><dt>Fatia da capa</dt><dd>Parte das horas-destaque de todos os assuntos que foi de notícias do governo.</dd></div>
           <div><dt>Manchete principal</dt><dd>Item em 1º lugar da capa.</dd></div>
           <div><dt>Destaque</dt><dd>Itens em 2º e 3º lugar.</dd></div>
           <div><dt>Chamada</dt><dd>Itens do 4º ao 10º lugar.</dd></div>
           <div><dt>Link secundário</dt><dd>Bullets e relacionados abaixo das manchetes.</dd></div>
-          <div><dt>Negativa para o governo</dt><dd>O fato relatado é ruim para o governo: derrota, escândalo, investigação, indicador ruim.</dd></div>
-          <div><dt>Positiva para o governo</dt><dd>O fato relatado é bom para o governo: entrega, decisão favorável, pesquisa em alta.</dd></div>
-          <div><dt>Neutra</dt><dd>O fato não aponta para nenhum lado (agenda, serviço, pedido sem decisão, pesquisa sem movimento), ou mistura os dois lados.</dd></div>
-          <div><dt>Avaliação inconclusiva</dt><dd>Notícia em que as duas leituras do modelo divergiram sobre o efeito. Fica fora da divisão.</dd></div>
         </dl>
       </div></section>
     </div>
@@ -664,7 +678,7 @@ footer.page p { margin: 0; }
   // ---------- helpers ----------
   const $ = (id) => document.getElementById(id);
   // Every string that comes from a portal or from the model goes through esc()
-  // before it reaches innerHTML (security review, 22 Oct, M1).
+  // before it reaches innerHTML.
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
   const nf1 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -731,7 +745,7 @@ footer.page p { margin: 0; }
         ministries: doc.ministries || [],
         portals,
         // A story without an agreed tone stays without one: it is drawn as
-        // "avaliação inconclusiva", never as neutral (review, 22 Oct).
+        // "avaliação inconclusiva", never as neutral.
         stories: (doc.stories || []).map((s) => ({
           url: s.id, t: s.t, tone: s.tone || null, min: s.min, tot: s.tot, plain: s.tot_plain ?? null,
           theme: s.theme, themeLabel: themeLabel(s.theme),
@@ -773,7 +787,7 @@ footer.page p { margin: 0; }
     return n ? (n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) : null;
   };
   // Two weeks are compared only when every portal covered nearly all of both: the
-  // pooled share weighs portals by their hours, so a missing day moves it (22 Oct).
+  // pooled share weighs portals by their hours, so a missing day moves it.
   const comparable = (w) => w > 0 && !!(W[w].coverage && W[w].coverage.comparable) && !!(W[w - 1].coverage && W[w - 1].coverage.comparable);
 
   let view = "semana", week = 0, day = 0, outlet = -1, cmp = -1;
@@ -816,11 +830,11 @@ footer.page p { margin: 0; }
     const g = new Date(w.generated);
     const day = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "numeric", month: "short" }).format(g).replace(".", "").replace(" de ", " ");
     const hm = g.toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }).replace(":", "h");
-    return `atualizada em ${day} às ${hm}`;
+    return `atualizado em ${day} às ${hm}`;
   };
   function drawWeekNav() {
     const w = W[week];
-    $("weeklbl").innerHTML = `Semana ${w.num}<small>${fmtD(w.start)} a ${fmtD(w.end)}${w.provisional ? " · em curso" : week === NW - 1 && w.partial ? " · parcial" : ""}</small>`;
+    $("weeklbl").innerHTML = `Semana ${w.num}<small>${fmtD(w.start)} a ${fmtD(w.end)}${w.provisional ? " · em andamento" : week === NW - 1 && w.partial ? " · parcial" : ""}</small>`;
     $("prev").disabled = week === 0; $("next").disabled = week === NW - 1;
   }
 
@@ -829,9 +843,12 @@ footer.page p { margin: 0; }
     const w = W[week], a = allOf(week), firm = totOf(a), neg = firm ? a.neg / firm : 0;
     // Dates, when the numbers were written, and the two notes that change how to read them.
     const c = w.coverage || {}, done = c.hours_expected ? (c.hours_captured || 0) / c.hours_expected : 1;
-    $("lead-meta").textContent = [`${fmtD(w.start)} a ${fmtD(w.end)}`, w.provisional ? "semana em curso" : w.partial ? "semana parcial" : "", updatedAt(w),
+    const dates = [`${fmtD(w.start)} a ${fmtD(w.end)}`, w.provisional ? "semana em andamento" : w.partial ? "semana parcial" : ""].filter(Boolean).join(" · ");
+    const notes = [updatedAt(w),
       !w.provisional && done < .95 ? "cobertura incompleta" : "",
       FAILED ? `${FAILED} ${FAILED === 1 ? "semana não carregou" : "semanas não carregaram"}` : ""].filter(Boolean).join(" · ");
+    // The header already carries the dates, except on a phone.
+    $("lead-meta").innerHTML = `<span class="wkdates">${dates}${notes ? " · " : ""}</span>${notes}`;
     $("lead-h").innerHTML = `<span class="pct">${pct(neg)}</span> de exposição negativa do governo nas capas`;
 
     $("tonebar").innerHTML = `${bar(a.neg, a.neu, a.pos, `Das ${nf0.format(firm)} horas-destaque do governo com avaliação conclusiva: ${nf0.format(a.neg)} negativas, ${nf0.format(a.neu)} neutras e ${nf0.format(a.pos)} positivas para o governo`)}
@@ -842,7 +859,7 @@ footer.page p { margin: 0; }
       </div>`;
 
     // Shares instead of hours under the bar, and the slice of the homepage as one sentence
-    // instead of a second bar (9 Nov: two percentages with different bases read as one).
+    // instead of a second bar: two percentages with different bases read as one.
     const pw = week > 0 && comparable(week) ? W[week - 1] : null;
     let prevNeg = "";
     if (pw) { const pa = allOf(week - 1); prevNeg = `Semana anterior: ${pct(totOf(pa) ? pa.neg / totOf(pa) : 0)} negativa. `; }
@@ -896,8 +913,7 @@ footer.page p { margin: 0; }
   }
 
   // The day picker on the Dia tab: bar height is the day's volume, split by tone, and the
-  // label is the day's negative share. The open day is marked. (Moved from the week page
-  // and the four display modes dropped, 9 Nov.)
+  // label is the day's negative share. The open day is marked.
   function drawDays(sel) {
     const days = W[week].days || [];
     if (!days.length) { $("days").innerHTML = ""; return; }
@@ -966,7 +982,7 @@ footer.page p { margin: 0; }
       dek.hidden = false;
       dek.textContent = `${themes[0].label} concentrou ${pct(themes[0].hours / total)} das horas-destaque do governo.`;
     } else dek.hidden = true;
-    // Three themes by default; the rest of the themes and the ministries open together (9 Nov).
+    // Three themes by default; the rest of the themes and the ministries open together.
     $("themes").innerHTML = themeRows(themesAll ? themes : themes.slice(0, 3), themes);
     const mins = (W[week].ministries || []).slice().sort((a, b) => b.hours - a.hours);
     $("minis").innerHTML = ministryRows(mins);
@@ -1017,7 +1033,7 @@ footer.page p { margin: 0; }
     clampDay();
     const d = days[day];
     if (d.date !== dayShown) { dayAll = false; dayShown = d.date; }
-    // The weekday goes in the meta line so the date always fits one line (review, 23 Oct).
+    // The weekday goes in the meta line so the date always fits one line.
     $("d-h").textContent = iso(d.date).toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
     drawDays(day);
 
@@ -1035,8 +1051,7 @@ footer.page p { margin: 0; }
     if (day > 0) prev = days[day - 1];
     else if (week > 0) { const pd = W[week - 1].days || []; prev = pd.length ? pd[pd.length - 1] : null; }
     const ps = dayShare(prev), ns = tone.neg / firm;
-    // One line, as on the week page (9 Nov): the "Notícia do dia" card repeated the first headline.
-    // The selected bar in the strip above already draws the day's tone split.
+    // One line: the selected bar in the strip above already draws the day's tone split.
     $("d-sum").innerHTML = `<div class="dlead"><p><b>${pct(ns)} negativa</b>${ps === null ? "" : ` (dia anterior: ${pct(ps)})`}. O governo ocupou ${pct(t.space || 0)} das capas.${d.partial && d.reason ? ` Dia parcial: ${esc(d.reason)}.` : ""}</p></div>`;
 
     if ($("dhourly").open) { drawDayHours(d); drawDaySpace(d); }
@@ -1048,7 +1063,7 @@ footer.page p { margin: 0; }
     drawDayPortals(d);
   }
 
-  // The day's list grouped by fact (8 Nov): one row per fact, each portal's
+  // The day's list grouped by fact: one row per fact, each portal's
   // headline as it ran behind a click. A fact of one headline is that headline.
   function factRows(facts, lim, linked) {
     const toneWords = [["neg", "negativa"], ["neu", "neutra"], ["pos", "positiva"]];
@@ -1064,11 +1079,13 @@ footer.page p { margin: 0; }
         mix = ` style="--mix:linear-gradient(${parts.map(([k]) => { const a = at; at += f.tone[k] / firm * 100; return `var(--${k}) ${a.toFixed(1)}% ${at.toFixed(1)}%`; }).join(", ")})"`;
       }
       const one = f.headlines.length === 1 ? f.headlines[0] : null;
-      const who = linked
+      // Several headlines: the names are behind the click, the row says how many portals.
+      const names = new Set(f.headlines.map((h) => h.name));
+      const who = !one ? `${names.size} ${names.size === 1 ? "portal" : "portais"}` : linked
         ? f.portals.filter((p) => p.hours > 0).map((p) => `<a href="#portal=${esc(p.id)}">${esc(p.name)}</a>`).join(", ")
-        : [...new Set(f.headlines.map((h) => h.name))].map(esc).join(", ");
+        : [...names].map(esc).join(", ");
       const title = one ? headline({ url: one.url, t: one.t }) : esc(f.t);
-      const how = one ? "" : `<details class="how"><summary>Como cada portal noticiou (${f.headlines.length})</summary><ul>${f.headlines.map((h) => {
+      const how = one ? "" : `<details class="how"><summary>Como cada portal noticiou (${f.headlines.length} manchetes)</summary><ul>${f.headlines.map((h) => {
         const k = toneOf(h.tone);
         return `<li data-tone="${k}"><span class="pn">${esc(h.name)}</span><span class="ph">${headline({ url: h.url, t: h.t })}<span class="sr"> (${TONE[k]})</span></span><span class="pv">${hrs(h.hours)} h</span></li>`;
       }).join("")}</ul></details>`;
@@ -1141,7 +1158,7 @@ footer.page p { margin: 0; }
     box.innerHTML = s + `</svg>`;
   }
 
-  // One line per portal (9 Nov): its fatia da capa and the distance to the median of the
+  // One line per portal: its fatia da capa and the distance to the median of the
   // day. Coverage shows only when hours were lost or are still being processed.
   function drawDayPortals(d) {
     const ps = d.portals;
@@ -1151,7 +1168,7 @@ footer.page p { margin: 0; }
       const p = ps[i], idx = IDS.indexOf(p.id);
       const dlt = p.space === null || med === null ? null : Math.round((p.space - med) * 100);
       const gap = !p.captured ? " · sem cópias" : p.gap >= 1 ? ` · ${hrs(p.gap)} h perdidas` : "";
-      return `<tr><th scope="row">${idx >= 0 ? `<a href="#portal=${esc(p.id)}">${esc(p.name)}</a>` : esc(p.name)}<small>${gap}</small></th>
+      return `<tr><th scope="row">${idx >= 0 ? `<a href="#portal=${esc(p.id)}">${esc(p.name)}<span class="go" aria-hidden="true">→</span></a>` : esc(p.name)}<small>${gap}</small></th>
         <td class="num">${p.space === null ? "—" : pct(p.space)}</td>
         <td class="num ${dlt > 0 ? "up" : ""}">${dlt === null ? "—" : dlt === 0 ? "na mediana" : `${dlt > 0 ? "+" : "−"}${Math.abs(dlt)} pontos`}</td></tr>`;
     }).join("");
@@ -1162,12 +1179,12 @@ footer.page p { margin: 0; }
   // ---------- portais ----------
   function drawPortalsList() {
     const w = W[week];
-    $("p-head").innerHTML = `<p class="meta">Semana ${w.num} · ${fmtD(w.start)} a ${fmtD(w.end)}${w.partial ? " · parcial" : ""}</p><h1 id="p-h" tabindex="-1">Portais lado a lado</h1>`;
+    $("p-head").innerHTML = `<p class="meta">Semana ${w.num} · ${fmtD(w.start)} a ${fmtD(w.end)}${w.provisional ? " · em andamento" : w.partial ? " · parcial" : ""}</p><h1 id="p-h" tabindex="-1">Portais lado a lado</h1>`;
     const ps = w.portals.filter((p) => p.inSeries && totOf(p) > 0).sort((a, b) => b.gov - a.gov);
     const rk = w.ranking;
     const isThin = (p) => !rk || p.days < rk.min_days || p.stories < rk.min_stories;
     const anyBase = ps.some((p) => !isThin(p));
-    $("portals").innerHTML = ps.map((p) => `<li><div class="nm"><a href="#portal=${esc(p.id)}">${esc(p.name)}</a>${anyBase && isThin(p) ? `<span class="thin">pouca base</span>` : ""}<small>${p.days ?? "—"} ${p.days === 1 ? "dia" : "dias"} · ${p.stories ?? "—"} notícias do governo</small></div>
+    $("portals").innerHTML = ps.map((p) => `<li><div class="nm"><a href="#portal=${esc(p.id)}">${esc(p.name)}<span class="go" aria-hidden="true">→</span></a>${anyBase && isThin(p) ? `<span class="thin">pouca base</span>` : ""}<small>${p.days ?? "—"} ${p.days === 1 ? "dia" : "dias"} · ${p.stories ?? "—"} notícias do governo</small></div>
       ${bar(p.neg, p.neu, p.pos, toneLabel(p.name, p))}
       <div class="share">${pct(share(p))}<small>negativa</small></div>
       <div class="hrs">${hrs(p.gov)} horas-destaque<br>${p.plain === null ? "—" : hrs(p.plain)} horas simples</div></li>`).join("");
@@ -1188,7 +1205,7 @@ footer.page p { margin: 0; }
   function drawOutlet() {
     const w = W[week], p = w.portals[outlet], name = OUT[outlet];
     if (cmp === outlet) cmp = -1;
-    $("p-head").innerHTML = `<p class="meta">Semana ${w.num} · ${fmtD(w.start)} a ${fmtD(w.end)}${w.partial ? " · parcial" : ""}</p><h1 id="p-h" tabindex="-1">${esc(name)}</h1><a class="backlink" href="#portais">← Todos os portais</a>`;
+    $("p-head").innerHTML = `<p class="meta">Semana ${w.num} · ${fmtD(w.start)} a ${fmtD(w.end)}${w.provisional ? " · em andamento" : w.partial ? " · parcial" : ""}</p><h1 id="p-h" tabindex="-1">${esc(name)}</h1><a class="backlink" href="#portais">← Todos os portais</a>`;
     const f = totOf(p), s = share(p);
     const peers = median(w.portals.filter((q, i) => i !== outlet && q.inSeries && totOf(q) > 0).map(share));
     const rk = w.ranking;
@@ -1213,7 +1230,7 @@ footer.page p { margin: 0; }
     if (NW >= 3) drawOutletCharts(p, name);
     // stories with trails
     const st = w.stories.map((x) => ({ ...x, e: x.eh[outlet], tr: x.trails[outlet] })).filter((x) => x.e > 0).sort((a, b) => b.e - a.e).slice(0, 6);
-    $("ot-h").textContent = `Notícias do governo que ${name} mais expôs`;
+    $("ot-h").textContent = `Notícias do governo mais expostas: ${name}`;
     const dayNames = Array.from({ length: 7 }, (_, d) => { const t = new Date(w.start); t.setDate(t.getDate() + d); return t.toLocaleDateString("pt-BR", { weekday: "short", day: "numeric" }).replace(".", ""); });
     $("olist").innerHTML = st.map((x) => {
       const tn = toneOf(x.tone), c1 = x.tr.filter((v) => v === 1).length, c2 = x.tr.filter((v) => v === 2).length, c3 = x.tr.filter((v) => v === 3).length;
@@ -1227,7 +1244,6 @@ footer.page p { margin: 0; }
   function drawOutletCharts(p, name) {
     $("cmp").innerHTML = `<option value="-1">Todos os portais</option>` + OUT.map((o, i) => (i === outlet ? "" : `<option value="${i}"${i === cmp ? " selected" : ""}>${esc(o)}</option>`)).join("");
     const cmpName = cmp < 0 ? "Todos os portais" : OUT[cmp];
-    $("o-cmpexpl").textContent = `${name} contra ${cmp < 0 ? "os nove portais juntos" : cmpName}, semana a semana.`;
     const vals = W.map((x) => x.portals[outlet]);
     // stacked weekly bars
     const box = $("ostack"), Wd = Math.max(300, box.clientWidth), H = 250, L = 44, R = 8, T = 10, B = 26;
@@ -1274,18 +1290,16 @@ footer.page p { margin: 0; }
   function drawHow() {
     const w = W[week], a = allOf(week), firm = totOf(a), t = w.totals;
     $("how1").textContent = `A cada hora, uma cópia da página inicial de cada um dos ${OUT.length} portais: ${OUT.join(", ").replace(/, ([^,]*)$/, " e $1")}.`;
-    const ts = w.stories[0];
-    if (ts) {
-      const who = carriers(ts);
-      $("how3").innerHTML = `Exemplo real: <i>${esc(ts.t)}</i> somou ${hrs(ts.tot)} horas-destaque${who.length === 1 ? ` na ${esc(OUT[who[0][1]])}` : ""}. Em um lugar do 4º ao 10º, as mesmas horas valeriam metade.`;
-    } else $("how3").textContent = "";
     const pick = (tone) => w.stories.find((s) => s.tone === tone);
     $("how5ex").innerHTML = `<ul>${["neg", "neu", "pos"].map((k) => { const s = pick(k); if (!s) return ""; const c = carriers(s)[0];
       return `<li><q>${esc(s.t)}</q><span><b class="${k === "neg" ? "tn-neg" : k === "pos" ? "tn-pos" : ""}">${TONE_FULL[k]}</b> · ${esc(OUT[c[1]])}, ${hrs(c[0])} h</span></li>`; }).join("")}</ul>`;
-    $("how5two").textContent = `Cada manchete passa duas vezes pelo mesmo modelo, e só entra na conta o que as duas respostas dão igual. Quando divergem sobre o efeito, a avaliação fica inconclusiva: ${nf0.format(t.inconclusive_hours || 0)} h nesta semana. As duas leituras são do mesmo modelo, então medem estabilidade. Concordância com uma leitura humana não é acurácia.`;
+    $("how5two").textContent = `Cada manchete passa duas vezes pelo mesmo modelo, e só entra na conta o que as duas respostas dão igual. Quando divergem sobre o efeito, a avaliação fica inconclusiva: ${nf0.format(t.inconclusive_hours || 0)} h nesta semana. As duas leituras são do mesmo modelo, então medem estabilidade.`;
     $("how6").innerHTML = `
       <div><strong>${pct(t.space || 0)}</strong><span>Fatia da capa: ${nf0.format(t.gov_weighted_hours || 0)} horas-destaque do governo em ${nf0.format(t.pulse_weighted_hours || 0)} de todos os assuntos.</span></div>
       <div><strong>${pct(firm ? a.neg / firm : 0)}</strong><span>Parcela negativa: ${nf0.format(a.neg)} horas negativas em ${nf0.format(firm)} do governo com avaliação conclusiva.</span></div>`;
+    // Said only with every week loaded, and gone the first time a portal is singled out.
+    const singled = W.some((x) => x.ranking && (x.ranking.most_negative || x.ranking.least_negative));
+    $("how6never").textContent = FAILED || singled ? "" : " Até agora, isso não aconteceu em nenhuma semana.";
     $("foot-method").textContent = `${w.codebook ? "Avaliação Pulso da Capa · " : ""}Leitura apenas de manchete e linha de apoio na capa, sem acesso ao nome do portal.`;
   }
 
@@ -1382,7 +1396,9 @@ footer.page p { margin: 0; }
     if (NW > 1 && last.provisional && last.start.toLocaleDateString("sv-SE") === today) week = NW - 2;
     wire();
     route();
+    document.documentElement.classList.remove("loading");
   }).catch((err) => {
+    document.documentElement.classList.remove("loading");
     console.error(err);
     const e = $("loaderr"); e.hidden = false;
     e.textContent = "Não foi possível carregar os números agora. Tente de novo em alguns minutos.";
@@ -1392,7 +1408,7 @@ footer.page p { margin: 0; }
 </script>
 
 <script>
-// The invite to the calibration panel (Pedro, 23 Oct). It shows once the person
+// The invite to the calibration panel. It shows once the person
 // has spent 30 s on the page with it visible and has scrolled or clicked. Closing
 // it ("Agora não", ×, Esc) means it never comes back in this browser; whoever
 // went to rate is asked again INVITE_AGAIN_DAYS later.
@@ -1448,5 +1464,5 @@ footer.page p { margin: 0; }
 })();
 </script>
 
-<!-- Cloudflare Web Analytics (11 Dec): counts browsers that run the page, with no cookies. -->
+<!-- Cloudflare Web Analytics: counts browsers that run the page, with no cookies. -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "30e9b633c24845c1ab07282552fa279e"}'></script>
