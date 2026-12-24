@@ -146,7 +146,7 @@ def annotate(portal_id: str, device: str = "desktop", out_dir: Path = OUT, max_s
             page.wait_for_load_state("networkidle", timeout=10_000)
         except Exception:
             pass
-        scroll_through(page)
+        scroll_through(page, portal.get("scroll_to_end", False))
         html = page.content()
         try:
             # Mark every row that counts. A main row past rank 10 can still

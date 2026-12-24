@@ -257,3 +257,12 @@ addresses, so search engines index the domain alone.
   browser, so it is rendered; waiting 5 s for the network filled no more.
   Entering the series needs a slot rule and a written criterion, since the
   current one is audience.
+- **Gazeta do Povo is scrolled to the end** (24 Dec). In its first 8 hours the
+  phone copy always missed a block of 4 headings (the scroll stopped at 30,000
+  px of a page of about 40,000) and the desktop copy missed another block
+  twice. With a wait of up to 3 s and small steps to the bottom, 6 test runs
+  gave 6 full phone copies and 5 full desktop ones; in the sixth the page never
+  asked for the blocks' data, which scrolling does not fix. The 19 headings
+  empty in the raw page are the four blocks filled by Cxense, an automatic
+  recommendation service: a slot rule has to decide whether they count as the
+  newsroom's choice.

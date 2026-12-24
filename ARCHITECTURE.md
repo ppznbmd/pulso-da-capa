@@ -35,7 +35,9 @@ by `infra/build.sh`; an environment variable picks the handler and the portal.
 
 Each run fetches the desktop and phone homepage over plain HTTP and stores
 them gzipped, exactly as received. Portals that build the page with JavaScript
-(g1, Terra, Metrópoles, Gazeta do Povo) are also rendered in headless Chromium. Every third
+(g1, Terra, Metrópoles, Gazeta do Povo) are also rendered in headless Chromium.
+Gazeta do Povo is scrolled to the end of the page (`scroll_to_end`), because its
+recommendation blocks load only when they are on screen. Every third
 hour the run keeps a 2,500 px desktop screenshot, stored straight in Glacier
 Instant Retrieval. Each run writes a record to `runs/` with status, size,
 link count and health.

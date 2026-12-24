@@ -28,6 +28,59 @@ class RenderWaitTest(unittest.TestCase):
         self.assertEqual(reader.render_wait_ms(portals["folha"]), 10_000)
 
 
+class FakePage:
+    """A page of a given height; blank_after is the heading count seen after each pass."""
+
+    def __init__(self, height, blank_after=(0,)):
+        self.height, self.blank, self.y, self.steps, self.wheels = height, list(blank_after), 0, 0, 0
+        self.mouse = self
+
+    def wheel(self, dx, dy):
+        self.wheels += 1
+
+    def wait_for_timeout(self, ms):
+        pass
+
+    def evaluate(self, js):
+        if js == reader.AT_BOTTOM_JS:
+            return self.y + 844 >= self.height - 5
+        if js == reader.EMPTY_HEADINGS_JS:
+            return self.blank.pop(0)
+        if "scrollBy" in js:
+            self.steps += 1
+            self.y = min(self.y + 844 * 0.8, self.height - 844)
+        else:
+            self.y = 0
+
+
+class ScrollTest(unittest.TestCase):
+    def test_default_keeps_the_fixed_steps(self):
+        page = FakePage(40_000)
+        reader.scroll_through(page)
+        self.assertEqual((page.wheels, page.steps), (12, 0))
+
+    def test_to_end_reaches_the_bottom_of_a_long_page(self):
+        page = FakePage(40_000)
+        reader.scroll_through(page, to_end=True)
+        self.assertEqual((page.wheels, page.steps, page.y), (0, 58, 0))
+
+    def test_second_pass_only_when_a_heading_is_blank_and_never_a_third(self):
+        page = FakePage(40_000, blank_after=(4, 4))
+        reader.scroll_through(page, to_end=True)
+        self.assertEqual(page.steps, 2 * 58)
+
+    def test_endless_page_stops_at_the_cap(self):
+        page = FakePage(10_000_000)
+        reader.scroll_through(page, to_end=True)
+        self.assertEqual(page.steps, reader.SCROLL_MAX_STEPS)
+
+    def test_only_gazeta_scrolls_to_the_end(self):
+        with open(reader.PORTALS_FILE) as f:
+            config = json.load(f)
+        self.assertFalse(any(p.get("scroll_to_end") for p in config["portals"]))
+        self.assertTrue(reader.load_portal("gazetadopovo")["scroll_to_end"])
+
+
 class CollectOnlyTest(unittest.TestCase):
     def test_reader_finds_a_portal_outside_the_series(self):
         self.assertTrue(reader.load_portal("gazetadopovo")["render"])

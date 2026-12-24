@@ -87,6 +87,13 @@ SCREENSHOT_TIMEOUT_MS = 90_000
 # g1 and Metrópoles 0, Terra 3000, which still needs a moment before the scroll
 # loads its lower blocks); a portal without it keeps the old limit.
 DEFAULT_RENDER_WAIT_MS = 10_000
+# Scrolling to the end of the page: pause per step, and a cap for pages that never end.
+SCROLL_STEP_WAIT_MS = 150
+SCROLL_MAX_STEPS = 120
+AT_BOTTOM_JS = "scrollY + innerHeight >= document.documentElement.scrollHeight - 5"
+EMPTY_HEADINGS_JS = """
+[...document.querySelectorAll('h1,h2,h3,h4')].filter(h => !h.textContent.trim()).length
+"""
 
 
 def render_wait_ms(portal):
@@ -179,11 +186,35 @@ def http_get(url, device):
             }
 
 
-def scroll_through(page):
-    """Scroll down the page in steps so lazy-loaded blocks appear, then back up."""
-    for _ in range(12):
-        page.mouse.wheel(0, 2500)
-        page.wait_for_timeout(250)
+def scroll_to_bottom(page):
+    """Less than one screen at a time, until the bottom."""
+    for _ in range(SCROLL_MAX_STEPS):
+        page.evaluate("window.scrollBy({top: innerHeight * 0.8, behavior: 'instant'})")
+        page.wait_for_timeout(SCROLL_STEP_WAIT_MS)
+        if page.evaluate(AT_BOTTOM_JS):
+            # The last blocks may still make the page grow.
+            page.wait_for_timeout(500)
+            if page.evaluate(AT_BOTTOM_JS):
+                break
+
+
+def scroll_through(page, to_end=False):
+    """Scroll down the page in steps so lazy-loaded blocks appear, then back up.
+
+    to_end (`scroll_to_end` in the portal's config) is for pages whose blocks load
+    only when they are on screen: the fixed steps jump over some and stop short of
+    the end of a long phone page. A block passed before the page's own code was
+    ready stays empty, so one more pass runs if any heading is still blank.
+    """
+    if to_end:
+        scroll_to_bottom(page)
+        if page.evaluate(EMPTY_HEADINGS_JS):
+            page.evaluate("window.scrollTo(0, 0)")
+            scroll_to_bottom(page)
+    else:
+        for _ in range(12):
+            page.mouse.wheel(0, 2500)
+            page.wait_for_timeout(250)
     page.evaluate("window.scrollTo(0, 0)")
     page.wait_for_timeout(500)
 
@@ -271,7 +302,7 @@ def browser_pass(portal, stamp, store, want_render, want_shot, record, fallback_
                         page.wait_for_load_state("networkidle", timeout=wait_ms)
                     except Exception:
                         pass  # pages with ads rarely go idle; the DOM is already there
-                scroll_through(page)
+                scroll_through(page, portal.get("scroll_to_end", False))
                 html = page.content()
                 browser_links = count_own_links(html, page.url, portal["hosts"])
                 if want_render:
