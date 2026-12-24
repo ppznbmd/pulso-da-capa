@@ -33,7 +33,6 @@ from pathlib import Path
 
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
-MAX_SLOTS = 30  # vestigial: the list is no longer capped at 30 rows (20 Oct)
 # Bullets are bounded by the archive size, not by a smaller cap: a one-line
 # link visible on the page counts (decided 20 Oct, after Estadão's cards 5 to 8
 # lost their bullets to the old cap of 10). MAX_SECONDARY is only a guard.
@@ -52,7 +51,6 @@ DEFAULT_WEIGHTS = {
     "columnist": 0.1,
     "widget": 0.0,
 }
-KINDS = ("main", "secondary", "editorial", "columnist", "widget")
 
 # Query parameters that never identify a story. They are dropped from the
 # canonical URL so the same story keeps one key across copies.
@@ -125,10 +123,6 @@ class Slot:
     band: str | None = None
 
     @property
-    def in_slots(self) -> bool:
-        return self.slot is not None
-
-    @property
     def in_pulse(self) -> bool:
         return self.weight > 0
 
@@ -191,21 +185,6 @@ def canonical_url(href: str, base: str) -> str | None:
         fragment = parts.fragment
 
     return urllib.parse.urlunsplit((scheme, netloc, path, urllib.parse.urlencode(query), fragment))
-
-
-def _merge(first: Slot, later: Slot) -> None:
-    """Fill what the first appearance of a story left empty."""
-    if not first.headline and later.headline:
-        first.headline = later.headline
-    if not first.kicker and later.kicker:
-        first.kicker = later.kicker
-    if not first.extra.get("section") and later.extra.get("section"):
-        first.extra["section"] = later.extra["section"]
-    # A main appearance beats a secondary one; keep the position of the first.
-    if later.kind == "main" and first.kind != "main":
-        first.kind = "main"
-        first.rank_hint = later.rank_hint
-        first.block = later.block or first.block
 
 
 def dedupe(slots: list[Slot]) -> list[Slot]:

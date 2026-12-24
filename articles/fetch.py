@@ -37,12 +37,10 @@ from __future__ import annotations
 
 import datetime as dt
 import json
-import os
 import re
 import sys
 import threading
 import time
-import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 

@@ -21,7 +21,6 @@
   --ink: #141816;
   --muted: #5a615d;
   --rule: #d9dcd6;
-  --wash: #eef0eb;
   --brand: #ffcc2e;
   --neg: #b4382c;
   --pos: #1c62a3;
@@ -35,13 +34,13 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #111412; --ink: #e9ece8; --muted: #9aa19c; --rule: #2b312d; --wash: #1a1e1c;
+    --paper: #111412; --ink: #e9ece8; --muted: #9aa19c; --rule: #2b312d;
     --neg: #e7776a; --pos: #5e9ddb; --neu: #4b504c; --neu-edge: #7f857f; --hatch: #7f857f;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --paper: #111412; --ink: #e9ece8; --muted: #9aa19c; --rule: #2b312d; --wash: #1a1e1c;
+  --paper: #111412; --ink: #e9ece8; --muted: #9aa19c; --rule: #2b312d;
   --neg: #e7776a; --pos: #5e9ddb; --neu: #4b504c; --neu-edge: #7f857f; --hatch: #7f857f;
   color-scheme: dark;
 }
@@ -105,7 +104,6 @@ nav.tabs a:hover { color: var(--ink); }
 .leadline .pct { font-weight: 700; }
 .pagehead { padding-block: clamp(28px, 5vw, 56px) 0; }
 .pagehead h1 { font: 600 clamp(2rem, 1.3rem + 3.4vw, 3.6rem)/1.06 var(--font-serif); letter-spacing: -.02em; margin: 10px 0 0; text-wrap: balance; max-width: 22ch; }
-.pagehead .sub { font: 400 clamp(1.1rem, .95rem + .8vw, 1.4rem)/1.4 var(--font-serif); margin: 16px 0 0; max-width: 46ch; }
 .backlink { display: inline-block; margin-top: 16px; font-size: .9375rem; padding-block: 8px; }
 
 /* a headline with one fact per line */
@@ -134,7 +132,6 @@ nav.tabs a:hover { color: var(--ink); }
 .tonelabels .neu { text-align: center; }
 
 .lead-note { margin: 14px 0 0; font-size: .8125rem; color: var(--muted); text-wrap: pretty; }
-.sec-note { margin: 12px 0 0; font-size: .8125rem; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
 
 /* "Como ler": the explanation of a section, closed by default under its numbers */
 details.why { margin-top: 16px; max-width: 72ch; font-size: .9375rem; color: var(--muted); }
@@ -246,14 +243,13 @@ h3.small { font: 600 .75rem/1.4 var(--font-sans); letter-spacing: .06em; text-tr
 .portals .thin { display: inline-block; margin-left: 6px; font: 500 .6875rem var(--font-sans); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--neu-edge); padding: 1px 5px; vertical-align: 2px; }
 @media (max-width: 62rem) {
   .portals li { grid-template-columns: minmax(0, 1fr) auto; }
-  .portals .bar, .portals .barbox { grid-column: 1 / -1; grid-row: 2; }
+  .portals .bar { grid-column: 1 / -1; grid-row: 2; }
   .portals .share { grid-column: 2; grid-row: 1; }
   .portals .hrs { grid-column: 1 / -1; grid-row: 3; }
 }
 /* like the week's key: the full row on a desktop, so no line ends on a single word */
 .rank-note { margin: 18px 0 0; max-width: 110ch; text-wrap: pretty; }
 .rank-note p { margin: 0 0 6px; }
-.rank-note .muted { color: var(--muted); font-size: .9375rem; }
 
 /* stories: tone as a rule at the left and a word, portals as text */
 .stories { margin: 26px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
@@ -307,9 +303,6 @@ details.tbl th { font: 500 .75rem/1.4 var(--font-sans); letter-spacing: .04em; t
 details.tbl td button { background: none; border: 0; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 /* day view */
-.chip { border: 1px solid var(--neu-edge); background: transparent; padding: 8px 12px; min-height: 40px; cursor: pointer; font-weight: 500; font-size: .875rem; }
-.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.dnote { margin: 18px 0 0; font-size: .875rem; color: var(--muted); max-width: 70ch; }
 #d-sum { margin-top: 28px; padding-top: 0; border-top: 0; }
 .dlead p { margin: 0; font-size: 1.0625rem; text-wrap: pretty; }
 .dlead p b { font-weight: 600; }
@@ -329,8 +322,6 @@ details.tbl td button { background: none; border: 0; padding: 4px 0; text-decora
   .pagehead { padding-top: 22px; }
   #d-sum { margin-top: 22px; }
 }
-.barbox { min-width: 0; }
-.barbox .bar { height: 16px; }
 .dcov { margin-top: 14px; font-size: .875rem; color: var(--muted); max-width: 70ch; }
 
 /* portal detail */
@@ -396,7 +387,6 @@ dl.gloss dt { font-weight: 600; } dl.gloss dd { margin: 0; color: var(--muted); 
 .claims { margin: 14px 0 0; padding-left: 1.2em; max-width: 64ch; }
 .claims li { margin-bottom: 10px; text-wrap: pretty; }
 .claims li::marker { color: var(--muted); }
-.linkline { margin: 22px 0 0; font-size: .9375rem; }
 
 footer.page { margin-top: clamp(40px, 6vw, 72px); padding-block: 22px 56px; border-top: 1px solid var(--rule); font-size: .875rem; color: var(--muted); display: grid; gap: 8px; max-width: 80ch; }
 footer.page p { margin: 0; }
@@ -797,7 +787,6 @@ footer.page p { margin: 0; }
   const headline = (s) => /^https?:\/\//i.test(s.url || "")
     ? `<a class="out" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.t)}<span class="ext" aria-hidden="true">&nbsp;↗</span><span class="sr"> (abre a notícia no site do portal)</span></a>`
     : esc(s.t);
-  const portalLink = (p) => `<a href="#portal=${esc(IDS[p])}">${esc(OUT[p])}</a>`;
   // A table with the numbers behind a chart: charts are drawings, this is the text.
   const dataTable = (summary, heads, rows) => `<details class="tbl"><summary>${esc(summary)}</summary><div class="scroll"><table><thead><tr>${heads.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th scope="row" style="font:inherit;letter-spacing:0;text-transform:none;color:inherit;border-bottom-color:var(--rule)">${c}</th>` : `<td>${c}</td>`)).join("")}</tr>`).join("")}</tbody></table></div></details>`;
 
@@ -1012,7 +1001,6 @@ footer.page p { margin: 0; }
   // ---------- dia ----------
   const longDay = (d) => iso(d).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
   const weekdayOf = (d) => { const s = iso(d).toLocaleDateString("pt-BR", { weekday: "long" }); return s.charAt(0).toUpperCase() + s.slice(1); };
-  const shortDay = (d) => iso(d).toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
   const clampDay = () => { const n = (W[week].days || []).length; day = Math.max(0, Math.min(Math.max(0, n - 1), day)); };
   const dayShare = (d) => { const t = d && d.totals && d.totals.tone; const f = t ? t.neg + t.neu + t.pos : 0; return f ? t.neg / f : null; };
 

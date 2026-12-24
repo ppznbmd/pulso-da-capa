@@ -35,7 +35,6 @@ import json
 import os
 import urllib.error
 import urllib.request
-from pathlib import Path
 
 import build
 

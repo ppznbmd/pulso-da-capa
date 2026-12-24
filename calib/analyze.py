@@ -23,7 +23,6 @@ from pathlib import Path
 
 LABELS = ("neg", "neu", "pos")
 LABEL_NAMES = {"neg": "negative", "neu": "neutral", "pos": "positive"}
-LABEL_PT = {"neg": "negativa", "neu": "neutra", "pos": "positiva"}
 
 
 def parse_args() -> argparse.Namespace:

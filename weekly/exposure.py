@@ -53,7 +53,6 @@ from weekly.sources import Sink, page_store, silver_source, source_prefix, utcno
 PORTALS_FILE = ROOT / "config" / "portals.json"
 WEIGHTS_FILE = ROOT / "config" / "weights.json"
 ELECTION_DAYS_FILE = ROOT / "config" / "election_days.json"
-MAX_VERSIONS = 50
 
 AGREE_ROLE, AGREE_TONE, AGREE_THEME, AGREE_MINISTRY = 1, 2, 4, 8
 # Not agreements: why a row is not counted as the government's although it might

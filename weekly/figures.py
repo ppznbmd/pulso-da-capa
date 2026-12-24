@@ -57,7 +57,6 @@ INTERVAL = (0.025, 0.975)
 # moves the number by composition alone (review decision 5a, 22 Oct).
 COMPARABLE_SHARE = 0.9
 
-TONE_LABELS = {"neg": "negative", "neu": "neutral", "pos": "positive"}
 THEME_LABELS = {
     "economy": "Economia",
     "social programs": "Programas sociais",
