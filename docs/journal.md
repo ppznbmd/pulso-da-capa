@@ -321,3 +321,10 @@ addresses, so search engines index the domain alone.
   sends the same HTML to both. Of its 211 own links, 164 are menus and 128 of
   those are radio affiliates, always there: the health floor is 185, because a
   lower one could pass a page with no news. To be reviewed after the first days.
+- **The morning pool refresh reads two days, not all of them** (26 Dec). Since
+  the codebook fix it read all 68 labelled days and took about 190 s of the
+  daily job's 280 s, growing with the square of the history. It now reads the
+  days the panel draws from: 3 s on a dry run. Replayed over five days, it drew
+  more headlines (18 to 34 a day that the full read left out, against 0 to 15
+  the other way): the full read keeps one item per group of headlines, and its
+  groups are loose.

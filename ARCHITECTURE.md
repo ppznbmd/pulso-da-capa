@@ -88,7 +88,8 @@ run.
 5. Deploys the site through the Cloudflare Pages API (`tools/cloudflare.py`)
    and checks that the live site serves what was just deployed.
 6. Checks the readers' run records for the past 24 hours and refreshes the
-   calibration panel's pool.
+   calibration panel's pool from the two most recent labelled days (every day
+   when the codebook changed).
 
 Each step needs the one before it. If matching or the judge fails, nothing is
 published and the page stays as it was the day before, with an alarm.

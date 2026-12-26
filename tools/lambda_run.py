@@ -144,8 +144,8 @@ def refresh_calib_pool(secret_id: str) -> dict:
     if not secret.get("admin_token"):
         raise RuntimeError(f"secret {secret_id} is missing admin_token")
     panel = build_pool.Panel(secret.get("url") or build_pool.DEFAULT_URL, secret["admin_token"])
-    return build_pool.refresh(build_pool.bucket_labels(), panel, build.load_portal_names(),
-                              log=lambda line: print(f"  {line}"))
+    return build_pool.daily_refresh(panel, build.load_portal_names(),
+                                    log=lambda line: print(f"  {line}"))
 
 
 def handler(event, context):

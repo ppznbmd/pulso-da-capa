@@ -205,3 +205,58 @@ def test_bucket_labels_ignores_a_codebook_under_test() -> None:
     rows = build_pool.bucket_labels(s3, bucket="test")
     assert [r["date"] for r in rows] == ["2026-12-21", "2026-12-22"]
     assert {r["codebook_version"] for r in rows} == {build_pool.CODEBOOK}
+
+
+OLD_DAY, NEW_DAY = "2026-12-01", "2026-12-22"
+
+
+def current_item(r: dict) -> dict:
+    return build_pool.activate({**pool_item(r), "codebook": CODEBOOK, "variants": 3})
+
+
+def partial_merge(rows: list[dict], existing: list[dict]) -> dict:
+    merged, _ = build_pool.merge_pool(
+        build.cluster_rows(rows), {item["id"]: item for item in existing}, {}, CODEBOOK,
+        {NEW_DAY}, {NEW_DAY})
+    return {item["id"]: item for item in merged}
+
+
+def test_a_partial_read_leaves_older_items_as_they_are() -> None:
+    old = current_item({**ANGELICA, "date": OLD_DAY})
+    items = partial_merge([{**RECEITA_NEW, "date": NEW_DAY}], [old])
+    assert items[old["id"]] == old
+    assert len(items) == 2
+
+
+def test_a_partial_read_does_not_add_an_older_story_again() -> None:
+    old = current_item({**RECEITA_OLD, "date": OLD_DAY})
+    rows = [{**RECEITA_OLD, "date": NEW_DAY}, {**RECEITA_NEW, "date": NEW_DAY}]
+    assert partial_merge(rows, [old]) == {old["id"]: old}
+
+
+def test_a_partial_read_retires_an_older_story_that_changed_tone() -> None:
+    old = current_item({**RECEITA_OLD, "date": OLD_DAY})
+    for again in (RECEITA_OLD, RECEITA_NEW):
+        items = partial_merge([{**again, "date": NEW_DAY, "tone": "bad"}], [old])
+        assert list(items) == [old["id"]]
+        assert items[old["id"]]["retired"] == build_pool.TWO_TONES
+
+
+def test_daily_refresh_reads_every_day_only_when_the_codebook_changed() -> None:
+    asked: list[int | None] = []
+
+    def load(last_days):
+        asked.append(last_days)
+        return [{**RECEITA_NEW, "date": NEW_DAY}]
+
+    panel = FakePanel([])
+    build_pool.daily_refresh(panel, {}, log=lambda *_: None, load=load)
+    panel.get = lambda: {"codebook": "pulso-da-capa-4", "items": []}
+    build_pool.daily_refresh(panel, {}, log=lambda *_: None, load=load)
+    assert asked == [build_pool.DRAW_DAYS, None]
+
+
+def test_bucket_labels_can_read_only_the_last_days() -> None:
+    s3 = FakeS3(dict(label_file(build_pool.CODEBOOK, f"2026-12-{day}") for day in (21, 19, 22)))
+    rows = build_pool.bucket_labels(s3, bucket="test", last_days=2)
+    assert [r["date"] for r in rows] == ["2026-12-21", "2026-12-22"]

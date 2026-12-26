@@ -99,11 +99,12 @@ summary and export; `publicItem()` strips it before the API response.
 - **D1 `pulso-da-capa-leitura`** is shared by both. The pages project and the
   Worker use the same database, the same admin token and the same IP salt.
 - **The pool is in D1**, refreshed every morning by the daily Lambda
-  (`tools/lambda_run.py`, after the page deploy): it lists
-  `silver/labels/model=deepseek-flash/`, takes the codebook in production
-  (`CODEBOOK` in `articles/labeler.py`), merges its labels into the pool with
-  `build_pool.refresh()`, adding new items only for the two most recent days,
-  and posts the items that changed to `POST /api/admin/pool` with the admin token from Parameter Store
+  (`tools/lambda_run.py`, after the page deploy) through
+  `build_pool.daily_refresh()`: it reads the labels of the codebook in
+  production (`CODEBOOK` in `articles/labeler.py`) for the two most recent
+  days only, adds what is new and leaves older items as they are, except that
+  one whose story came back with another tone leaves the draw. When the pool
+  carries another codebook, it reads every day instead. It posts the items that changed to `POST /api/admin/pool` with the admin token from Parameter Store
   `/pulso-da-capa/leitura` (`{"admin_token": ..., "url": ...}`). A failure there
   fails the run (and its alarm) after the page is out.
 - **`worker/src/pool.generated.js`** is the frozen seed of 19–21 Oct; nothing
@@ -270,9 +271,10 @@ runs for real without Wrangler.
 - The handler reads the whole pool from D1 on every request. At a few hundred
   items a day that is small; past a few thousand, read only the drawable dates
   and the ids a batch needs.
-- `build_pool.refresh()` clusters every label row of the codebook on each run,
-  which grows quadratically with the days. Fine for weeks; for months, cluster
-  only the recent days against the pool.
+- Reading every day (a new codebook, or `build_pool.py` run by hand) clusters
+  every label row, which grows quadratically with the days: about two minutes on
+  a laptop at 68 days. After labels change under the same codebook, run it by
+  hand: the daily refresh does not look at older days.
 - A custom domain such as `leitura.pulsodacapa.com.br` can be attached to the
   Pages project later; the Worker redirect would then need its `PAGES_ORIGIN`
   env var updated to the custom domain.

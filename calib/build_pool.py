@@ -10,7 +10,10 @@ Since 23 Oct the live pool is in D1: this script reads it from the panel
 (`GET /api/admin/pool`, the bundled seed of 19-21 Oct plus every row written
 since), merges the current labels into it, and sends back only the items that
 changed (`POST /api/admin/pool`). The daily Lambda runs the same `refresh()`
-after the labeler, so the panel always has the last two labelled days. The
+after the labeler through `daily_refresh()`, which reads only the two labelled
+days the panel draws from and leaves older items as they are; it reads every
+day only when the pool carries another codebook. Run by hand, this script
+always reads every day. The
 pool is append-only: an item the current labels no longer confirm, or a second
 item of a story already in the pool, leaves the draw (`active: false`) instead
 of leaving the pool; see merge_pool. `pool/pool.json` and the generated module
@@ -120,6 +123,7 @@ def best_match(headline: str, heads: list[dict]) -> dict | None:
 
 def merge_pool(clusters: list[dict], existing: dict[str, dict], portal_names: dict[str, str],
                codebook: str, add_dates: set[str] | None = None,
+               read_dates: set[str] | None = None,
                ) -> tuple[list[dict], collections.Counter]:
     """Merge the current label clusters into the pool, one drawable item per story.
 
@@ -137,18 +141,34 @@ def merge_pool(clusters: list[dict], existing: dict[str, dict], portal_names: di
       reports, if one is in the draw, and that item lists it in `same_story` so
       whoever rated it is not asked the story again. Otherwise it leaves the draw
       with its old label, marked with the codebook that label came from.
+
+    `read_dates` says that the clusters hold the labels of those days only. A
+    pool item of any other day was not read again, so it is not relabeled,
+    retired or recounted. It still stands for its story: it takes no second
+    item, and leaves the draw if the story comes back with another tone.
     """
     counts = collections.Counter()
-    heads: list[dict] = []
+    older = {} if read_dates is None else {
+        item_id: item for item_id, item in existing.items() if item["date"] not in read_dates}
+    standing = {item_id: dict(item) for item_id, item in older.items()
+                if item.get("active", True)}
+    conflicts: set[str] = set()
+    heads: list[dict] = list(standing.values())
     retired: dict[str, dict] = {}
     links: dict[str, list[str]] = collections.defaultdict(list)
     fresh: list[dict] = []
 
     for cluster in clusters:
         keys = {build.dedup_key(row): row for row in cluster["rows"]}
-        own = sorted((key for key in keys if key in existing),
+        own = sorted((key for key in keys if key in existing and key not in older),
                      key=lambda key: (existing[key]["date"], key))
-        kept = []
+        known = [standing[key] for key in keys if key in standing]
+        for head in known:
+            if any(build.TONE_MAP[row["tone"]] != head["classifier"]
+                   and same_story(head["headline"], row["headline"])
+                   for row in cluster["rows"]):
+                conflicts.add(head["id"])
+        kept = list(known)
         for key in own:
             row = keys[key]
             item = relabel(existing[key], row, codebook)
@@ -162,10 +182,13 @@ def merge_pool(clusters: list[dict], existing: dict[str, dict], portal_names: di
                 links[match["id"]].append(key)
                 continue
             kept.append(activate(item))
-        if kept:
-            kept[0]["variants"] = len(cluster["rows"])
-            heads.extend(kept)
-        elif clean := build.clean_clusters([cluster]):
+        if len(kept) > len(known):
+            if not known:
+                kept[0]["variants"] = len(cluster["rows"])
+            heads.extend(kept[len(known):])
+        elif any(key in older for key in keys) and not own:
+            continue
+        elif not kept and (clean := build.clean_clusters([cluster])):
             row, size = clean[0]
             fresh.append(build.item_from_row(row, size, portal_names))
 
@@ -183,7 +206,7 @@ def merge_pool(clusters: list[dict], existing: dict[str, dict], portal_names: di
 
     placed = {head["id"] for head in heads} | retired.keys()
     for item_id, item in existing.items():
-        if item_id in placed:
+        if item_id in placed or item_id in older:
             continue
         match = best_match(item["headline"], heads)
         if match:
@@ -192,13 +215,14 @@ def merge_pool(clusters: list[dict], existing: dict[str, dict], portal_names: di
         else:
             retired[item_id] = retire(item, f"not confirmed by {codebook}")
 
-    merged = []
+    merged = [item for item_id, item in older.items() if item_id not in standing]
     for head in heads:
-        if head.pop("conflict", False):
+        if head.pop("conflict", False) or head["id"] in conflicts:
             merged.append(retire(head, TWO_TONES))
             continue
         if links[head["id"]]:
-            head["same_story"] = sorted(links[head["id"]])
+            already = head.get("same_story", []) if head["id"] in standing else []
+            head["same_story"] = sorted({*already, *links[head["id"]]})
         old = existing.get(head["id"])
         if old and (old.get("classifier"), old.get("theme")) != (head["classifier"], head["theme"]):
             counts["updated"] += 1
@@ -222,8 +246,10 @@ def eligible(rows: list[dict]) -> list[dict]:
     ]
 
 
-def bucket_labels(s3=None, bucket: str = BUCKET, codebook: str = CODEBOOK) -> list[dict]:
-    """Every label row of the production codebook in `silver/labels/`.
+def bucket_labels(s3=None, bucket: str = BUCKET, codebook: str = CODEBOOK,
+                  last_days: int | None = None) -> list[dict]:
+    """The label rows of the production codebook in `silver/labels/`: every day,
+    or only the `last_days` most recent ones.
 
     The codebook is the labeler's own, never the highest number in the bucket: a
     codebook under test writes its labels beside the ones in production.
@@ -239,8 +265,11 @@ def bucket_labels(s3=None, bucket: str = BUCKET, codebook: str = CODEBOOK) -> li
             for obj in page.get("Contents", []) if obj["Key"].endswith("/labels.parquet")]
     if not keys:
         raise RuntimeError(f"no label files under s3://{bucket}/{prefix}")
+    keys.sort(key=lambda key: key.split("/date=")[-1])
+    if last_days is not None:
+        keys = keys[-last_days:]
     rows: list[dict] = []
-    for key in sorted(keys):
+    for key in keys:
         body = s3.get_object(Bucket=bucket, Key=key)["Body"].read()
         rows.extend(pq.read_table(io.BytesIO(body)).to_pylist())
     return rows
@@ -274,19 +303,25 @@ class Panel:
 
 
 def refresh(rows: list[dict], panel: Panel | None, portal_names: dict[str, str],
-            dry_run: bool = False, log=print) -> dict:
+            dry_run: bool = False, log=print, partial: bool = False,
+            current: dict | None = None) -> dict:
     """Merge the label rows into the panel's pool and write what changed.
 
     Returns the counts; `dates` and `drawable` are what the panel draws from
-    after the write (the panel's own answer, not a local estimate).
+    after the write (the panel's own answer, not a local estimate). `partial`
+    says the rows are the last few days only (see merge_pool's `read_dates`);
+    `current` is the pool when the caller has already fetched it.
     """
+    read_dates = {row["date"] for row in rows} if partial else None
     rows = eligible(rows)
     codebook = (rows[0].get("codebook_version") if rows else None) or CODEBOOK
-    current = panel.get() if panel else {"items": []}
+    if current is None:
+        current = panel.get() if panel else {"items": []}
     existing = {item["id"]: item for item in current.get("items", [])}
     # The panel reads the whole pool on every request, so days it missed are not added.
     add_dates = set(sorted({row["date"] for row in rows})[-DRAW_DAYS:])
-    merged, counts = merge_pool(build.cluster_rows(rows), existing, portal_names, codebook, add_dates)
+    merged, counts = merge_pool(build.cluster_rows(rows), existing, portal_names, codebook,
+                                add_dates, read_dates)
     changed = [item for item in merged if existing.get(item["id"]) != item]
 
     active = [item for item in merged if item["active"]]
@@ -309,6 +344,19 @@ def refresh(rows: list[dict], panel: Panel | None, portal_names: dict[str, str],
     log(f"  panel draws from {answer.get('dates')}"
         + (f": {answer['drawable']} items" if answer.get("drawable") is not None else ""))
     return {**result, "dates": answer.get("dates"), "drawable": answer.get("drawable")}
+
+
+def daily_refresh(panel: Panel, portal_names: dict[str, str], log=print,
+                  load=bucket_labels, dry_run: bool = False) -> dict:
+    """The morning refresh: read the days the panel draws from, or every day when
+    the pool's labels come from another codebook and all of them may have changed.
+    """
+    current = panel.get()
+    partial = current.get("codebook") == CODEBOOK
+    rows = load(last_days=DRAW_DAYS if partial else None)
+    log(f"reading {'the last ' + str(DRAW_DAYS) + ' labelled days' if partial else 'every labelled day'}")
+    return refresh(rows, panel, portal_names, dry_run=dry_run, log=log,
+                   partial=partial, current=current)
 
 
 def env_value(name: str) -> str | None:
